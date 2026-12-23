@@ -5,7 +5,7 @@
 | Design: system design | Approved | [#1](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/1) | 2026-12-23 |
 | 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
 | 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
-| 2 AWS base and spending guard | In progress | | |
+| 2 AWS base and spending guard | Waiting for Han's review | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | |
 | 3 Load the data and BM25 baseline | Not started | | |
 | 4 Hybrid search and reranking | Not started | | |
 | 5 Answers and evaluation (20 questions) | Not started | | |

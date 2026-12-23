@@ -445,7 +445,7 @@ docs/
 | 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
 | 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
 | 7 | Reranker speed on 2 ARM CPUs | Stage 4, on the laptop; Stage 8, in the container | Rerank 25 chunks, or drop it |
-| 8 | Are there enough model requests per minute on a new account? | Stage 2 | Slow down evaluation runs |
+| 8 | Are there enough model requests per minute on a new account? | Stage 2: **yes for Nemotron and DeepSeek**, 10,000 a minute each. Titan's limit is still to be read before Stage 3 | Slow down evaluation runs |
 | 9 | Do Streamlit's connections stay open through CloudFront and the load balancer? | Stage 8 | Raise the timeouts |
 | 10 | Does `infra/app` destroy cleanly, including CloudFront's own network parts? | Stage 8 | Write the extra steps into the runbook before Stage 9 |
 
