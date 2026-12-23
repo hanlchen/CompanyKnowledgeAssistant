@@ -43,20 +43,16 @@ rm terraform.tfstate terraform.tfstate.backup base.tfplan
 ## 4. Create the development profile
 The agent uses `rag-dev`. It can call the three approved models, and use this project's indexes and table. It borrows the sign-in from step 1, so it stops working when that expires.
 ```
-aws configure set role_arn "$(terraform output -raw dev_role_arn)" --profile rag-dev
+ROLE=$(terraform output -raw dev_role_arn)
+aws configure set role_arn "$ROLE" --profile rag-dev
 aws configure set source_profile rag-admin --profile rag-dev
 aws configure set region us-east-2 --profile rag-dev
 ```
 
 ## 5. Set the test passwords
-At least 14 characters, with upper case, lower case and a number. Nothing shows while you type.
+The script asks for each password twice. Nothing shows while you type.
 ```
-POOL=$(terraform output -raw user_pool_id)
-read -rs PW
-aws cognito-idp admin-set-user-password --user-pool-id "$POOL" --username engineer --password "$PW" --permanent --profile rag-admin
-read -rs PW
-aws cognito-idp admin-set-user-password --user-pool-id "$POOL" --username sales --password "$PW" --permanent --profile rag-admin
-unset PW
+bash set_passwords.sh
 ```
 
 ## 6. Check that the index stack changes cleanly
