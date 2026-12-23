@@ -122,7 +122,10 @@ def chunks(
     for name, score in result["scores"].items():
         typer.echo(
             f"{size} {overlap}, {name}: Recall@10 {score['all']['recall']:.3f}, "
-            f"MRR@10 {score['all']['mrr']:.3f} on {score['all']['questions']} questions."
+            f"MRR@10 {score['all']['mrr']:.3f} on {score['all']['questions']} questions. "
+            f"First right document: 1st {score['all']['top_1']:.0%}, "
+            f"top 3 {score['all']['top_3']:.0%}, top 5 {score['all']['top_5']:.0%}, "
+            f"top 10 {score['all']['top_10']:.0%}."
         )
 
 

@@ -14,7 +14,7 @@ import Stemmer
 
 from rag.data.chunk import Overlap, problems, split, tokens
 from rag.data.normalize import Document
-from rag.evals.search_metrics import average, recall, to_documents
+from rag.evals.search_metrics import average, first_place, recall, to_documents
 from rag.index.embed import VectorStore
 from rag.search.access import Scope
 from rag.search.interface import Chunk
@@ -107,16 +107,18 @@ def run(
     scores = {}
     for name, ranking in rankings.items():
         by_type: dict[str, list[tuple[list[str], list[str]]]] = defaultdict(list)
-        each = {}
+        each, places = {}, {}
         for question, row in zip(questions_, ranking, strict=True):
             pair = (to_documents(chunks[p].key for p in row), question["expected_doc_ids"])
             by_type[question["question_type"]].append(pair)
             if question["expected_doc_ids"]:
                 each[question["question_id"]] = recall(*pair)
+                places[question["question_id"]] = first_place(*pair)
         scores[name] = {
             "all": asdict(average([pair for pairs in by_type.values() for pair in pairs])),
             "by_type": {kind: asdict(average(by_type[kind])) for kind in sorted(by_type)},
             "recall_by_question": each,
+            "first_place_by_question": places,
         }
     return {
         "setup": {"where": "laptop", "chunk_tokens": size, "overlap": overlap},

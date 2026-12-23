@@ -1,6 +1,6 @@
 import pytest
 
-from rag.evals.search_metrics import average, recall, reciprocal_rank, to_documents
+from rag.evals.search_metrics import average, first_place, recall, reciprocal_rank, to_documents
 
 
 def test_chunks_become_documents_in_order_of_their_best_chunk() -> None:
@@ -23,3 +23,11 @@ def test_average_skips_questions_without_a_document() -> None:
     assert score.recall == pytest.approx(0.75)
     assert score.mrr == pytest.approx(0.75)
     assert average([]).questions == 0
+
+
+def test_places() -> None:
+    assert first_place(["x", "b", "a"], ["a", "b"]) == 2
+    assert first_place(["x"], ["a"]) is None
+    late = [*"0123456789", "a"]
+    score = average([(["a"], ["a"]), (["x", "y", "a"], ["a"]), (late, ["a"]), (["x"], ["a"])])
+    assert (score.top_1, score.top_3, score.top_5, score.top_10) == (0.25, 0.5, 0.5, 0.5)
