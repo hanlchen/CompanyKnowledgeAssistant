@@ -93,13 +93,13 @@ VPC origins don't work in zone `use1-az3`, so subnets are chosen by zone ID. Clo
 
 ## 3. Data model
 **Selection:** about 26,000 documents.
-- Every answer document that at least one role may see. Hidden answer documents are not loaded.
+- All 722 answer documents. The 177 that are hidden from both roles get the groups `hidden` and `evaluation`, so only the local evaluation account can find them.
 - 20,000 random documents, spread by source size, at least 500 per source.
 - 5,000 lookalikes from the same folders as answer documents.
-- Of the hidden documents picked in the last two groups, about 5% are kept as leak tests. The rest, and the hidden answer documents, are swapped for visible documents, from the same source where possible.
+- Of the hidden documents picked in the last two groups, about 5% are kept as leak tests. The rest are swapped for visible documents, from the same source where possible.
 - All 225 personal Drive files of the two test people count towards the 20,000. The selection report lists them separately, because they aren't random.
 
-About 28% of the benchmark is hidden from both roles, mostly other people's email. So roughly 280 random hidden documents are loaded, not 5,600. Two effects to state beside every score: the corpus has less email than the benchmark, and questions that need a hidden document are scored separately (section 20).
+About 28% of the benchmark is hidden from both roles, mostly other people's email. So roughly 280 random hidden documents are loaded, not 5,600. Two effects to state beside every score: the corpus has less email than the benchmark, and questions about hidden documents have fewer competing documents.
 
 **Normalized document**
 | Field | Example |
@@ -226,7 +226,7 @@ Rohan (sales) asks about the KMS circuit breaker, which is in a GitHub pull requ
 | # | Point | What happens |
 |---|---|---|
 | 1 | Token | The API checks signature, expiry, issuer, audience and token type. Role `sales` |
-| 2 | Scope | Code builds `company`, `sales`, `user:rohan_mehta`. An empty, unknown or `hidden` group raises an error, so the API never sends a query without a filter |
+| 2 | Scope | Code builds `company`, `sales`, `user:rohan_mehta`. An empty, unknown, `hidden` or `evaluation` group raises an error, so the API never sends a query without a filter |
 | 3 | Search filter | `{"$or": [{"allowed_groups": {"$eq": "company"}}, …]}`. **The pull request doesn't match, so it is not returned** |
 | 4 | Second check | Code compares every result with the scope. If the filter ever failed, **the chunk is dropped** and a security error is logged |
 | 5 | Prompt | The model sees only chunks that passed, so it can't quote others |
@@ -242,7 +242,7 @@ Rohan (sales) asks about the KMS circuit breaker, which is in a GitHub pull requ
 | Role changed after sign-in | ID tokens last 60 minutes | Up to 60 minutes of old access |
 | Access removed from a document | Re-sync runs removals first; history is rechecked | Old access until re-sync runs |
 | Old answers reused in follow-ups | A turn is used only if every chunk behind it is unchanged and still allowed | None known |
-| Evaluation account reaches AWS | It holds both roles' groups, still uses the filter and can't see `hidden`. Its code is not in the image, and a test checks this | None known |
+| Evaluation account reaches AWS | It holds both roles' groups and `evaluation`, still uses the filter, and can't see the leak tests. Its code is not in the image, and a test checks this | None known |
 | Break-in to the chat task | It has no AWS permissions and can only call the API with a user's token | Tokens of users signed in at that time |
 | Streamlit shares cached data between users | Personal data only in `st.session_state`; shared caches banned by a test; error details off; a two-user test | None known |
 | Hidden titles in errors or logs | Logs hold chunk keys only, never titles or text | Keys of dropped chunks, in security logs |
@@ -421,7 +421,7 @@ docs/
 |---|---|---|---|---|
 | 1 | S3 Vectors for all search (fixed by Han) | OpenSearch | Costs cents, nothing to run | New feature; merge weights can't be tuned |
 | 2 | One index with a group filter | One index per role, as AWS recommends | Personal files and shared documents would need many copies | Our code, not AWS, enforces access |
-| 3 | Load about 5% of hidden documents | None, or all | Real leak tests with little exposed | A filter bug could show some hidden text; the second check covers it |
+| 3 | Load about 5% of hidden documents, plus the 177 hidden answers | None, or all | Real leak tests, and every question can be scored | A filter bug could show some hidden text; the second check covers it |
 | 4 | Nemotron 3 Super | Gemma 4 31B, MiniMax M2.5 | Standard Bedrock API, enforced output format, about Gemma's price | Untested on this data; MiniMax is the backup at twice the price |
 | 5 | DeepSeek v3.2 as judge | Nemotron judging itself | A different model is less likely to favor its own answers | Costs more than the answers |
 | 6 | Index through CloudFormation | Wait for Terraform; create it by script | Works today, still managed by Terraform | Two tools for one resource |
@@ -563,12 +563,11 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | §7 Budget | 10 |
 
 ## 20. Evaluation
-Evaluation runs the same graph as the app, with both roles' groups combined. It uses the same filter and can't see hidden documents. Each result file holds the commit, config, corpus size, index version and cost.
+Evaluation runs the same graph as the app, with both roles' groups and the `evaluation` group. It uses the same filter and can't see the leak-test documents. Each result file holds the commit, config, corpus size, index version and cost.
 
 - **Search metrics** (Recall@10, MRR@10): group the 50 chunks by document, keep each document's best rank, then score the top 10 documents.
 - **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
-- **Questions that need a hidden document:** the question sets don't change, but these questions can't be fully answered. They are marked in Stage 1, before any score exists, left out of the headline and search metrics, and reported separately with their count. Refusing is the right result when all their documents are hidden. The all-questions score includes them.
 - **Final 400:** search metrics for BM25, hybrid, and hybrid with reranking. Answers and judging for the frozen setup only.
 - **Judge check:** Han's own marks on 20 answers in Stage 5 and 20 in Stage 7.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
