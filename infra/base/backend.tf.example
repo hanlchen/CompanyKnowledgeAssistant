@@ -1,0 +1,10 @@
+# After the first apply, copy this to backend.tf. See docs/AWS_SETUP.md.
+terraform {
+  backend "s3" {
+    key          = "base.tfstate"
+    region       = "us-east-2"
+    profile      = "rag-admin"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

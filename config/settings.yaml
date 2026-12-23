@@ -1,0 +1,7 @@
+stage: 2 # Written next to each paid run in docs/COSTS.md.
+region: us-east-2
+profile: rag-dev
+models:
+  answer: nvidia.nemotron-super-3-120b
+  judge: deepseek.v3.2
+  embedding: amazon.titan-embed-text-v2:0

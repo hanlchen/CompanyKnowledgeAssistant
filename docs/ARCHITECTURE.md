@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **proposed**, waiting for Han's approval in `APPROVALS.md`. Prices and limits were checked on 2026-12-23 for `us-east-1`.
+Status: approved by Han; see `APPROVALS.md`. Prices and limits were checked on 2026-12-23 for `us-east-2` (Ohio).
 
 Words used here:
 - **Chunk:** a piece of a document, about 500 tokens long. Search finds chunks, not whole documents.
@@ -73,7 +73,7 @@ CloudFront reaches the private load balancer through a [VPC origin](https://docs
 
 **Why two tasks:** AWS says [containers in one task share its role and are not a security boundary](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.md). The chat faces the internet, so it gets its own task with no AWS permissions. A break-in there can't read the index. The load balancer accepts port 8000 only from the chat task.
 
-VPC origins don't work in zone `use1-az3`, so subnets are chosen by zone ID. CloudFront uses the `CachingDisabled` and `AllViewer` policies, so no personal response is cached. Streamlit needs WebSockets, which [CloudFront supports](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.md).
+VPC origins work in every `us-east-2` zone. CloudFront uses the `CachingDisabled` and `AllViewer` policies, so no personal response is cached. Streamlit needs WebSockets, which [CloudFront supports](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.md).
 
 ## 2. Components
 | Component | Job | In → out | Must not |
@@ -438,18 +438,18 @@ docs/
 ## 13. Open unknowns
 | # | Unknown | Tested in | If the answer is bad |
 |---|---|---|---|
-| 1 | Does the filter work on text-only queries? AWS shows it only on a hybrid query | Stage 2 | Stop and redesign |
-| 2 | Does `$eq` match list items in all three query types? | Stage 2 | One true/false field per group |
-| 3 | Does the CloudFormation stack create, update and delete the index cleanly? | Stage 2 | Stop and show Han the options |
-| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2 (one approved call), Stage 5 | Try `low` reasoning, then MiniMax M2.5 |
+| 1 | Does the filter work on text-only queries? AWS shows it only on a hybrid query | Stage 2: **yes** | |
+| 2 | Does `$eq` match list items in all three query types? | Stage 2: **yes** | |
+| 3 | Does the CloudFormation stack create, update and delete the index cleanly? | Stage 2: **create and delete yes, update no** | Han chose to never update an index, which the design doesn't need |
+| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5 tests real questions | Try `low` reasoning, then MiniMax M2.5 |
 | 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
-| 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2 | Use the standard analyzer |
+| 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
 | 7 | Reranker speed on 2 ARM CPUs | Stage 4, on the laptop; Stage 8, in the container | Rerank 25 chunks, or drop it |
-| 8 | Are there enough model requests per minute on a new account? | Stage 2 | Slow down evaluation runs |
+| 8 | Are there enough model requests per minute on a new account? | Stage 2: **yes for Nemotron and DeepSeek**, 10,000 a minute each. Titan's limit is still to be read before Stage 3 | Slow down evaluation runs |
 | 9 | Do Streamlit's connections stay open through CloudFront and the load balancer? | Stage 8 | Raise the timeouts |
 | 10 | Does `infra/app` destroy cleanly, including CloudFront's own network parts? | Stage 8 | Write the extra steps into the runbook before Stage 9 |
 
-Already answered: writes are [strongly consistent](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-ingesting-full-text-data.md), so deletions and access changes show up immediately. Stage 2 confirms it.
+Already answered: writes are [strongly consistent](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-ingesting-full-text-data.md), so deletions and access changes show up immediately. Stage 2 confirmed it. The evidence for the Stage 2 answers is in `tests/contract`.
 
 ## 14. LangChain and LangGraph
 | Part | Uses | Why |
@@ -589,5 +589,5 @@ A fresh agent that didn't write the design reviewed it on 2026-12-23. All findin
 | Medium | No single cost ledger; the guard can be bypassed | One ledger; bypass stated (10) |
 | Medium | No automatic stop; teardown order and blockers missing | Scheduled stop and teardown steps (7) |
 | Medium | A new index version could delete the old one | One stack per version (3) |
-| Medium | One availability zone isn't supported | Zones chosen by ID (1) |
+| Medium | One availability zone isn't supported in `us-east-1` | Doesn't apply in `us-east-2` (1) |
 | Low | Missing owners, step times over the total, per-minute limit, AWS's opposite advice, ranking hints, non-random files | Fixed or stated (3, 5, 6, 7, 12) |
