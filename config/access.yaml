@@ -1,0 +1,64 @@
+# Who may see each document. The first matching rule wins:
+#   1. A mailbox or personal Drive file belongs to its person (see users.yaml). Others are hidden.
+#   2. The folder table below. A folder that isn't listed is hidden, and reported.
+#   3. A visible document whose confidentiality starts with "restricted" becomes hidden.
+# "*" matches anything. "" means a file that isn't in a folder.
+
+restricted_prefix: restricted
+
+folders:
+  github:
+    engineering: ["*"]
+  linear:
+    engineering: ["*"]
+  jira:
+    engineering: ["*"]
+  hubspot:
+    sales: ["*"]
+  slack:
+    engineering:
+      - eng
+      - eng-*
+      - architecture
+      - incidents
+      - postmortems
+      - support
+      - product
+      - design
+      - devex
+      - docs
+      - build-failures
+      - temp-alerts
+      - release-war-room
+    sales: [sales, customer-success, marketing, partnerships]
+    company:
+      - all-hands
+      - announcements
+      - general
+      - random
+      - new-hires
+      - help
+      - lunch-plans
+      - memes
+      - sports
+      - watercooler
+    hidden: [finance, people-ops, vendors, ""]
+  confluence:
+    engineering:
+      - eng-*
+      - applied-ml-and-evals
+      - architecture-and-standards
+      - oncall-and-incident-response
+      - security-and-compliance
+    sales: [sales-enablement, customer-success-and-support]
+    company: [company-handbook, policies-and-process, product-docs]
+    hidden: [finance-and-legal, people-ops, misc, scratchpad]
+  google_drive: # shared drives
+    engineering: [engineering, product, security-and-compliance]
+    sales: [go-to-market, customer-success]
+    company: [company]
+    hidden: [finance-and-legal, people-ops]
+  fireflies:
+    sales: [sales-calls, customer-success, partners, marketing]
+    company: [all-hands]
+    hidden: [interviews, misc, ""]

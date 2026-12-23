@@ -1,0 +1,10 @@
+# The two test logins. `id` is the mailbox folder and makes the group "user:<id>".
+# `name` must match a Drive file's owner or collaborator exactly.
+engineer:
+  id: ethan_park
+  name: Ethan Park
+  groups: [company, engineering]
+sales:
+  id: rohan_mehta
+  name: Rohan Mehta
+  groups: [company, sales]

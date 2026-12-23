@@ -5,6 +5,7 @@ description = "Answers questions from company documents, with sources and per-ro
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
+    "pyyaml>=6.0.5",
     "typer>=0.29.5",
 ]
 
@@ -37,4 +38,5 @@ dev = [
     "pyjwt[crypto]>=2.15.1",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261223",
 ]

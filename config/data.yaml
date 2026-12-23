@@ -1,0 +1,18 @@
+benchmark: ~/projects/EnterpriseRAG-Bench
+benchmark_documents: 511958
+seed: 20261223
+random_documents: 20000
+minimum_per_source: 500
+lookalike_documents: 5000
+hidden_share_kept: 0.05
+starter_questions: # part of the development set
+  basic: 5
+  semantic: 4
+  intra_document_reasoning: 2
+  project_related: 2
+  constrained: 2
+  info_not_found: 2
+  conflicting_info: 1
+  completeness: 1
+  miscellaneous: 1
+development_share: 0.2
