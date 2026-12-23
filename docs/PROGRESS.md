@@ -20,6 +20,7 @@
 - `docs/APPROVALS.md` has no design version yet. Han can add `019468b`.
 - Stage 1: `uv run rag data build` writes `data/` in about 12 seconds. The seed is in `config/data.yaml`; changing it changes every set.
 - Stage 3's access code must refuse the groups `hidden` and `evaluation` for normal users.
-- Stage 2: Han follows `docs/AWS_SETUP.md`. Then the agent runs `uv run pytest tests/contract` (free apart from fractions of a cent) and asks Han before `uv run rag paid warmup`.
+- Stage 2: the base is applied and its state is in the bucket. `uv run pytest tests/contract` tests real AWS for a fraction of a cent. It needs Han's sign-in: `aws login --profile rag-admin`.
+- Every prompt must list all fields of its reply format. Otherwise Nemotron can leave one out and write blank lines until the length limit.
 - LangChain ignores its own `reasoning_effort` setting for Nemotron, so `reasoning_effort: none` is sent as an extra model field.
 - The `docs-v1` index is added to `indexes` in `infra/base/variables.tf` in Stage 3, once the contract tests have confirmed the text analyzer.

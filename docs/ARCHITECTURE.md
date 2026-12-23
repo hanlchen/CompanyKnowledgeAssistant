@@ -441,7 +441,7 @@ docs/
 | 1 | Does the filter work on text-only queries? AWS shows it only on a hybrid query | Stage 2: **yes** | |
 | 2 | Does `$eq` match list items in all three query types? | Stage 2: **yes** | |
 | 3 | Does the CloudFormation stack create, update and delete the index cleanly? | Stage 2: **create and delete yes, update no** | Han chose to never update an index, which the design doesn't need |
-| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2 (one approved call), Stage 5 | Try `low` reasoning, then MiniMax M2.5 |
+| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5 tests real questions | Try `low` reasoning, then MiniMax M2.5 |
 | 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
 | 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
 | 7 | Reranker speed on 2 ARM CPUs | Stage 4, on the laptop; Stage 8, in the container | Rerank 25 chunks, or drop it |
