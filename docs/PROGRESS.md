@@ -2,7 +2,7 @@
 
 | Stage | Status | Pull request | Date approved |
 |---|---|---|---|
-| Design: system design | Not started | | |
+| Design: system design | Waiting for Han's review | | |
 | 0 Repo setup | Not started | | |
 | 1 Data | Not started | | |
 | 2 AWS base and spending guard | Not started | | |

@@ -7,14 +7,16 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 | Design | **The agent writes the system design; Han approves it before any code** | $0 |
 | 0 | Repo setup | $0 |
 | 1 | Data selection, eval sets, access labels | $0 |
-| 2 | AWS base and spending guard | under $0.10 |
-| 3 | Load the data and BM25 baseline | $1.50 |
-| 4 | Hybrid search and reranking | under $0.10 |
+| 2 | AWS base and spending guard | $0.10 |
+| 3 | Load the data, access filter and BM25 baseline | $1.20 |
+| 4 | Hybrid search and reranking | $0.10 |
 | 5 | Answers and evaluation on 20 questions | $3 |
-| 6 | Access control, API, login and chat | under $0.25 |
+| 6 | Access control, API, login and chat | $0.50 |
 | 7 | 100 questions, follow-ups, re-sync | $4 |
-| 8 | AWS app stack and rehearsal | $1.50 |
-| 9 | Final score, demo, teardown | $7 |
+| 8 | AWS app stack and rehearsal | $1.90 |
+| 9 | Final score, demo, teardown | $5.40 |
+| All | Image storage, logs and table | $0.40 |
+| | **Planned total** | **$16.60** |
 
 ---
 
@@ -67,6 +69,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 ## Stage 0: Repo setup
 **Build**
 - Python project with `uv`, `ruff` and `pytest`; and a `rag` command-line tool.
+- Reword the README so it only describes what works today.
 - Interfaces for search, models and login, with offline fakes (see the testing section of `ARCHITECTURE.md`).
 - GitHub Actions running lint and tests on every pull request. CI has no AWS access.
 
@@ -81,14 +84,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 1: Data
 **Build**
-- Selection script: 722 answer documents, 20,000 random (spread by source size, at least 500 per source) and 5,000 lookalikes.
+- Selection script: the visible ones of the 722 answer documents, 20,000 random (spread by source size, at least 500 per source, including the test people's personal Drive files) and 5,000 lookalikes. Only about 5% of the hidden random and lookalike documents are kept; visible ones replace the rest.
 - Eval split script: starter 20, development 100, test 400, stratified by type. No question in both development and test.
 - One normalized record per document.
 - Access rules in one readable config file, producing the allowed groups for each document.
 
 **Automated checks**
 - The benchmark index has 511,958 documents.
-- All 722 answer documents are present; no duplicate IDs; no empty text without an explanation.
+- Every visible answer document is present, and the hidden ones are listed and not loaded; no duplicate IDs; no empty text without an explanation.
 - Running twice gives identical files.
 - Every document has access groups or is on the hidden list; the report counts both, by source.
 
@@ -96,7 +99,8 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - [ ] Open 10 random documents, at least one from five sources: text and metadata look right.
 - [ ] Read the access config line by line and agree with it.
 - [ ] Check 10 documents per role and 5 hidden ones.
-- [ ] Confirm the two test people.
+- [ ] Read how many questions need a hidden document, by type. **If too few scorable questions are left, stop and decide again.**
+- [ ] Check a few emails and personal Drive files of Ethan Park and Rohan Mehta.
 
 ---
 
@@ -104,10 +108,10 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 **Build**
 - Terraform `infra/base`: budget alerts at $10 and $18, state bucket, container registry, the S3 vector bucket and index, the Cognito user pool, the chat-history table, and a `rag-dev` role that can only call the approved Bedrock models and this project's index and table.
 - Tests that answer the open unknowns listed in `ARCHITECTURE.md`, written up with evidence.
-- The index is in `ENHANCED` mode with one full-text searchable field. First check that the current Terraform AWS provider supports both settings. If it doesn't, stop and show Han the options (for example, a CloudFormation stack managed by Terraform).
-- `rag paid`: estimate, running total, `--approve-usd`, a stop at the limit, and a cost log.
+- The index is in `ENHANCED` mode with one full-text searchable field, created by a CloudFormation stack that Terraform manages. If that stack can't create, update and delete the index cleanly, stop and show Han the options.
+- `rag paid`: estimate, running total, `--approve-usd`, a stop at the limit, a cost log, and a warm-up for the model output formats.
 - A price file with current Bedrock and S3 Vectors prices, each with its source link and date.
-- Written steps for Han: AWS sign-in with MFA, short-lived credentials, and the exact Terraform commands.
+- Written steps for Han: the first apply with local state and the move to the state bucket, AWS sign-in with MFA, short-lived credentials, and the exact Terraform commands.
 
 **Automated checks**
 - Terraform format, validation and security scan pass.
@@ -128,13 +132,17 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 ## Stage 3: Load the data and BM25 baseline
 **Build**
 - Source-aware chunking (a Slack thread is not a wiki page).
+- The access filter and the second check, in the one search module, with tests.
 - A free local BM25 test of 300, 500 and 800 token chunks on the 100 tuning questions, run **before** paying for embeddings. Pick the size with the best Recall@10 and MRR.
+- The same free test for overlap: the chunking rules against about 50 tokens of overlap everywhere.
 - Embed all chunks once, with a resumable job that saves the vectors to disk, then load them in batches.
 - Text-only search through S3 Vectors: this is the BM25 baseline.
 - `rag eval search`: Recall@10, MRR@10 and latency, overall and by question type. No judge.
 - Group chunks back to documents before scoring.
 
 **Automated checks**
+- Every chunk has its header, is within the size limit and holds one document; a document's chunks give back all its text; overlap appears only where the rules say so.
+- One fixed example per source matches its expected chunks.
 - The number of vectors in the index equals the number of chunks, and every selected document is present.
 - Re-running embeds and loads nothing twice.
 - Metric code is tested on small hand-worked examples.
@@ -153,6 +161,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 **Build**
 - Vector-only and hybrid search through S3 Vectors, and a local reranker. Each can be switched on or off.
 - A comparison table: BM25, vector, hybrid, hybrid plus reranking.
+- Compare 8, 12 and 16 chunks. Drop the reranker if it gains little for its delay.
 
 **Automated checks**
 - Text, vector and hybrid searches all return only documents that match the filter.
@@ -186,14 +195,15 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 6: Access, API and chat
 **Build**
-- Access filter in the search query, plus the second check in code. Cognito login with one account per role.
+- Cognito login with one account per role, connected to the access filter from Stage 3, and the full set of leak tests.
 - FastAPI: chat, health and sign-in, with input limits, rate limits and timeouts.
 - Streamlit chat with sources shown.
 
 **Automated checks**
 - At least 30 access tests across both roles, all three search types, restricted pages, other mailboxes and hidden documents. **Zero leaks.**
+- Two users signed in at the same time never see each other's data. An expired token signs the user out.
 - Forged, expired and missing tokens are refused. A role sent in the request is ignored.
-- The full-access evaluation account can't start in a deployed setting.
+- The evaluation account can't start in a deployed setting.
 
 **Han verifies**
 - [ ] Log in as each role and ask the same 5 questions; the differences are right.
@@ -211,14 +221,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - A free search regression check in CI, on a small fixture.
 
 **Automated checks**
-- The final setup beats BM25 on the headline score.
+- The final setup beats BM25 on the headline score. One of the four runs of 100 is the judged BM25 baseline.
 - "Not found" questions: at least 3 of 4 refused. Wrong refusals are reported.
 - After a delete or an access change plus a re-sync, the document can't be found by a user who lost it.
 - Access tests still show zero leaks, including across follow-ups.
 
 **Han verifies**
 - [ ] Approve each paid run.
-- [ ] Read 20 answers from the 80 new questions, including at least 10 the judge failed.
+- [ ] Mark 20 answers from the 80 new questions, including at least 10 the judge failed. Report judge agreement over all 40 marked answers.
 - [ ] Hold two conversations of 4 or more turns.
 - [ ] Agree that scores have levelled off and freeze the setup.
 
@@ -226,7 +236,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 8: AWS app stack and rehearsal
 **Build**
-- Terraform `infra/app`: Fargate (its role can only query the vector index), private load balancer, CloudFront, the deployed Cognito client, IAM and logs. Every resource tagged with the project.
+- Terraform `infra/app`: two Fargate tasks (the chat has no AWS permissions; the API can only query the vector index and read chunks by key, call its two models and use the table), an automatic stop time, private load balancer, CloudFront, the deployed Cognito client, IAM and logs. Every resource tagged with the project.
 - A runbook with exact commands for deploy, smoke test and teardown.
 - Docker is needed from this stage, to build the images.
 - ARM container images, scanned for vulnerabilities and tested in Docker on the laptop before anything is deployed.
@@ -239,14 +249,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 **Han verifies**
 - [ ] Read the full `terraform plan` and the cost estimate, then apply it himself.
 - [ ] In AWS: HTTPS works, both roles log in, access differs, and 5 known questions give the same sources as locally.
-- [ ] Run `terraform destroy` for the app stack. The state is empty and a tag search finds nothing left except the base stack.
+- [ ] Run `terraform destroy` for the app stack. It may need a second run while CloudFront removes its network parts. The state is empty and a tag search finds nothing left except the base stack.
 - [ ] Check the bill the next day before starting Stage 9.
 
 ---
 
 ## Stage 9: Final score, demo and teardown
 **Build**
-- One run of the 400 held-back questions on the frozen setup, locally.
+- One run of the 400 held-back questions, locally: search metrics for all three setups, answers and judging for the frozen setup only.
 - Final README, following the README rules in `CLAUDE.md`: what it does, how to run it, one results table (BM25, hybrid, hybrid plus reranking), cost, limits and data source.
 - Redeploy for the demo.
 
