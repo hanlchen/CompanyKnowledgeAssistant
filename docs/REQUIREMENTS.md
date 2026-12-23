@@ -180,3 +180,4 @@ These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the w
 | 2026-12-23 | Region: `us-east-2` (Ohio). Replaces `us-east-1` | AWS assigned it to Han's account. Same models, same prices |
 | 2026-12-23 | Never update a search index in place; only create and delete. A change means a new index version | CloudFormation's update failed three times with "The security token included in the request is invalid", also with its own role. AWS rolled back cleanly each time |
 | 2026-12-23 | Stay on the AWS Free plan | Sign-up credit pays for usage. The $25 limit still counts everything at full price |
+| 2026-12-23 | Embed a 5% sample first, at 300, 500 and 800 tokens, and test it before embedding everything | Han's idea: a wrong chunk size then costs cents, not a full re-embedding |

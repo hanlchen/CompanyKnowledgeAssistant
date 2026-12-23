@@ -1,4 +1,4 @@
-stage: 2 # Written next to each paid run in docs/COSTS.md.
+stage: 3 # Written next to each paid run in docs/COSTS.md.
 region: us-east-2
 profile: rag-dev
 models:
