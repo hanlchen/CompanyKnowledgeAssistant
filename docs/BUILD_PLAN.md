@@ -84,14 +84,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 1: Data
 **Build**
-- Selection script: 722 answer documents, 20,000 random (spread by source size, at least 500 per source, including the test people's personal Drive files) and 5,000 lookalikes. Only about 5% of the hidden random and lookalike documents are kept; visible ones replace the rest.
+- Selection script: the visible ones of the 722 answer documents, 20,000 random (spread by source size, at least 500 per source, including the test people's personal Drive files) and 5,000 lookalikes. Only about 5% of the hidden random and lookalike documents are kept; visible ones replace the rest.
 - Eval split script: starter 20, development 100, test 400, stratified by type. No question in both development and test.
 - One normalized record per document.
 - Access rules in one readable config file, producing the allowed groups for each document.
 
 **Automated checks**
 - The benchmark index has 511,958 documents.
-- All 722 answer documents are present; no duplicate IDs; no empty text without an explanation.
+- Every visible answer document is present, and the hidden ones are listed and not loaded; no duplicate IDs; no empty text without an explanation.
 - Running twice gives identical files.
 - Every document has access groups or is on the hidden list; the report counts both, by source.
 
@@ -99,6 +99,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - [ ] Open 10 random documents, at least one from five sources: text and metadata look right.
 - [ ] Read the access config line by line and agree with it.
 - [ ] Check 10 documents per role and 5 hidden ones.
+- [ ] Read how many questions need a hidden document, by type. **If too few scorable questions are left, stop and decide again.**
 - [ ] Check a few emails and personal Drive files of Ethan Park and Rohan Mehta.
 
 ---
@@ -133,12 +134,15 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - Source-aware chunking (a Slack thread is not a wiki page).
 - The access filter and the second check, in the one search module, with tests.
 - A free local BM25 test of 300, 500 and 800 token chunks on the 100 tuning questions, run **before** paying for embeddings. Pick the size with the best Recall@10 and MRR.
+- The same free test for overlap: the chunking rules against about 50 tokens of overlap everywhere.
 - Embed all chunks once, with a resumable job that saves the vectors to disk, then load them in batches.
 - Text-only search through S3 Vectors: this is the BM25 baseline.
 - `rag eval search`: Recall@10, MRR@10 and latency, overall and by question type. No judge.
 - Group chunks back to documents before scoring.
 
 **Automated checks**
+- Every chunk has its header, is within the size limit and holds one document; a document's chunks give back all its text; overlap appears only where the rules say so.
+- One fixed example per source matches its expected chunks.
 - The number of vectors in the index equals the number of chunks, and every selected document is present.
 - Re-running embeds and loads nothing twice.
 - Metric code is tested on small hand-worked examples.
@@ -199,7 +203,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - At least 30 access tests across both roles, all three search types, restricted pages, other mailboxes and hidden documents. **Zero leaks.**
 - Two users signed in at the same time never see each other's data. An expired token signs the user out.
 - Forged, expired and missing tokens are refused. A role sent in the request is ignored.
-- The full-access evaluation account can't start in a deployed setting.
+- The evaluation account can't start in a deployed setting.
 
 **Han verifies**
 - [ ] Log in as each role and ask the same 5 questions; the differences are right.

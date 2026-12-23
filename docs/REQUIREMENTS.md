@@ -18,7 +18,7 @@ Build an enterprise-style chatbot that answers employees' questions from interna
 |---|---|
 | Source | EnterpriseRAG-Bench: a fictional company, Redwood Inference; nine source types |
 | Input format | The repo's JSON files, not the release zips (the zips drop metadata) |
-| Selection | About 26,000 documents: all 722 answer documents, 20,000 random, 5,000 lookalikes from the same folders. Only about 5% of the hidden random and lookalike documents are loaded, as leak tests; visible documents replace the rest |
+| Selection | About 26,000 documents: the visible ones of the 722 answer documents, 20,000 random, 5,000 lookalikes from the same folders. Hidden answer documents are not loaded. About 5% of the hidden random and lookalike documents are loaded, as leak tests; visible documents replace the rest |
 | Reproducible | Fixed random seed; the same command gives the same selection |
 | Metadata kept | Source, title, owner, people, container (channel, space, repo), dates, status, confidentiality, path |
 
@@ -46,7 +46,7 @@ People: engineer is Ethan Park (Engineering Manager), sales is Rohan Mehta (Sale
 - Access is a filter inside the search query, applied to text, vector and hybrid search alike.
 - The role comes only from the verified login token, never from the request or the prompt.
 - Citations, errors and logs must not reveal the title or existence of a hidden document.
-- Evaluation uses a full-access account that exists only in local development and can't be deployed.
+- Evaluation uses an account with both roles' access combined. It can't see hidden documents, exists only in local development and can't be deployed.
 
 ## 4. Chat behavior
 - Answers only from retrieved documents, with a citation for each claim.
@@ -119,6 +119,7 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 **Notes**
 - The benchmark's own evaluator supports only OpenAI and Anthropic. Reuse its judge prompts and formulas (MIT license, with attribution) through a Bedrock client, matching its `--no-correction` mode.
 - Questions with no answer documents are left out of recall, MRR and extra-document averages.
+- Questions that need a hidden document are left out of the headline and search metrics, and reported separately with their count. They are marked before any score exists.
 - Report the high-level questions separately; the selection may not contain enough to answer them.
 - Always state the corpus size with a score. Scores on 26K documents can't be compared with the public leaderboard.
 - With 20 questions, one question is worth 5 points. Don't draw conclusions from small differences.
@@ -174,4 +175,5 @@ These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the w
 | 2026-12-23 | Reword the README in Stage 0 | It describes features that don't exist yet |
 | 2026-12-23 | Answers come from NVIDIA Nemotron 3 Super 120B; MiniMax M2.5 is the backup | Gemma 4 isn't on the standard Bedrock API; Nemotron costs about the same |
 | 2026-12-23 | Test people are Ethan Park (engineer) and Rohan Mehta (sales); all their personal Drive files are included | The first two had almost no personal Drive files |
-| 2026-12-23 | **To be confirmed by Han in the design pull request:** all 722 answer documents are loaded, even hidden ones; the 5% applies to the other hidden documents | Otherwise some questions can't be answered |
+| 2026-12-23 | Hidden answer documents are not loaded. The 5% leak tests come from the other hidden documents | Han's choice. Questions that need them are scored separately |
+| 2026-12-23 | Test that chunks are as expected, and compare chunk overlap in Stage 3 | Han's choice; the tests are free |

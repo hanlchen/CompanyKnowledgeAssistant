@@ -93,13 +93,13 @@ VPC origins don't work in zone `use1-az3`, so subnets are chosen by zone ID. Clo
 
 ## 3. Data model
 **Selection:** about 26,000 documents.
-- All 722 answer documents, hidden or not.
+- Every answer document that at least one role may see. Hidden answer documents are not loaded.
 - 20,000 random documents, spread by source size, at least 500 per source.
 - 5,000 lookalikes from the same folders as answer documents.
-- Of the hidden documents picked in the last two groups, about 5% are kept as leak tests. The rest are swapped for visible documents, from the same source where possible.
+- Of the hidden documents picked in the last two groups, about 5% are kept as leak tests. The rest, and the hidden answer documents, are swapped for visible documents, from the same source where possible.
 - All 225 personal Drive files of the two test people count towards the 20,000. The selection report lists them separately, because they aren't random.
 
-About 28% of the benchmark is hidden from both roles, mostly other people's email. So roughly 280 random hidden documents are loaded, not 5,600. Two effects to state beside every score: the corpus has less email than the benchmark, and questions about hidden documents have fewer competing documents.
+About 28% of the benchmark is hidden from both roles, mostly other people's email. So roughly 280 random hidden documents are loaded, not 5,600. Two effects to state beside every score: the corpus has less email than the benchmark, and questions that need a hidden document are scored separately (section 20).
 
 **Normalized document**
 | Field | Example |
@@ -242,7 +242,7 @@ Rohan (sales) asks about the KMS circuit breaker, which is in a GitHub pull requ
 | Role changed after sign-in | ID tokens last 60 minutes | Up to 60 minutes of old access |
 | Access removed from a document | Re-sync runs removals first; history is rechecked | Old access until re-sync runs |
 | Old answers reused in follow-ups | A turn is used only if every chunk behind it is unchanged and still allowed | None known |
-| Full-access evaluation account reaches AWS | It is a separate class in the evaluation code, and the only scope allowed to search without a filter. That code is not in the image, and a test checks this | None known |
+| Evaluation account reaches AWS | It holds both roles' groups, still uses the filter and can't see `hidden`. Its code is not in the image, and a test checks this | None known |
 | Break-in to the chat task | It has no AWS permissions and can only call the API with a user's token | Tokens of users signed in at that time |
 | Streamlit shares cached data between users | Personal data only in `st.session_state`; shared caches banned by a test; error details off; a two-user test | None known |
 | Hidden titles in errors or logs | Logs hold chunk keys only, never titles or text | Keys of dropped chunks, in security logs |
@@ -401,7 +401,7 @@ src/rag/
   models/      Bedrock client, spending guard
   api/         FastAPI, token check, limits
   chat/        Streamlit
-  evals/       metrics, judges, reports, full-access scope (not in the image)
+  evals/       metrics, judges, reports, evaluation scope (not in the image)
   cli.py       the `rag` command
 infra/base/  infra/app/
 tests/         offline/, contract/, fixtures/
@@ -469,7 +469,7 @@ Rules for every source:
 - `content_field_names` lists the text fields in each document. Use them in that order.
 - Aim for 500 tokens, but let the free test in Stage 3 choose between 300, 500 and 800.
 - Split at the boundary in the table. Split a longer unit at paragraphs, then sentences. Join short units.
-- Never overlap, except one repeated message or turn in conversations.
+- No overlap, except one repeated message or turn in conversations. Stage 3 tests this choice.
 - Every chunk starts with a header: source, container, title, date and section.
 
 | Source | Split at | Real example |
@@ -485,6 +485,11 @@ Rules for every source:
 | HubSpot | One chunk if it fits, with company, stage and owner in the header; otherwise by field | LatticeBeam Integrations: notes, timeline and blockers |
 
 A sample suggests about 1,200 tokens per document on average, so expect 65,000-85,000 chunks.
+
+**Tests that chunks are as expected**
+- Free and automatic, on every selected document: each chunk has its header, is within the size limit and holds one document only; joining a document's chunks gives back all its text; overlap appears only where the rules say so.
+- Fixed examples: one real document per source, with the expected chunks written out. Han reads these before paying for embeddings.
+- Free keyword-search comparison on the 100 development questions: 300, 500 and 800 tokens, then the best size with the rules above against about 50 tokens of overlap everywhere. If results are close, use 500 tokens and the rules above.
 
 ## 16. Follow-up questions
 1. **First question in a conversation:** searched exactly as typed. No model call.
@@ -541,7 +546,7 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | §3 Filter in every search type | 5, 8 |
 | §3 Role only from the token | 4, 5 |
 | §3 No hints about hidden documents | 4, 5 |
-| §3 Full-access account never deployed | 5, 11 |
+| §3 Evaluation account never deployed | 5, 11 |
 | §4 Only from documents, a citation per claim | 6 |
 | §4 Conflicts | 6 |
 | §4 Ignore instructions in documents | 6, 9 |
@@ -558,11 +563,12 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | §7 Budget | 10 |
 
 ## 20. Evaluation
-Evaluation runs the same graph as the app, with the full-access scope. Each result file holds the commit, config, corpus size, index version and cost.
+Evaluation runs the same graph as the app, with both roles' groups combined. It uses the same filter and can't see hidden documents. Each result file holds the commit, config, corpus size, index version and cost.
 
 - **Search metrics** (Recall@10, MRR@10): group the 50 chunks by document, keep each document's best rank, then score the top 10 documents.
 - **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
+- **Questions that need a hidden document:** the question sets don't change, but these questions can't be fully answered. They are marked in Stage 1, before any score exists, left out of the headline and search metrics, and reported separately with their count. Refusing is the right result when all their documents are hidden. The all-questions score includes them.
 - **Final 400:** search metrics for BM25, hybrid, and hybrid with reranking. Answers and judging for the frozen setup only.
 - **Judge check:** Han's own marks on 20 answers in Stage 5 and 20 in Stage 7.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
@@ -580,7 +586,7 @@ A fresh agent that didn't write the design reviewed it on 2026-12-23. All findin
 | High | The first call with an output format would always time out | `rag paid warmup` (6) |
 | Medium | Streamlit needs a client secret; the login cookie outlives the token | Agreed exception used; sign-out at expiry (5, 7) |
 | Medium | No CloudFront cache rule, no rule on shared Streamlit caches | Both added (1, 5) |
-| Medium | Full-access scope undefined | Defined (5) |
+| Medium | Full-access scope undefined | Replaced by both roles' groups combined, always filtered (5, 20) |
 | Medium | No single cost ledger; the guard can be bypassed | One ledger; bypass stated (10) |
 | Medium | No automatic stop; teardown order and blockers missing | Scheduled stop and teardown steps (7) |
 | Medium | A new index version could delete the old one | One stack per version (3) |
