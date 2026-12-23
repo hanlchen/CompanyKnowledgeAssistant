@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **proposed**, waiting for Han's approval in `APPROVALS.md`. Prices and limits were checked on 2026-12-23 for `us-east-1`.
+Status: approved by Han; see `APPROVALS.md`. Prices and limits were checked on 2026-12-23 for `us-east-2` (Ohio).
 
 Words used here:
 - **Chunk:** a piece of a document, about 500 tokens long. Search finds chunks, not whole documents.
@@ -73,7 +73,7 @@ CloudFront reaches the private load balancer through a [VPC origin](https://docs
 
 **Why two tasks:** AWS says [containers in one task share its role and are not a security boundary](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.md). The chat faces the internet, so it gets its own task with no AWS permissions. A break-in there can't read the index. The load balancer accepts port 8000 only from the chat task.
 
-VPC origins don't work in zone `use1-az3`, so subnets are chosen by zone ID. CloudFront uses the `CachingDisabled` and `AllViewer` policies, so no personal response is cached. Streamlit needs WebSockets, which [CloudFront supports](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.md).
+VPC origins work in every `us-east-2` zone. CloudFront uses the `CachingDisabled` and `AllViewer` policies, so no personal response is cached. Streamlit needs WebSockets, which [CloudFront supports](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.md).
 
 ## 2. Components
 | Component | Job | In → out | Must not |
@@ -589,5 +589,5 @@ A fresh agent that didn't write the design reviewed it on 2026-12-23. All findin
 | Medium | No single cost ledger; the guard can be bypassed | One ledger; bypass stated (10) |
 | Medium | No automatic stop; teardown order and blockers missing | Scheduled stop and teardown steps (7) |
 | Medium | A new index version could delete the old one | One stack per version (3) |
-| Medium | One availability zone isn't supported | Zones chosen by ID (1) |
+| Medium | One availability zone isn't supported in `us-east-1` | Doesn't apply in `us-east-2` (1) |
 | Low | Missing owners, step times over the total, per-minute limit, AWS's opposite advice, ranking hints, non-random files | Fixed or stated (3, 5, 6, 7, 12) |

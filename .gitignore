@@ -11,4 +11,5 @@ results/raw/
 *.tfstate.*
 *.tfplan
 *.tfvars
+infra/*/backend.tf
 .claude/settings.local.json

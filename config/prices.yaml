@@ -1,0 +1,16 @@
+# US dollars, for us-east-2. Checked against AWS's public price lists on the date shown.
+checked: 2026-12-23
+
+models: # per 1 million tokens
+  source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-2/index.json
+  prices:
+    nvidia.nemotron-super-3-120b: { input: 0.15, output: 0.65 }
+    deepseek.v3.2: { input: 0.62, output: 1.85 }
+    minimax.minimax-m2.5: { input: 0.30, output: 1.20 }
+    amazon.titan-embed-text-v2:0: { input: 0.02, output: 0 }
+
+s3_vectors:
+  source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-2/index.json
+  written_per_gb: 0.20
+  stored_per_gb_month: 0.06
+  per_million_queries: 2.50

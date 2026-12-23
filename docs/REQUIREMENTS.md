@@ -177,3 +177,4 @@ These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the w
 | 2026-12-23 | Hidden answer documents are not loaded. The 5% leak tests come from the other hidden documents | Han's choice. Questions that need them are scored separately |
 | 2026-12-23 | Test that chunks are as expected, and compare chunk overlap in Stage 3 | Han's choice; the tests are free |
 | 2026-12-23 | Load the 177 hidden answer documents after all, visible only to the local evaluation account. Replaces the earlier decision | Without them only 72 of 100 development questions could be scored, and no completeness question |
+| 2026-12-23 | Region: `us-east-2` (Ohio). Replaces `us-east-1` | AWS assigned it to Han's account. Same models, same prices |

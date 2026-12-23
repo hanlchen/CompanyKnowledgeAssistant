@@ -4,8 +4,8 @@
 |---|---|---|---|
 | Design: system design | Approved | [#1](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/1) | 2026-12-23 |
 | 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
-| 1 Data | Waiting for Han's review | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | |
-| 2 AWS base and spending guard | Not started | | |
+| 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
+| 2 AWS base and spending guard | In progress | | |
 | 3 Load the data and BM25 baseline | Not started | | |
 | 4 Hybrid search and reranking | Not started | | |
 | 5 Answers and evaluation (20 questions) | Not started | | |
@@ -20,3 +20,6 @@
 - `docs/APPROVALS.md` has no design version yet. Han can add `019468b`.
 - Stage 1: `uv run rag data build` writes `data/` in about 12 seconds. The seed is in `config/data.yaml`; changing it changes every set.
 - Stage 3's access code must refuse the groups `hidden` and `evaluation` for normal users.
+- Stage 2: Han follows `docs/AWS_SETUP.md`. Then the agent runs `uv run pytest tests/contract` (free apart from fractions of a cent) and asks Han before `uv run rag paid warmup`.
+- LangChain ignores its own `reasoning_effort` setting for Nemotron, so `reasoning_effort: none` is sent as an extra model field.
+- The `docs-v1` index is added to `indexes` in `infra/base/variables.tf` in Stage 3, once the contract tests have confirmed the text analyzer.
