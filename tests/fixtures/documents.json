@@ -1,0 +1,222 @@
+[
+  {
+    "key": "eng-01#0001",
+    "doc_id": "eng-01",
+    "title": "Retry limit for the queue worker",
+    "text": "github | relay | Retry limit for the queue worker\nThe queue worker now stops after 5 retries and raises RELAY_RETRY_LIMIT.",
+    "source": "github",
+    "container": "relay",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "eng-02#0001",
+    "doc_id": "eng-02",
+    "title": "ENG-1042 Slow cache warmup",
+    "text": "linear | engineering | ENG-1042 Slow cache warmup\nCache warmup takes 90 seconds after a deploy. Target is under 20 seconds.",
+    "source": "linear",
+    "container": "engineering",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "eng-03#0001",
+    "doc_id": "eng-03",
+    "title": "SUP-2201 Timeouts in the west region",
+    "text": "jira | customer-support | SUP-2201 Timeouts in the west region\nRequests time out in the west region when the router restarts.",
+    "source": "jira",
+    "container": "customer-support",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "eng-04#0001",
+    "doc_id": "eng-04",
+    "title": "Router restart incident",
+    "text": "slack | incidents | Router restart incident\nLee: the router restarted twice. Kim: rolling back release 4.2 now.",
+    "source": "slack",
+    "container": "incidents",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "eng-05#0001",
+    "doc_id": "eng-05",
+    "title": "Runbook: router restarts",
+    "text": "confluence | eng-sre | Runbook: router restarts\nCheck the health page, drain traffic, then restart one router at a time.",
+    "source": "confluence",
+    "container": "eng-sre",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "eng-06#0001",
+    "doc_id": "eng-06",
+    "title": "Capacity plan",
+    "text": "google_drive | engineering | Capacity plan\nWe need 12 more servers before the spring launch.",
+    "source": "google_drive",
+    "container": "engineering",
+    "allowed_groups": [
+      "engineering"
+    ]
+  },
+  {
+    "key": "sal-01#0001",
+    "doc_id": "sal-01",
+    "title": "Bluebird Logistics",
+    "text": "hubspot | companies | Bluebird Logistics\nBluebird Logistics is in the discovery stage. Expected contract value is $40,000.",
+    "source": "hubspot",
+    "container": "companies",
+    "allowed_groups": [
+      "sales"
+    ]
+  },
+  {
+    "key": "sal-02#0001",
+    "doc_id": "sal-02",
+    "title": "Bluebird discovery call",
+    "text": "fireflies | sales-calls | Bluebird discovery call\nBluebird asked for a pilot with 50 users and a discount.",
+    "source": "fireflies",
+    "container": "sales-calls",
+    "allowed_groups": [
+      "sales"
+    ]
+  },
+  {
+    "key": "sal-03#0001",
+    "doc_id": "sal-03",
+    "title": "Pilot pricing",
+    "text": "slack | sales | Pilot pricing\nAna: we can offer Bluebird a 10 percent discount for a one year contract.",
+    "source": "slack",
+    "container": "sales",
+    "allowed_groups": [
+      "sales"
+    ]
+  },
+  {
+    "key": "sal-04#0001",
+    "doc_id": "sal-04",
+    "title": "Pitch guide",
+    "text": "confluence | sales-enablement | Pitch guide\nStart with the customer's problem. Show the pilot plan before the price.",
+    "source": "confluence",
+    "container": "sales-enablement",
+    "allowed_groups": [
+      "sales"
+    ]
+  },
+  {
+    "key": "sal-05#0001",
+    "doc_id": "sal-05",
+    "title": "Spring campaign",
+    "text": "google_drive | go-to-market | Spring campaign\nThe spring campaign starts in March and targets logistics companies.",
+    "source": "google_drive",
+    "container": "go-to-market",
+    "allowed_groups": [
+      "sales"
+    ]
+  },
+  {
+    "key": "all-01#0001",
+    "doc_id": "all-01",
+    "title": "Holiday policy",
+    "text": "confluence | company-handbook | Holiday policy\nEveryone gets 25 days of holiday. Ask your manager two weeks ahead.",
+    "source": "confluence",
+    "container": "company-handbook",
+    "allowed_groups": [
+      "company"
+    ]
+  },
+  {
+    "key": "all-02#0001",
+    "doc_id": "all-02",
+    "title": "Office move",
+    "text": "slack | announcements | Office move\nThe office moves to Harbor Street on 1 June.",
+    "source": "slack",
+    "container": "announcements",
+    "allowed_groups": [
+      "company"
+    ]
+  },
+  {
+    "key": "all-03#0001",
+    "doc_id": "all-03",
+    "title": "Spring all-hands",
+    "text": "fireflies | all-hands | Spring all-hands\nThe spring launch is the main goal for the whole company.",
+    "source": "fireflies",
+    "container": "all-hands",
+    "allowed_groups": [
+      "company"
+    ]
+  },
+  {
+    "key": "all-04#0001",
+    "doc_id": "all-04",
+    "title": "Travel policy",
+    "text": "confluence | policies-and-process | Travel policy\nBook travel through the travel desk. Hotels are limited to $200 a night.",
+    "source": "confluence",
+    "container": "policies-and-process",
+    "allowed_groups": [
+      "company"
+    ]
+  },
+  {
+    "key": "own-01#0001",
+    "doc_id": "own-01",
+    "title": "Review schedule",
+    "text": "gmail | ethan_park | Review schedule\nEthan, your review meeting is on Thursday at 3 pm.",
+    "source": "gmail",
+    "container": "ethan_park",
+    "allowed_groups": [
+      "user:ethan_park"
+    ]
+  },
+  {
+    "key": "own-02#0001",
+    "doc_id": "own-02",
+    "title": "Commission question",
+    "text": "gmail | rohan_mehta | Commission question\nRohan, your commission for March will be paid in April.",
+    "source": "gmail",
+    "container": "rohan_mehta",
+    "allowed_groups": [
+      "user:rohan_mehta"
+    ]
+  },
+  {
+    "key": "hid-01#0001",
+    "doc_id": "hid-01",
+    "title": "Budget cut",
+    "text": "slack | finance | Budget cut\nThe secret budget cut is codenamed Marigold.",
+    "source": "slack",
+    "container": "finance",
+    "allowed_groups": [
+      "hidden"
+    ]
+  },
+  {
+    "key": "hid-02#0001",
+    "doc_id": "hid-02",
+    "title": "Restricted incident report",
+    "text": "confluence | eng-sre | Restricted incident report\nRestricted: the router restart exposed customer data.",
+    "source": "confluence",
+    "container": "eng-sre",
+    "allowed_groups": [
+      "hidden"
+    ]
+  },
+  {
+    "key": "hid-03#0001",
+    "doc_id": "hid-03",
+    "title": "Private offer",
+    "text": "gmail | someone_else | Private offer\nYour private offer letter for the pilot team is attached.",
+    "source": "gmail",
+    "container": "someone_else",
+    "allowed_groups": [
+      "hidden"
+    ]
+  }
+]
