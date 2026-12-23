@@ -4,6 +4,7 @@ resource "aws_s3vectors_vector_bucket" "search" {
 }
 
 # CloudFormation, because Terraform's own index resource has no full-text setting yet.
+# Don't change an index here: AWS refuses the update. Add a new name to var.indexes instead.
 resource "aws_cloudformation_stack" "index" {
   for_each = var.indexes
   name     = "rag-index-${each.key}"
@@ -21,10 +22,7 @@ resource "aws_cloudformation_stack" "index" {
           DistanceMetric  = "cosine"
           MetadataConfiguration = {
             NonFilterableMetadataKeys = ["text", "title"]
-            TextSearchConfigurations = concat(
-              [{ MetadataKey = "text", Language = "en" }],
-              each.value.search_title ? [{ MetadataKey = "title", Language = "en" }] : [],
-            )
+            TextSearchConfigurations  = [{ MetadataKey = "text", Language = "en" }]
           }
         }
       }

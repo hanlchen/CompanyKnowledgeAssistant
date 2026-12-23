@@ -10,6 +10,6 @@ variable "alert_email" {
 
 variable "indexes" {
   description = "Search indexes. Each one gets its own stack, so adding one never replaces another."
-  type        = map(object({ search_title = optional(bool, false) }))
-  default     = { contract-test = {} }
+  type        = set(string)
+  default     = ["contract-test"]
 }

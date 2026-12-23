@@ -55,13 +55,8 @@ The script asks for each password twice. Nothing shows while you type.
 bash set_passwords.sh
 ```
 
-## 6. Check that the index stack changes cleanly
-This adds a search field, deletes the index, and creates it again. Each command shows its plan and asks before it acts. Only `contract-test` may appear in it.
-```
-terraform apply -var 'indexes={"contract-test"={search_title=true}}'
-terraform apply -var 'indexes={}'
-terraform apply
-```
+## 6. Changing a search index
+Never change an existing index: AWS refuses the update. Add a new name to `indexes` in `infra/base/variables.tf`, apply, load the data, switch to it, then remove the old name and apply again.
 
 ## 7. Look at the model limits
 ```
