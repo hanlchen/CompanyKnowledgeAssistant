@@ -18,7 +18,7 @@ Build an enterprise-style chatbot that answers employees' questions from interna
 |---|---|
 | Source | EnterpriseRAG-Bench: a fictional company, Redwood Inference; nine source types |
 | Input format | The repo's JSON files, not the release zips (the zips drop metadata) |
-| Selection | About 26,000 documents: all 722 answer documents, 20,000 random, 5,000 lookalikes from the same folders |
+| Selection | About 26,000 documents: all 722 answer documents, 20,000 random, 5,000 lookalikes from the same folders. Only about 5% of the hidden random and lookalike documents are loaded, as leak tests; visible documents replace the rest |
 | Reproducible | Fixed random seed; the same command gives the same selection |
 | Metadata kept | Source, title, owner, people, container (channel, space, repo), dates, status, confidentiality, path |
 
@@ -39,7 +39,7 @@ Login is required. There is one test account per role.
 | Confluence pages marked restricted | No | No |
 | Finance, legal and people-ops content | No | No |
 
-Proposed people: engineer is Sofia Ivanova (Engineering Manager), sales is Jordan Blake (Chief Revenue Officer). Both have mailboxes in the data. Han confirms these and the full folder mapping in Stage 1.
+People: engineer is Ethan Park (Engineering Manager), sales is Rohan Mehta (Sales Development Representative). Both have a mailbox and personal Drive files in the data. The full folder mapping is in `ARCHITECTURE.md` section 5; Han confirms it in Stage 1.
 
 **Rules**
 - A document no rule covers is **hidden** and reported, never shown.
@@ -67,12 +67,12 @@ The rest of this section is a proposal. The agent confirms or improves it in `AR
 |---|---|---|
 | Search | Amazon S3 Vectors, called from the laptop | The same index |
 | Embeddings | Bedrock Titan Text Embeddings V2 | Same |
-| Answers | Gemma 4 31B on Bedrock | Same |
+| Answers | NVIDIA Nemotron 3 Super 120B on Bedrock | Same |
 | Judge | DeepSeek v3.2 on Bedrock | Not deployed |
 | Reranker | Small open-source cross-encoder, on CPU | Same, in the API container |
 | Orchestration | LangChain and LangGraph | Same |
 | API | FastAPI | Fargate (ARM), one small task |
-| Chat | Streamlit | Same Fargate task |
+| Chat | Streamlit | Its own small Fargate task, with no AWS permissions |
 | Login | Cognito, test accounts | Cognito |
 | Chat history | DynamoDB | DynamoDB |
 | Entry point | localhost | CloudFront (HTTPS), then a private load balancer |
@@ -126,14 +126,14 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 ## 7. Budget: $25 in total
 | Item | Planned |
 |---|---|
-| Embeddings, once | $1 |
-| Evaluation: ten runs of 20, four of 100 (one with faithfulness), one of 400 | $12 |
-| S3 Vectors: loading, storage and queries | $0.50 |
-| Fargate, load balancer and the rest of AWS hosting | $4 |
-| **Planned total** | **$17.50** |
-| Reserve | $7.50 |
+| Embeddings and loading, once | $1.20 |
+| Evaluation: ten runs of 20, four of 100 (one with faithfulness), one of 400 | $9.80 |
+| Tests, local chat sessions and searches | $0.70 |
+| AWS hosting, at most 30 hours, and the rest of AWS | $4.90 |
+| **Planned total** | **$16.60** |
+| Reserve | $8.40 |
 
-These are estimates made on 2026-12-23. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
+These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
 
 ## 8. Decision log
 | Date | Decision | Reason |
@@ -146,3 +146,32 @@ These are estimates made on 2026-12-23. Stage 2 replaces them with checked price
 | 2026-12-23 | S3 Vectors instead of OpenSearch | Han's choice. Hybrid search with BM25 was added on 2026-11-16; costs pennies; nothing to run or shut down |
 | 2026-12-23 | The agent writes the system design and Han approves it before any code | Catch mistakes while they're cheap to fix |
 | 2026-12-23 | Start with 20 questions, then 100, then 400 | Fix obvious problems cheaply |
+| 2026-12-23 | Load about 5% of the documents hidden from both roles, labelled so no user can match them | Real leak tests. Replaces "hidden documents are never loaded" in the design notes |
+| 2026-12-23 | The API is the security boundary: filter in the search query, plus a second check in code | AWS says metadata filters don't authorize requests |
+| 2026-12-23 | Terraform creates the vector index through a small CloudFormation stack | The Terraform AWS provider has no full-text setting yet |
+| 2026-12-23 | Local chat sessions start through `rag paid` with a dollar cap; the AWS app has a daily dollar cap | The app calls paid models too |
+| 2026-12-23 | Host on AWS only for testing or when needed, then destroy | Replaces "up to 3 days"; saves budget |
+| 2026-12-23 | Folder rules as proposed: product, design, devex and docs for engineer; Fireflies marketing for sales; social channels for everyone; the rest hidden | Han confirms the full list in Stage 1 |
+| 2026-12-23 | A document's current folder decides access. `original_location` and `dataset_*` fields are never indexed or used | They reveal how the benchmark was built |
+| 2026-12-23 | Personal Drive files match on exact full name of owner or collaborator | There are no per-user folders |
+| 2026-12-23 | Don't add extra email for the test users | Little email is fine |
+| 2026-12-23 | Hide any confidentiality value starting with "restricted"; a missing value counts as internal | The data has several variants |
+| 2026-12-23 | Recheck access to cited documents whenever chat history is opened or used | History can outlive access |
+| 2026-12-23 | Build the access filter in Stage 3; Stage 6 adds login and the full leak tests | Stage 4 already tests the filter |
+| 2026-12-23 | Start with 12 chunks, at most 2 per document; compare 8, 12 and 16 | Some questions need up to 10 documents |
+| 2026-12-23 | Drop the reranker if Stage 4 shows little gain for its delay | It may be slow on a small CPU |
+| 2026-12-23 | Use 500-token chunks if the free BM25 test is close | BM25 alone may not suit vector search |
+| 2026-12-23 | Conflicts: published beats draft, then newer wins, then wiki beats chat. Never compare with today's date | Some documents are dated in the future |
+| 2026-12-23 | Use `langchain-aws` for search inside one module, with automatic index creation off | It now supports hybrid search with filters |
+| 2026-12-23 | One of the four 100-question runs is a judged BM25 baseline | Stage 7 compares headline scores |
+| 2026-12-23 | Final 400: search metrics for all three setups, answers and judging for the frozen setup only | Saves money |
+| 2026-12-23 | Headline score excludes high-level questions; report them, and the all-questions score, beside it | The selection may not contain enough to answer them |
+| 2026-12-23 | Report judge agreement over 40 hand-read answers (Stages 5 and 7); the 17 of 20 gate stays | 20 is weak evidence |
+| 2026-12-23 | Login client without a secret if Streamlit supports it; otherwise one exception in an encrypted, private state bucket. Han sets the test passwords | Terraform stores generated secrets in its state |
+| 2026-12-23 | Han runs the first apply with local state, then moves it to the bucket | The bucket can't store its own creation |
+| 2026-12-23 | Region: `us-east-1` | The models are available there |
+| 2026-12-23 | The agent may run search-only AWS tests with `rag-dev` after Han signs in | Chat model calls still need approval |
+| 2026-12-23 | Reword the README in Stage 0 | It describes features that don't exist yet |
+| 2026-12-23 | Answers come from NVIDIA Nemotron 3 Super 120B; MiniMax M2.5 is the backup | Gemma 4 isn't on the standard Bedrock API; Nemotron costs about the same |
+| 2026-12-23 | Test people are Ethan Park (engineer) and Rohan Mehta (sales); all their personal Drive files are included | The first two had almost no personal Drive files |
+| 2026-12-23 | **To be confirmed by Han in the design pull request:** all 722 answer documents are loaded, even hidden ones; the 5% applies to the other hidden documents | Otherwise some questions can't be answered |
