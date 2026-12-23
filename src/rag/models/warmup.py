@@ -67,7 +67,10 @@ def warm_up(
             model, client=client, price=prices[model], allowance=allowance, extra=extra
         )
 
+    replies: list[ModelReply] = []
+
     def check(name: str, run: Callable[[], bool]) -> bool:
+        replies.clear()
         start = perf_counter()
         try:
             result = "ok" if run() else "WRONG CONTENT"
@@ -78,15 +81,20 @@ def warm_up(
         except ClientError as error:
             result = f"FAILED ({error.response['Error']['Code']})"
         say(f"{name}: {result}, {perf_counter() - start:.1f} s")
+        if result.startswith("WRONG"):
+            for reply in replies:  # Safe to show: every prompt here is made up.
+                say(f"  {reply.output_tokens} of {MAX_OUTPUT} tokens: {reply.text!r}")
         return result == "ok"
 
     def ask(model: BedrockChatModel, system: str, prompt: str, kind: type[BaseModel]) -> ModelReply:
-        return model.complete(
+        reply = model.complete(
             system=system,
             prompt=prompt,
             schema=kind.model_json_schema(),
             max_output_tokens=MAX_OUTPUT,
         )
+        replies.append(reply)
+        return reply
 
     answering = chat(models["answer"], {"reasoning_effort": "none"})
     judging = chat(models["judge"])
