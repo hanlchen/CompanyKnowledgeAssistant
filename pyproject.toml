@@ -1,0 +1,40 @@
+[project]
+name = "company-knowledge-assistant"
+version = "0.1.0"
+description = "Answers questions from company documents, with sources and per-role access."
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+rag = "rag.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "rag"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/offline"]
+pythonpath = ["tests"]
+addopts = "--strict-markers"
+
+[dependency-groups]
+dev = [
+    "pyjwt[crypto]>=2.15.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

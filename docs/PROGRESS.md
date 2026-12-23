@@ -2,8 +2,8 @@
 
 | Stage | Status | Pull request | Date approved |
 |---|---|---|---|
-| Design: system design | Waiting for Han's review | | |
-| 0 Repo setup | Not started | | |
+| Design: system design | Approved | [#1](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/1) | 2026-12-23 |
+| 0 Repo setup | Waiting for Han's review | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | |
 | 1 Data | Not started | | |
 | 2 AWS base and spending guard | Not started | | |
 | 3 Load the data and BM25 baseline | Not started | | |
@@ -15,3 +15,6 @@
 | 9 Final score, demo and teardown | Not started | | |
 
 ## Notes for the next session
+- Stage 0: the fakes are in `tests/fakes.py`, with 20 made-up documents in `tests/fixtures/documents.json`. Grow these towards 200 as later stages need them.
+- The search interface requires a filter on every query. The code that builds it from a user's groups comes in Stage 3.
+- `docs/APPROVALS.md` has no design version yet. Han can add `019468b`.

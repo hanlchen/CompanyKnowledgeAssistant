@@ -1,0 +1,176 @@
+"""Offline stand-ins for S3 Vectors, Bedrock and Cognito.
+
+They prove our code, not how AWS behaves. Contract tests do that from Stage 2.
+"""
+
+import hashlib
+import math
+import re
+import time
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from typing import Any, get_args
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from rag.api.login import InvalidTokenError, NoRoleError, Role, User
+from rag.models.interface import ModelReply
+from rag.search.interface import Chunk, Filter, SearchHit
+
+RRF_K = 60
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower())
+
+
+def matches(where: Filter, fields: Mapping[str, Any]) -> bool:
+    """Apply the parts of the S3 Vectors filter format we use. Anything else is an error."""
+    if len(where) != 1:
+        raise ValueError(f"Expected one condition, got {len(where)}")
+    name, condition = next(iter(where.items()))
+    if name == "$or":
+        if not condition:
+            raise ValueError("$or needs at least one condition")
+        # Check every condition, so a bad one is never hidden by an earlier match.
+        return any([matches(part, fields) for part in condition])
+    if name.startswith("$") or not isinstance(condition, Mapping) or list(condition) != ["$eq"]:
+        raise ValueError(f"Unsupported filter: {where}")
+    value = fields.get(name)
+    wanted = condition["$eq"]
+    return wanted in value if isinstance(value, tuple) else value == wanted
+
+
+class HashEmbedder:
+    """Texts that share words get similar vectors. The same text always gets the same vector."""
+
+    def __init__(self, dimensions: int = 256) -> None:
+        self.dimensions = dimensions
+
+    def embed(self, text: str) -> list[float]:
+        vector = [0.0] * self.dimensions
+        for word in _words(text):
+            digest = hashlib.sha256(word.encode()).digest()
+            vector[int.from_bytes(digest[:4]) % self.dimensions] += 1.0
+        length = math.hypot(*vector) or 1.0
+        return [x / length for x in vector]
+
+
+class MemoryIndex:
+    """Keyword (BM25), vector and hybrid search over a few chunks in memory."""
+
+    def __init__(self, chunks: Sequence[Chunk], embedder: HashEmbedder) -> None:
+        self._chunks = {chunk.key: chunk for chunk in chunks}
+        self._words = {key: Counter(_words(chunk.text)) for key, chunk in self._chunks.items()}
+        self._vectors = {key: embedder.embed(chunk.text) for key, chunk in self._chunks.items()}
+
+    def query(
+        self,
+        *,
+        where: Filter,
+        text: str | None = None,
+        vector: Sequence[float] | None = None,
+        limit: int = 50,
+    ) -> list[SearchHit]:
+        if text is None and vector is None:
+            raise ValueError("Give text, a vector or both")
+        allowed = [key for key, chunk in self._chunks.items() if matches(where, vars(chunk))]
+        rankings = []
+        if text is not None:
+            rankings.append(self._by_text(text, allowed))
+        if vector is not None:
+            rankings.append(self._by_vector(vector, allowed))
+        scores = rankings[0] if len(rankings) == 1 else self._merge(rankings)
+        best = sorted(scores, key=lambda key: (-scores[key], key))[:limit]
+        return [SearchHit(self._chunks[key], scores[key]) for key in best]
+
+    def _by_text(self, text: str, keys: list[str]) -> dict[str, float]:
+        k1, b = 1.2, 0.75
+        average = sum(w.total() for w in self._words.values()) / max(len(self._words), 1)
+        scores: dict[str, float] = {}
+        for word in set(_words(text)):
+            containing = sum(word in words for words in self._words.values())
+            rarity = math.log(1 + (len(self._words) - containing + 0.5) / (containing + 0.5))
+            for key in keys:
+                count = self._words[key][word]
+                if count:
+                    size = k1 * (1 - b + b * self._words[key].total() / average)
+                    gain = rarity * count * (k1 + 1) / (count + size)
+                    scores[key] = scores.get(key, 0.0) + gain
+        return scores
+
+    def _by_vector(self, vector: Sequence[float], keys: list[str]) -> dict[str, float]:
+        return {
+            key: sum(a * b for a, b in zip(vector, self._vectors[key], strict=True)) for key in keys
+        }
+
+    @staticmethod
+    def _merge(rankings: list[dict[str, float]]) -> dict[str, float]:
+        merged: dict[str, float] = {}
+        for scores in rankings:
+            for rank, key in enumerate(sorted(scores, key=lambda k: (-scores[k], k)), start=1):
+                merged[key] = merged.get(key, 0.0) + 1 / (RRF_K + rank)
+        return merged
+
+
+class ScriptedModel:
+    """Gives the prepared replies in order. An exception in the list is raised instead."""
+
+    def __init__(self, replies: Sequence[str | Exception]) -> None:
+        self._replies = list(replies)
+        self.prompts: list[str] = []
+
+    def complete(
+        self, *, system: str, prompt: str, schema: Mapping[str, Any], max_output_tokens: int
+    ) -> ModelReply:
+        self.prompts.append(prompt)
+        if not self._replies:
+            raise AssertionError("The model was called more often than the test expected")
+        reply = self._replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return ModelReply(reply, len(_words(system + " " + prompt)), len(_words(reply)))
+
+
+class LocalLogin:
+    """Signs and checks tokens shaped like Cognito ID tokens."""
+
+    issuer = "https://login.test/pool"
+    audience = "test-client"
+
+    def __init__(self) -> None:
+        self._key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    def issue(self, username: str, groups: Sequence[str], **changes: Any) -> str:  # noqa: ANN401
+        now = int(time.time())
+        claims = {
+            "sub": f"id-{username}",
+            "cognito:username": username,
+            "cognito:groups": list(groups),
+            "token_use": "id",
+            "iss": self.issuer,
+            "aud": self.audience,
+            "iat": now,
+            "exp": now + 3600,
+        }
+        return jwt.encode(claims | changes, self._key, algorithm="RS256")
+
+    def verify(self, token: str) -> User:
+        try:
+            claims = jwt.decode(
+                token,
+                self._key.public_key(),
+                algorithms=["RS256"],
+                issuer=self.issuer,
+                audience=self.audience,
+                options={"require": ["exp", "iss", "aud", "sub"]},
+            )
+        except jwt.InvalidTokenError as error:
+            raise InvalidTokenError(str(error)) from error
+        if claims.get("token_use") != "id":
+            raise InvalidTokenError("Not an ID token")
+        roles = [group for group in claims.get("cognito:groups", []) if group in get_args(Role)]
+        if len(roles) != 1:
+            raise NoRoleError
+        return User(claims["sub"], claims["cognito:username"], roles[0])
