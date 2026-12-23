@@ -22,12 +22,19 @@ NOT_APPROVED = "minimax.minimax-m2.5"
 """The rag-dev role must be refused when it calls this model."""
 
 ANSWER_SYSTEM = """Answer only from the chunks. Give every claim the IDs of the chunks behind it.
-If the chunks don't answer the question, set answerable to false and give no claims."""
+If the chunks don't answer the question, set answerable to false and give no claims.
+Set conflict to true only if chunks disagree about the claim, otherwise false.
+Reply with JSON on one line, always with all of these fields:
+{"answerable": true, "claims": [{"text": "...", "chunk_ids": ["c7"], "conflict": false}]}"""
+# Without the last three lines, the model often left out "conflict". The enforced format doesn't
+# allow that, so it wrote blank lines until it reached the length limit.
 CHUNK = "[c1] The billing export runs every night at 02:00 and keeps files for 30 days."
 ANSWERABLE = f"{CHUNK}\n\nQuestion: How long are billing export files kept?"
 UNANSWERABLE = f"{CHUNK}\n\nQuestion: Who is the head of design?"
-JUDGE_SYSTEM = "Decide whether the answer states the fact."
-JUDGE = "Fact: Files are kept for 30 days.\nAnswer: Billing files are deleted after 30 days."
+JUDGE_SYSTEM = """Decide whether the answer agrees with the fact.
+Reply with JSON on one line: {"correct": true} or {"correct": false}"""
+JUDGE_RIGHT = "Fact: Files are kept for 30 days.\nAnswer: The files are kept for 30 days."
+JUDGE_WRONG = "Fact: Files are kept for 30 days.\nAnswer: The files are kept for 90 days."
 EMBED = "How long are billing export files kept?"
 
 
@@ -45,10 +52,11 @@ def estimate(models: dict[str, str], prices: dict[str, Price], times: int) -> De
     for prompt in (ANSWERABLE, UNANSWERABLE):
         total += answer.cost(most_tokens(ANSWER_SYSTEM + prompt + schema), MAX_OUTPUT)
     schema = str(Verdict.model_json_schema())
-    total += judge.cost(most_tokens(JUDGE_SYSTEM + JUDGE + schema), MAX_OUTPUT)
+    for prompt in (JUDGE_RIGHT, JUDGE_WRONG):
+        total += judge.cost(most_tokens(JUDGE_SYSTEM + prompt + schema), MAX_OUTPUT)
     total *= times
     total += prices[models["embedding"]].cost(most_tokens(EMBED), 0)
-    total += prices[NOT_APPROVED].cost(most_tokens(JUDGE_SYSTEM + JUDGE + schema), 1)
+    total += prices[NOT_APPROVED].cost(most_tokens(JUDGE_SYSTEM + JUDGE_RIGHT + schema), 1)
     return round_up(total)
 
 
@@ -112,8 +120,8 @@ def warm_up(
         )
         return not reply.answerable and not reply.claims
 
-    def judges() -> bool:
-        reply = ask(judging, JUDGE_SYSTEM, JUDGE, Verdict)
+    def judged(prompt: str) -> bool:
+        reply = ask(judging, JUDGE_SYSTEM, prompt, Verdict)
         return Verdict.model_validate_json(reply.text, strict=True).correct
 
     def embeds() -> bool:
@@ -125,7 +133,7 @@ def warm_up(
         try:
             chat(NOT_APPROVED).complete(
                 system=JUDGE_SYSTEM,
-                prompt=JUDGE,
+                prompt=JUDGE_RIGHT,
                 schema=Verdict.model_json_schema(),
                 max_output_tokens=1,
             )
@@ -136,7 +144,8 @@ def warm_up(
     checks = [
         ("Answer model answers", answers),
         ("Answer model refuses", refuses),
-        ("Judge model", judges),
+        ("Judge accepts a right answer", lambda: judged(JUDGE_RIGHT)),
+        ("Judge rejects a wrong answer", lambda: not judged(JUDGE_WRONG)),
     ] * times
     checks += [("Embedding model", embeds), ("Unapproved model is blocked", is_refused)]
     return all([check(name, run) for name, run in checks])

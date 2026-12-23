@@ -117,6 +117,7 @@ GOOD = (
     '{"answerable": true, "claims": [{"text": "t", "chunk_ids": ["c1"], "conflict": false}]}',
     '{"answerable": false, "claims": []}',
     '{"correct": true}',
+    '{"correct": false}',
 )
 
 
@@ -125,6 +126,8 @@ GOOD = (
     [
         (GOOD, refused("AccessDeniedException"), True),
         (GOOD, "{}", False),
+        ((*GOOD[:3], GOOD[2]), refused("AccessDeniedException"), False),
+        ((*GOOD[:2], GOOD[3], GOOD[3]), refused("AccessDeniedException"), False),
         (("not json", *GOOD[1:]), refused("AccessDeniedException"), False),
         ((GOOD[1], *GOOD[1:]), refused("AccessDeniedException"), False),
         ((refused("ThrottlingException"), *GOOD[1:]), refused("AccessDeniedException"), False),
@@ -136,5 +139,5 @@ def test_warmup(replies: tuple[Any, ...], blocked: str | Exception, passed: bool
     limit = estimate(MODELS, PRICES, 1)
     client = FakeBedrock(*replies, blocked)
     assert warm_up(client, MODELS, PRICES, Allowance(limit), 1, lines.append) is passed
-    assert len([line for line in lines if not line.startswith("  ")]) == 5
+    assert len([line for line in lines if not line.startswith("  ")]) == 6
     assert any("not json" in line for line in lines) is ("not json" in replies)
