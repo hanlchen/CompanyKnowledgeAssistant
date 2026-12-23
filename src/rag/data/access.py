@@ -10,6 +10,8 @@ from typing import Any
 import yaml
 
 HIDDEN = "hidden"
+EVALUATION = "evaluation"
+"""Added to hidden answer documents. Only the local evaluation account has this group."""
 GROUPS = {"company", "engineering", "sales", HIDDEN}
 
 

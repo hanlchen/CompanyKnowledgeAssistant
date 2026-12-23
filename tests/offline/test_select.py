@@ -44,22 +44,23 @@ def test_same_seed_same_selection() -> None:
 
 def test_totals_and_no_duplicates() -> None:
     selection = select()
-    assert len(selection.loaded) == len(ANSWERS) - 1 + 2000 + 300
+    assert len(selection.loaded) == len(ANSWERS) + 2000 + 300
     assert len(set(selection.loaded)) == len(selection.loaded)
 
 
-def test_hidden_documents_are_loaded_only_as_leak_tests() -> None:
+def test_hidden_documents_are_loaded_only_as_leak_tests_or_answers() -> None:
     selection = select()
-    hidden = {d for d in selection.loaded if not label(d).visible}
+    hidden = {d for d in selection.loaded if not label(d).visible} - set(selection.hidden_answers)
     assert hidden == set(selection.leak_tests)
     share = len(hidden) / (len(hidden) + len(selection.not_loaded))
     assert share == pytest.approx(0.05, abs=0.005)
 
 
-def test_hidden_answers_are_listed_and_not_loaded() -> None:
+def test_hidden_answers_are_loaded_and_kept_apart() -> None:
     selection = select()
     assert selection.hidden_answers == ["gmail-4"]
-    assert "gmail-4" not in selection.loaded
+    assert "gmail-4" in selection.loaded
+    assert "gmail-4" not in selection.answers + selection.leak_tests
 
 
 def test_lookalikes_share_a_folder_with_an_answer() -> None:

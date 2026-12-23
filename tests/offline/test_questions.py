@@ -1,6 +1,6 @@
 import pytest
 
-from rag.data.questions import Question, mark, split
+from rag.data.questions import Question, split
 
 QUESTIONS: list[Question] = [
     {"question_id": f"{kind}-{n}", "question_type": kind, "expected_doc_ids": [f"d{n}"]}
@@ -32,10 +32,3 @@ def test_split_does_not_depend_on_file_order() -> None:
 def test_too_many_starter_questions_is_an_error() -> None:
     with pytest.raises(ValueError):
         split(QUESTIONS, starter={"semantic": 5}, development_share=0.2, seed=1)
-
-
-def test_mark() -> None:
-    question: Question = {"expected_doc_ids": ["a", "b"]}
-    assert mark(question, {"b"})["hidden_doc_ids"] == ["b"]
-    assert not mark(question, {"b"})["scorable"]
-    assert mark(question, {"c"})["scorable"]

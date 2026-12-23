@@ -3,8 +3,8 @@
 | Stage | Status | Pull request | Date approved |
 |---|---|---|---|
 | Design: system design | Approved | [#1](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/1) | 2026-12-23 |
-| 0 Repo setup | Waiting for Han's review | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | |
-| 1 Data | Not started | | |
+| 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
+| 1 Data | Waiting for Han's review | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | |
 | 2 AWS base and spending guard | Not started | | |
 | 3 Load the data and BM25 baseline | Not started | | |
 | 4 Hybrid search and reranking | Not started | | |
@@ -18,3 +18,5 @@
 - Stage 0: the fakes are in `tests/fakes.py`, with 20 made-up documents in `tests/fixtures/documents.json`. Grow these towards 200 as later stages need them.
 - The search interface requires a filter on every query. The code that builds it from a user's groups comes in Stage 3.
 - `docs/APPROVALS.md` has no design version yet. Han can add `019468b`.
+- Stage 1: `uv run rag data build` writes `data/` in about 12 seconds. The seed is in `config/data.yaml`; changing it changes every set.
+- Stage 3's access code must refuse the groups `hidden` and `evaluation` for normal users.

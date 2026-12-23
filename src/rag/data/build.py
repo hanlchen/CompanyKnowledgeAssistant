@@ -8,9 +8,9 @@ from typing import Any
 
 import yaml
 
-from rag.data.access import AccessRules, Label
+from rag.data.access import EVALUATION, AccessRules, Label
 from rag.data.normalize import Document, normalize
-from rag.data.questions import Question, mark, split
+from rag.data.questions import Question, split
 from rag.data.report import write_report
 from rag.data.select import Picker
 
@@ -66,13 +66,20 @@ def build(config: Path, output: Path, report: Path) -> str:
     if len(set(selection.loaded)) != len(selection.loaded):
         raise ValueError("A document was selected twice")
 
+    hidden_answers = set(selection.hidden_answers)
+
+    def label(doc_id: str) -> Label:
+        found = benchmark.label(doc_id)
+        if doc_id in hidden_answers:
+            return Label((*found.groups, EVALUATION), found.rule)
+        return found
+
     documents: list[Document] = [
-        normalize(d, benchmark.paths[d], benchmark.read(d), benchmark.label(d))
-        for d in selection.loaded
+        normalize(d, benchmark.paths[d], benchmark.read(d), label(d)) for d in selection.loaded
     ]
     _write_lines(output / "documents.jsonl", (d.to_json() for d in documents))
     hidden = sorted(selection.hidden_answers + selection.not_loaded + selection.leak_tests)
-    loaded = set(selection.leak_tests)
+    loaded = set(selection.loaded)
     _write_lines(
         output / "hidden.csv",
         ["doc_id,source,rule,loaded"]
@@ -82,9 +89,8 @@ def build(config: Path, output: Path, report: Path) -> str:
         ],
     )
 
-    hidden_answers = set(selection.hidden_answers)
     starter, development, test = split(
-        [mark(q, hidden_answers) for q in questions],
+        questions,
         starter=settings["starter_questions"],
         development_share=settings["development_share"],
         seed=settings["seed"],
@@ -103,8 +109,8 @@ def build(config: Path, output: Path, report: Path) -> str:
         test=test,
         seed=settings["seed"],
     )
-    scorable = sum(q["scorable"] for q in development)
     return (
-        f"{len(documents)} documents, {len(selection.leak_tests)} of them hidden leak tests. "
-        f"{scorable} of {len(development)} development questions can be scored."
+        f"{len(documents)} documents, {len(selection.leak_tests)} of them hidden leak tests and "
+        f"{len(hidden_answers)} hidden answers. "
+        f"{len(starter)} starter, {len(development)} development and {len(test)} test questions."
     )

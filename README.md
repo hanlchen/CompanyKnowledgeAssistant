@@ -2,9 +2,9 @@
 
 This will be a chatbot that answers questions from a company's Slack, email, tickets, wikis and CRM, shows its sources, and respects who may see what.
 
-**It doesn't answer questions yet.** Today the repo holds the approved design, a small command-line tool, and offline tests that use made-up documents.
+**It doesn't answer questions yet.** Today it can pick the documents, label who may see each one, and split the test questions.
 
-The company is fictional. The data will come from [EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench).
+The company is fictional. The data comes from [EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench).
 
 ## Run it
 
@@ -15,6 +15,14 @@ uv sync
 uv run rag --help
 uv run pytest
 ```
+
+To build the data, clone the benchmark to `~/projects/EnterpriseRAG-Bench`, then:
+
+```
+uv run rag data build
+```
+
+This selects 25,722 documents. See the [data report](docs/DATA_REPORT.md).
 
 ## More
 

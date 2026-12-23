@@ -21,7 +21,12 @@ class Selection:
     @property
     def loaded(self) -> list[str]:
         return sorted(
-            self.answers + self.personal + self.random + self.lookalikes + self.leak_tests
+            self.answers
+            + self.hidden_answers
+            + self.personal
+            + self.random
+            + self.lookalikes
+            + self.leak_tests
         )
 
 

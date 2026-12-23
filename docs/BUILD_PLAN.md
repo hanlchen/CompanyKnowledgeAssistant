@@ -84,14 +84,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 1: Data
 **Build**
-- Selection script: the visible ones of the 722 answer documents, 20,000 random (spread by source size, at least 500 per source, including the test people's personal Drive files) and 5,000 lookalikes. Only about 5% of the hidden random and lookalike documents are kept; visible ones replace the rest.
+- Selection script: all 722 answer documents (hidden ones for the evaluation account only), 20,000 random (spread by source size, at least 500 per source, including the test people's personal Drive files) and 5,000 lookalikes. Only about 5% of the hidden random and lookalike documents are kept; visible ones replace the rest.
 - Eval split script: starter 20, development 100, test 400, stratified by type. No question in both development and test.
 - One normalized record per document.
 - Access rules in one readable config file, producing the allowed groups for each document.
 
 **Automated checks**
 - The benchmark index has 511,958 documents.
-- Every visible answer document is present, and the hidden ones are listed and not loaded; no duplicate IDs; no empty text without an explanation.
+- All 722 answer documents are present; no duplicate IDs; no empty text without an explanation.
 - Running twice gives identical files.
 - Every document has access groups or is on the hidden list; the report counts both, by source.
 
@@ -99,7 +99,6 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - [ ] Open 10 random documents, at least one from five sources: text and metadata look right.
 - [ ] Read the access config line by line and agree with it.
 - [ ] Check 10 documents per role and 5 hidden ones.
-- [ ] Read how many questions need a hidden document, by type. **If too few scorable questions are left, stop and decide again.**
 - [ ] Check a few emails and personal Drive files of Ethan Park and Rohan Mehta.
 
 ---

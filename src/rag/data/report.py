@@ -63,7 +63,7 @@ def write_report(
 ) -> None:
     counts = Counter((d.source, _group_name(d)) for d in documents)
     sources = sorted({d.source for d in documents})
-    groups = ["company", "engineering", "sales", "own files", "hidden"]
+    groups = ["company", "engineering", "sales", "own files", "hidden", "hidden+evaluation"]
     by_source = [
         [s, *(counts[s, g] for g in groups), sum(counts[s, g] for g in groups)] for s in sources
     ]
@@ -72,7 +72,7 @@ def write_report(
     )
     picked = [
         ("Answer documents, visible", len(selection.answers)),
-        ("Answer documents, hidden and not loaded", len(selection.hidden_answers)),
+        ("Answer documents, hidden, for evaluation only", len(selection.hidden_answers)),
         ("Personal Drive files of the test users", len(selection.personal)),
         ("Random", len(selection.random)),
         ("Lookalikes", len(selection.lookalikes)),
@@ -81,12 +81,9 @@ def write_report(
     ]
     types = sorted({q["question_type"] for q in development})
 
-    def scorable(questions: Sequence[Question], name: str | None = None) -> str:
-        chosen = [q for q in questions if name in (None, q["question_type"])]
-        return f"{sum(q['scorable'] for q in chosen)} of {len(chosen)}"
-
-    question_rows = [(t, scorable(development, t), scorable(test, t)) for t in types]
-    question_rows.append(("**Total**", scorable(development), scorable(test)))
+    in_set = [Counter(q["question_type"] for q in questions) for questions in (development, test)]
+    question_rows: list[tuple[object, ...]] = [(t, *(c[t] for c in in_set)) for t in types]
+    question_rows.append(("**Total**", len(development), len(test)))
     empty = [d.doc_id for d in documents if not d.body]
     undated = Counter(d.source for d in documents if d.updated_at is None)
     text = f"""# Data report
@@ -102,8 +99,8 @@ Written by `uv run rag data build`. Don't edit it by hand.
 ## Hidden documents that were picked, by rule
 {_table(["Source", "Rule", "Documents"], [(s, r, n) for (s, r), n in sorted(hidden_rules.items())])}
 
-## Questions that can be scored
-A question can't be scored if one of its answer documents is hidden.
+## Questions
+Every answer document is loaded, so every question can be scored.
 
 {_table(["Type", "Development", "Test"], question_rows)}
 

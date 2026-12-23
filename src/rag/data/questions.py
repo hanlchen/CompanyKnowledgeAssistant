@@ -33,9 +33,3 @@ def split(
         development += group[:size]
         test += group[size:]
     return first, development, test
-
-
-def mark(question: Question, hidden_answers: set[str]) -> Question:
-    """Record which answer documents aren't loaded. Such questions are scored separately."""
-    missing = [d for d in question["expected_doc_ids"] if d in hidden_answers]
-    return question | {"hidden_doc_ids": missing, "scorable": not missing}
