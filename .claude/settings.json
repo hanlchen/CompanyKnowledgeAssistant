@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync *)",
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff *)",
+      "Bash(terraform fmt *)",
+      "Bash(terraform validate *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(uv run rag paid *)",
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(docker *)"
+    ],
+    "deny": [
+      "Bash(terraform apply *)",
+      "Bash(terraform destroy *)",
+      "Bash(terraform plan *)",
+      "Bash(terraform import *)",
+      "Bash(terraform state *)",
+      "Bash(aws *)",
+      "Bash(gh pr merge *)",
+      "Read(./.env)",
+      "Read(~/.aws/**)",
+      "Read(data/eval/test_400.jsonl)",
+      "Read(~/projects/EnterpriseRAG-Bench/questions.jsonl)",
+      "Edit(~/projects/EnterpriseRAG-Bench/**)",
+      "Edit(docs/APPROVALS.md)"
+    ]
+  }
+}
