@@ -1,7 +1,8 @@
-# Who may see each document. The first matching rule wins:
+# Who may see each document:
 #   1. A mailbox or personal Drive file belongs to its person (see users.yaml). Others are hidden.
 #   2. The folder table below. A folder that isn't listed is hidden, and reported.
-#   3. A visible document whose confidentiality starts with "restricted" becomes hidden.
+#   3. This overrides 1 and 2: a document whose confidentiality starts with "restricted"
+#      is always hidden.
 # "*" matches anything. "" means a file that isn't in a folder.
 
 restricted_prefix: restricted
