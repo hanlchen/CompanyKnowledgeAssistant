@@ -6,7 +6,7 @@
 | 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
 | 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
-| 3 Load the data and BM25 baseline | Waiting for Han's review | PRLINK | |
+| 3 Load the data and BM25 baseline | Waiting for Han's review | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | |
 | 4 Hybrid search and reranking | Not started | | |
 | 5 Answers and evaluation (20 questions) | Not started | | |
 | 6 Access, API and chat | Not started | | |
