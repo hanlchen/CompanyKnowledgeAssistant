@@ -90,6 +90,7 @@ app.add_typer(evals, name="eval")
 DEVELOPMENT = Path("data/eval/dev_100.jsonl")
 VECTORS = Path("data/vectors.sqlite")
 MANIFEST = Path("data/loaded.sqlite")
+RERANKER = Path("data/reranker")
 SIZES = (300, 500, 800)
 
 
@@ -131,16 +132,16 @@ def chunks(
 
 
 @evals.command("search")
-def eval_search(
-    sample: Annotated[bool, typer.Option(help="Only the 5% sample is loaded.")] = False,
-) -> None:
-    """Measure keyword search in the real index, with the development questions."""
+def eval_search() -> None:
+    """Compare the search setups in the real index, with the development questions."""
     import boto3
 
     from rag.evals.chunk_test import commit
     from rag.evals.scope import evaluation_scope
-    from rag.evals.search_run import read_questions, run
+    from rag.evals.search_run import Kind, read_questions, run
+    from rag.index.embed import VectorStore
     from rag.search.access import load_users
+    from rag.search.rerank import CrossEncoder, download
     from rag.search.s3_vectors import S3VectorsIndex
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
@@ -148,22 +149,36 @@ def eval_search(
     place = settings["search"]
     index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
     scope = evaluation_scope(load_users(CONFIG))
-    for name, file in (("20", Path("data/eval/starter_20.jsonl")), ("100", DEVELOPMENT)):
+    questions, store = read_questions(DEVELOPMENT), VectorStore(VECTORS)
+    if store.missing(question["question"] for question in questions):
+        typer.echo("The questions aren't embedded yet.", err=True)
+        raise typer.Exit(1)
+    download(settings["reranker"], RERANKER)
+    reranker = CrossEncoder(RERANKER)
+    documents = len(_documents(False))
+    setups: list[tuple[str, Kind, CrossEncoder | None]] = [
+        ("keyword", "keyword", None),
+        ("vector", "vector", None),
+        ("hybrid", "hybrid", None),
+        ("hybrid-rerank", "hybrid", reranker),
+    ]
+    for name, kind, second in setups:
         result = {
-            "setup": {"where": "S3 Vectors", "search": "keyword", "sample": sample, **place},
+            "setup": {"where": "S3 Vectors", "search": name, **place}
+            | ({"reranker": settings["reranker"]} if second else {}),
             "commit": commit(),
-            "documents": len(_documents(sample)),
-        } | run(index, scope, read_questions(file))
-        output = Path("results/search") / f"keyword{'-sample' if sample else ''}-{name}.json"
+            "documents": documents,
+        } | run(index, scope, questions, kind, store.get, second)
+        output = Path("results/search") / f"{name}-100.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=1) + "\n")
-        score, seconds = result["all"], result["seconds"]
+        score, reranking = result["all"], result["rerank_seconds"]
         typer.echo(
-            f"{name} questions, {score['questions']} scored: Recall@10 {score['recall']:.3f}, "
-            f"MRR@10 {score['mrr']:.3f}. First right document: 1st {score['top_1']:.0%}, "
-            f"top 3 {score['top_3']:.0%}, top 5 {score['top_5']:.0%}, "
-            f"top 10 {score['top_10']:.0%}. "
-            f"Median {seconds['median']} s, p95 {seconds['p95']} s."
+            f"{name}: Recall@10 {score['recall']:.3f}, MRR@10 {score['mrr']:.3f}. "
+            f"First right document: 1st {score['top_1']:.0%}, top 3 {score['top_3']:.0%}, "
+            f"top 5 {score['top_5']:.0%}, top 10 {score['top_10']:.0%}. "
+            f"Search {result['search_seconds']['median']} s"
+            + (f", reranking {reranking['median']} s." if reranking else ".")
         )
 
 

@@ -5,6 +5,7 @@ from typing import Any
 
 from langchain_aws import AmazonS3Vectors
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 
 from rag.search.interface import Chunk, Filter, SearchHit
 
@@ -18,14 +19,31 @@ def _chunk(document: Document) -> Chunk:
     return Chunk(key=str(document.id), text=document.page_content, allowed_groups=groups, **fields)
 
 
+class _Ready(Embeddings):
+    """Hands LangChain a vector we already have. It would embed the question itself otherwise."""
+
+    def __init__(self, vector: Sequence[float]) -> None:
+        self._vector = [float(value) for value in vector]
+
+    def embed_query(self, text: str) -> list[float]:  # noqa: ARG002
+        return self._vector
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        raise NotImplementedError
+
+
 class S3VectorsIndex:
     def __init__(self, client: Any, bucket: str, index: str) -> None:  # noqa: ANN401
-        self._store = AmazonS3Vectors(
-            client=client,
-            vector_bucket_name=bucket,
-            index_name=index,
+        self._client, self._bucket, self._index = client, bucket, index
+
+    def _store(self, vector: Sequence[float] | None) -> AmazonS3Vectors:
+        return AmazonS3Vectors(
+            client=self._client,
+            vector_bucket_name=self._bucket,
+            index_name=self._index,
             page_content_metadata_key="text",
             create_index_if_not_exist=False,
+            embedding=None if vector is None else _Ready(vector),
         )
 
     def query(
@@ -40,7 +58,15 @@ class S3VectorsIndex:
             raise ValueError("Every search needs an access filter")
         if limit > 100:
             raise ValueError("LangChain reads only the first 100 results")
-        if vector is not None or text is None:
-            raise NotImplementedError("Vector and hybrid search come in Stage 4")
-        found = self._store.full_text_search_with_score(text, k=limit, filter=dict(where))
+        store, condition = self._store(vector), dict(where)
+        if text is None:
+            if vector is None:
+                raise ValueError("Give text, a vector or both")
+            near = store.similarity_search_with_score("", k=limit, filter=condition)
+            # AWS returns a distance, where lower is better.
+            return [SearchHit(_chunk(document), 1 - distance) for document, distance in near]
+        if vector is None:
+            found = store.full_text_search_with_score(text, k=limit, filter=condition)
+        else:
+            found = store.hybrid_search_with_score(text, k=limit, filter=condition)
         return [SearchHit(_chunk(document), score) for document, score in found]

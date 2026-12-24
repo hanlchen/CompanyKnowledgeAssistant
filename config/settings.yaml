@@ -1,4 +1,4 @@
-stage: 3 # Written next to each paid run in docs/COSTS.md.
+stage: 4 # Written next to each paid run in docs/COSTS.md.
 region: us-east-2
 profile: rag-dev
 models:
@@ -10,3 +10,9 @@ search:
   index: docs-v1
   chunk_tokens: 500
   overlap: rules
+reranker:
+  model: cross-encoder/ms-marco-MiniLM-L6-v2
+  revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+  files: # Name and checksum.
+    onnx/model_qint8_arm64.onnx: 3573b6b9593cb2f75987a31815d409ca3dd8808629118fd20451bb1a5d90cec7
+    tokenizer.json: d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66

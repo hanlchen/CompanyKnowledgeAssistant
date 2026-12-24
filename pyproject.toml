@@ -8,8 +8,10 @@ dependencies = [
     "boto3[crt]>=1.45.8",
     "langchain-aws>=1.10.4",
     "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
+    "tokenizers>=1.0.1",
     "typer>=0.29.5",
 ]
 
