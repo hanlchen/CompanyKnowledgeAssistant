@@ -5,8 +5,8 @@
 | Design: system design | Approved | [#1](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/1) | 2026-12-23 |
 | 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
 | 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
-| 2 AWS base and spending guard | Waiting for Han's review | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | |
-| 3 Load the data and BM25 baseline | Not started | | |
+| 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
+| 3 Load the data and BM25 baseline | Waiting for Han's review | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | |
 | 4 Hybrid search and reranking | Not started | | |
 | 5 Answers and evaluation (20 questions) | Not started | | |
 | 6 Access, API and chat | Not started | | |
@@ -23,4 +23,6 @@
 - Stage 2: the base is applied and its state is in the bucket. `uv run pytest tests/contract` tests real AWS for a fraction of a cent. It needs Han's sign-in: `aws login --profile rag-admin`.
 - Every prompt must list all fields of its reply format. Otherwise Nemotron can leave one out and write blank lines until the length limit.
 - LangChain ignores its own `reasoning_effort` setting for Nemotron, so `reasoning_effort: none` is sent as an extra model field.
-- The `docs-v1` index is added to `indexes` in `infra/base/variables.tf` in Stage 3, once the contract tests have confirmed the text analyzer.
+- Stage 3: all 89,479 chunks are embedded in `data/vectors.sqlite` and loaded into `docs-v1`. Keep that file: making it again costs about $0.62. `data/loaded.sqlite` records what is loaded.
+- `uv run rag eval search` measures the real index. The results and the misses are in `docs/SEARCH_BASELINE.md`.
+- Some documents have a date that contradicts the dates in their text. This matters for "the newer document wins".

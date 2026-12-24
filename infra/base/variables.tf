@@ -11,5 +11,5 @@ variable "alert_email" {
 variable "indexes" {
   description = "Search indexes. Each one gets its own stack, so adding one never replaces another."
   type        = set(string)
-  default     = ["contract-test"]
+  default     = ["contract-test", "docs-v1"]
 }

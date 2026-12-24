@@ -1,0 +1,150 @@
+{
+ "setup": {
+  "where": "S3 Vectors",
+  "search": "keyword",
+  "sample": true,
+  "bucket": "rag-vectors",
+  "index": "docs-v1",
+  "chunk_tokens": 500,
+  "overlap": "rules"
+ },
+ "commit": "406904a",
+ "documents": 1286,
+ "all": {
+  "questions": 18,
+  "recall": 0.9791666666666666,
+  "mrr": 0.9277777777777777,
+  "top_1": 0.8888888888888888,
+  "top_3": 0.9444444444444444,
+  "top_5": 1.0,
+  "top_10": 1.0
+ },
+ "by_type": {
+  "basic": {
+   "questions": 5,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "completeness": {
+   "questions": 1,
+   "recall": 0.625,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "conflicting_info": {
+   "questions": 1,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "constrained": {
+   "questions": 2,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "info_not_found": {
+   "questions": 0,
+   "recall": 0.0,
+   "mrr": 0.0,
+   "top_1": 0.0,
+   "top_3": 0.0,
+   "top_5": 0.0,
+   "top_10": 0.0
+  },
+  "intra_document_reasoning": {
+   "questions": 2,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "miscellaneous": {
+   "questions": 1,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "project_related": {
+   "questions": 2,
+   "recall": 1.0,
+   "mrr": 1.0,
+   "top_1": 1.0,
+   "top_3": 1.0,
+   "top_5": 1.0,
+   "top_10": 1.0
+  },
+  "semantic": {
+   "questions": 4,
+   "recall": 1.0,
+   "mrr": 0.675,
+   "top_1": 0.5,
+   "top_3": 0.75,
+   "top_5": 1.0,
+   "top_10": 1.0
+  }
+ },
+ "recall_by_question": {
+  "qst_0068": 1.0,
+  "qst_0058": 1.0,
+  "qst_0146": 1.0,
+  "qst_0140": 1.0,
+  "qst_0075": 1.0,
+  "qst_0450": 0.625,
+  "qst_0418": 1.0,
+  "qst_0389": 1.0,
+  "qst_0391": 1.0,
+  "qst_0338": 1.0,
+  "qst_0313": 1.0,
+  "qst_0460": 1.0,
+  "qst_0374": 1.0,
+  "qst_0372": 1.0,
+  "qst_0289": 1.0,
+  "qst_0188": 1.0,
+  "qst_0204": 1.0,
+  "qst_0209": 1.0
+ },
+ "first_place_by_question": {
+  "qst_0068": 1,
+  "qst_0058": 1,
+  "qst_0146": 1,
+  "qst_0140": 1,
+  "qst_0075": 1,
+  "qst_0450": 1,
+  "qst_0418": 1,
+  "qst_0389": 1,
+  "qst_0391": 1,
+  "qst_0338": 1,
+  "qst_0313": 1,
+  "qst_0460": 1,
+  "qst_0374": 1,
+  "qst_0372": 1,
+  "qst_0289": 5,
+  "qst_0188": 1,
+  "qst_0204": 2,
+  "qst_0209": 1
+ },
+ "seconds": {
+  "median": 0.115,
+  "p95": 0.666,
+  "slowest": 0.685
+ }
+}

@@ -12,6 +12,8 @@ import typer
 import yaml
 
 from rag.data.build import build as build_data
+from rag.data.chunk import split, tokens
+from rag.data.normalize import Document
 from rag.models.spending import (
     LIMIT,
     Allowance,
@@ -55,13 +57,22 @@ def build() -> None:
 
 
 @data.command()
-def show(document: str) -> None:
+def show(
+    document: str,
+    chunks: Annotated[
+        int | None, typer.Option(help="Show its chunks at this size instead, such as 500.")
+    ] = None,
+) -> None:
     """Show one document, with its metadata and who may see it."""
     with DOCUMENTS.open() as lines:
         found = next((line for line in lines if f'"doc_id": "{document}"' in line), None)
     if found is None:
         typer.echo("Not in the selected documents.", err=True)
         raise typer.Exit(1)
+    if chunks is not None:
+        for chunk, _ in split(Document.from_json(found), chunks):
+            typer.echo(f"======== {chunk.key}, about {tokens(chunk.text)} tokens\n{chunk.text}\n")
+        return
     record = json.loads(found)
     body = record.pop("body")
     for name, value in record.items():
@@ -70,6 +81,101 @@ def show(document: str) -> None:
         typer.echo(f"{name}: {', '.join(value) if isinstance(value, list) else value}")
     for section in body:
         typer.echo(f"\n--- {section['field']} ---\n" + "\n\n".join(section["parts"]))
+
+
+evals = typer.Typer(no_args_is_help=True, help="Measure how well the assistant works.")
+app.add_typer(evals, name="eval")
+
+
+DEVELOPMENT = Path("data/eval/dev_100.jsonl")
+VECTORS = Path("data/vectors.sqlite")
+MANIFEST = Path("data/loaded.sqlite")
+SIZES = (300, 500, 800)
+
+
+@evals.command()
+def chunks(
+    size: int = 500,
+    overlap: str = "rules",
+    sample: Annotated[
+        bool, typer.Option(help="Use the embedded 5% sample, and test vector search too.")
+    ] = False,
+) -> None:
+    """Free: test a chunk size on the laptop with the 100 development questions."""
+    from rag.evals.chunk_test import load_documents, run
+    from rag.evals.sample import choose
+    from rag.evals.scope import evaluation_scope
+    from rag.index.embed import VectorStore
+    from rag.search.access import load_users
+
+    if overlap not in ("rules", "none", "everywhere"):
+        raise typer.BadParameter("Overlap must be rules, none or everywhere")
+    documents = load_documents(DOCUMENTS)
+    store = None
+    if sample:
+        seed = yaml.safe_load((CONFIG / "data.yaml").read_text())["seed"]
+        documents, store = choose(documents, DEVELOPMENT, seed), VectorStore(VECTORS)
+    scope = evaluation_scope(load_users(CONFIG))
+    result = run(documents, DEVELOPMENT, scope, size, overlap, store)
+    file = Path("results/sample" if sample else "results/chunks") / f"{size}-{overlap}.json"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps(result, indent=1) + "\n")
+    for name, score in result["scores"].items():
+        typer.echo(
+            f"{size} {overlap}, {name}: Recall@10 {score['all']['recall']:.3f}, "
+            f"MRR@10 {score['all']['mrr']:.3f} on {score['all']['questions']} questions. "
+            f"First right document: 1st {score['all']['top_1']:.0%}, "
+            f"top 3 {score['all']['top_3']:.0%}, top 5 {score['all']['top_5']:.0%}, "
+            f"top 10 {score['all']['top_10']:.0%}."
+        )
+
+
+@evals.command("search")
+def eval_search(
+    sample: Annotated[bool, typer.Option(help="Only the 5% sample is loaded.")] = False,
+) -> None:
+    """Measure keyword search in the real index, with the development questions."""
+    import boto3
+
+    from rag.evals.chunk_test import commit
+    from rag.evals.scope import evaluation_scope
+    from rag.evals.search_run import read_questions, run
+    from rag.search.access import load_users
+    from rag.search.s3_vectors import S3VectorsIndex
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+    place = settings["search"]
+    index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
+    scope = evaluation_scope(load_users(CONFIG))
+    for name, file in (("20", Path("data/eval/starter_20.jsonl")), ("100", DEVELOPMENT)):
+        result = {
+            "setup": {"where": "S3 Vectors", "search": "keyword", "sample": sample, **place},
+            "commit": commit(),
+            "documents": len(_documents(sample)),
+        } | run(index, scope, read_questions(file))
+        output = Path("results/search") / f"keyword{'-sample' if sample else ''}-{name}.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(result, indent=1) + "\n")
+        score, seconds = result["all"], result["seconds"]
+        typer.echo(
+            f"{name} questions, {score['questions']} scored: Recall@10 {score['recall']:.3f}, "
+            f"MRR@10 {score['mrr']:.3f}. First right document: 1st {score['top_1']:.0%}, "
+            f"top 3 {score['top_3']:.0%}, top 5 {score['top_5']:.0%}, "
+            f"top 10 {score['top_10']:.0%}. "
+            f"Median {seconds['median']} s, p95 {seconds['p95']} s."
+        )
+
+
+def _documents(sample: bool) -> list[Document]:
+    from rag.evals.chunk_test import load_documents
+    from rag.evals.sample import choose
+
+    documents = load_documents(DOCUMENTS)
+    if not sample:
+        return documents
+    seed = yaml.safe_load((CONFIG / "data.yaml").read_text())["seed"]
+    return choose(documents, DEVELOPMENT, seed)
 
 
 def _dollars(value: str) -> Decimal:
@@ -127,3 +233,102 @@ def warmup(
         return warm_up(client, models, prices, allowance, times, typer.echo)
 
     _run_paid("Model warm-up", estimate(models, prices, times), approve_usd, job)
+
+
+@paid.command()
+def embed_sample(approve_usd: Approval = None) -> None:
+    """Embed 5% of the documents at three chunk sizes, and the development questions."""
+    import boto3
+
+    from rag.evals.chunk_test import checked_chunks, load_documents
+    from rag.evals.sample import choose
+    from rag.index.embed import VectorStore, embed_all, estimate
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    seed = yaml.safe_load((CONFIG / "data.yaml").read_text())["seed"]
+    documents = choose(load_documents(DOCUMENTS), DEVELOPMENT, seed)
+    texts = [json.loads(line)["question"] for line in DEVELOPMENT.read_text().splitlines()]
+    texts += [c.text for size in SIZES for c in checked_chunks(documents, size, "rules")]
+    model = settings["models"]["embedding"]
+    price = load_prices(CONFIG / "prices.yaml")[model]
+    store = VectorStore(VECTORS)
+    missing = store.missing(texts)
+    typer.echo(f"{len(documents)} documents, {len(missing)} texts to embed.")
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        client = bedrock_client(session, timeout=30)
+        embedder = TitanEmbedder(model, client=client, price=price, allowance=allowance)
+        return embed_all(texts, store, embedder, typer.echo)
+
+    _run_paid("Embed the 5% sample", estimate(missing, price), approve_usd, job)
+
+
+@paid.command()
+def embed(approve_usd: Approval = None) -> None:
+    """Embed every chunk that isn't embedded yet. Run it again to continue after a stop."""
+    import boto3
+
+    from rag.evals.chunk_test import checked_chunks
+    from rag.index.embed import VectorStore, embed_all, estimate
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    place, model = settings["search"], settings["models"]["embedding"]
+    chunks = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    texts = [chunk.text for chunk in chunks]
+    price = load_prices(CONFIG / "prices.yaml")[model]
+    store = VectorStore(VECTORS)
+    missing = store.missing(texts)
+    typer.echo(f"{len(texts)} chunks, {len(missing)} to embed.")
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        client = bedrock_client(session, timeout=30)
+        embedder = TitanEmbedder(model, client=client, price=price, allowance=allowance)
+        return embed_all(texts, store, embedder, typer.echo)
+
+    _run_paid("Embed all chunks", estimate(missing, price), approve_usd, job)
+
+
+@paid.command("load")
+def load_index(
+    approve_usd: Approval = None,
+    sample: Annotated[bool, typer.Option(help="Load only the 5% sample.")] = False,
+) -> None:
+    """Load the embedded chunks into the search index, then compare the index with them."""
+    import boto3
+
+    from rag.evals.chunk_test import checked_chunks
+    from rag.index.embed import VectorStore
+    from rag.index.load import Manifest, estimate, load
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    place = settings["search"]
+    prices = yaml.safe_load((CONFIG / "prices.yaml").read_text())
+    per_gigabyte = Decimal(str(prices["s3_vectors"]["written_per_gb"]))
+    chunks = checked_chunks(_documents(sample), place["chunk_tokens"], place["overlap"])
+    store, manifest = VectorStore(VECTORS), Manifest(MANIFEST, place["index"])
+    if unembedded := store.missing(chunk.text for chunk in chunks):
+        typer.echo(f"{len(unembedded)} chunks aren't embedded yet.", err=True)
+        raise typer.Exit(1)
+    missing = manifest.missing(chunks)
+    typer.echo(f"{len(chunks)} chunks, {len(missing)} to load into {place['index']}.")
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        return load(
+            chunks,
+            store,
+            manifest,
+            session.client("s3vectors"),
+            place["bucket"],
+            place["index"],
+            allowance,
+            per_gigabyte,
+            typer.echo,
+        )
+
+    what = "Load the 5% sample" if sample else "Load all chunks"
+    _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)

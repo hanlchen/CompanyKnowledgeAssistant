@@ -73,6 +73,13 @@ class Document:
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
 
+    @classmethod
+    def from_json(cls, line: str) -> "Document":
+        fields = json.loads(line)
+        body = tuple(Section(s["field"], tuple(s["parts"])) for s in fields.pop("body"))
+        lists = {name: tuple(fields.pop(name)) for name in ("people", "allowed_groups")}
+        return cls(body=body, **lists, **fields)
+
 
 def is_benchmark_field(name: str) -> bool:
     """These fields reveal how the benchmark was made. A real company wouldn't have them."""
@@ -91,6 +98,17 @@ def to_seconds(value: object) -> int | None:
     return int((parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)).timestamp())
 
 
+def fix_line_breaks(text: str) -> str:
+    """Some documents hold a written-out "\\n" where every line break should be.
+
+    A text that mainly has real line breaks is left alone: there it is part of some code.
+    """
+    written_out = text.count("\\n")
+    if written_out < 3 or written_out <= text.count("\n"):
+        return text
+    return text.replace("\\r", "").replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"')
+
+
 def _to_text(value: object) -> str:
     if isinstance(value, Mapping):
         return "\n".join(f"{key}: {_to_text(item)}" for key, item in value.items())
@@ -101,7 +119,8 @@ def _to_text(value: object) -> str:
 
 def _section(name: str, value: object) -> Section:
     items = value if isinstance(value, list) else [value]
-    return Section(name, tuple(text for text in map(_to_text, items) if text))
+    texts = (fix_line_breaks(_to_text(item)).strip() for item in items)
+    return Section(name, tuple(text for text in texts if text))
 
 
 def _title(raw: Mapping[str, Any], source: str, path: str, number: str | None) -> str:
