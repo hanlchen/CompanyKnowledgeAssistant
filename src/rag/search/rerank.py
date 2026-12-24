@@ -12,13 +12,12 @@ from urllib.request import urlopen
 
 import numpy as np
 import onnxruntime
-from tokenizers import Padding, Tokenizer, Truncation
+from tokenizers import Tokenizer, Truncation
 
 from rag.search.interface import SearchHit
 
 LONGEST = 2048
 """The most tokens the model reads, question included. Our chunks are shorter than this."""
-BATCH = 10
 
 
 class Reranker(Protocol):
@@ -60,37 +59,33 @@ _erf = np.vectorize(math.erf, otypes=[np.float64])
 
 
 class CrossEncoder:
-    """The ettin reranker. Its ONNX file has no scoring layers, so they are applied here."""
+    """The ettin reranker. Its ONNX file has no scoring layers, so they are applied here.
+
+    Don't use the smaller 8-bit file: its scores depend on the other texts in the batch.
+    """
 
     def __init__(self, folder: Path) -> None:
         self._tokenizer = Tokenizer.from_file(folder / "tokenizer.json").compile()
-        self._padding = Padding(pad_id=self._tokenizer.token_to_id("[PAD]"))
         self._session = onnxruntime.InferenceSession(
-            folder / "onnx/model_qint8_arm64.onnx", providers=["CPUExecutionProvider"]
+            folder / "onnx/model.onnx", providers=["CPUExecutionProvider"]
         )
         self._dense = _tensors(folder / "2_Dense/model.safetensors")["linear.weight"]
         self._norm = _tensors(folder / "3_LayerNorm/model.safetensors")
         self._last = _tensors(folder / "4_Dense/model.safetensors")
 
     def scores(self, question: str, texts: Sequence[str]) -> list[float]:
-        # Texts of similar length go together, so little time is lost on padding.
-        order = sorted(range(len(texts)), key=lambda place: len(texts[place]))
-        result = [0.0] * len(texts)
-        for start in range(0, len(order), BATCH):
-            places = order[start : start + BATCH]
-            pairs = self._tokenizer.encode_batch(
-                [(question, texts[place]) for place in places],
-                padding=self._padding,
-                truncation=Truncation(LONGEST, strategy="only_second"),
-            )
-            inputs = {
-                "input_ids": np.array([pair.ids for pair in pairs], dtype=np.int64),
-                "attention_mask": np.array([pair.attention_mask for pair in pairs], dtype=np.int64),
-            }
-            first_tokens = self._session.run(None, inputs)[0][:, 0]
-            for place, score in zip(places, self._score(first_tokens), strict=True):
-                result[place] = float(score)
-        return result
+        # One at a time: this needs no padding, and is a little faster than batches on a CPU.
+        return [self._one(question, text) for text in texts]
+
+    def _one(self, question: str, text: str) -> float:
+        pair = self._tokenizer.encode(
+            (question, text), truncation=Truncation(LONGEST, strategy="only_second")
+        )
+        inputs = {
+            "input_ids": np.array([pair.ids], dtype=np.int64),
+            "attention_mask": np.array([pair.attention_mask], dtype=np.int64),
+        }
+        return float(self._score(self._session.run(None, inputs)[0][:, 0])[0])
 
     def _score(self, x: np.ndarray) -> np.ndarray:
         x = x @ self._dense.T

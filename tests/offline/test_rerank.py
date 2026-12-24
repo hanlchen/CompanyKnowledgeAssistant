@@ -60,15 +60,17 @@ def test_a_changed_model_file_is_refused(tmp_path: Path, monkeypatch: pytest.Mon
     assert (tmp_path / "onnx/a.onnx").exists()
 
 
-@pytest.mark.skipif(not Path("data/reranker/2_Dense").exists(), reason="Needs the downloaded model")
+@pytest.mark.skipif(
+    not Path("data/reranker/onnx/model.onnx").exists(), reason="Needs the downloaded model"
+)
 def test_the_real_model() -> None:
     model, question = CrossEncoder(Path("data/reranker")), "How long are audit logs kept?"
     texts = ["The cafe opens at nine.", "word " * 3000, "Audit logs are kept for 90 days."]
     scores = model.scores(question, texts)
     assert max(scores) == scores[2]
-    # The score of a text doesn't depend on the others in its batch.
-    assert model.scores(question, texts[2:])[0] == pytest.approx(scores[2], abs=0.2)
-    # The example in the model's description. This smaller version of the model is a little off.
+    # The score of a text doesn't depend on the other texts.
+    assert model.scores(question, texts[2:])[0] == pytest.approx(scores[2], abs=0.01)
+    # The example in the model's description.
     planets = [
         "Venus is often called Earth's twin because of its similar size and proximity.",
         "Mars, known for its reddish appearance, is often referred to as the Red Planet.",
@@ -76,4 +78,4 @@ def test_the_real_model() -> None:
         "Saturn, famous for its rings, is sometimes mistaken for the Red Planet.",
     ]
     scores = model.scores("Which planet is known as the Red Planet?", planets)
-    assert scores == pytest.approx([6.22, 10.81, 8.56, 9.88], abs=0.5)
+    assert scores == pytest.approx([6.22, 10.81, 8.56, 9.88], abs=0.05)
