@@ -37,7 +37,8 @@ class VectorStore:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def missing(self, texts: Iterable[str]) -> list[str]:
-        have = {row[0] for row in self._db.execute("SELECT hash FROM vectors")}
+        with self._lock:
+            have = {row[0] for row in self._db.execute("SELECT hash FROM vectors")}
         return [text for text in dict.fromkeys(texts) if self._hash(text) not in have]
 
     def save(self, text: str, vector: Sequence[float]) -> None:
