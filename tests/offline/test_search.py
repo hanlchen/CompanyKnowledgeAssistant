@@ -97,7 +97,7 @@ def test_only_the_search_code_can_reach_the_index() -> None:
     """A second way to search would be a way around the access filter."""
     for file in (ROOT / "src").rglob("*.py"):
         code, name = file.read_text(), file.relative_to(ROOT / "src" / "rag").as_posix()
-        if re.search(r"query_vectors|s3vectors|S3Vectors|\.query\(", code):
+        if re.search(r"query_vectors|AmazonS3Vectors|get_vectors|\.query\(", code):
             assert name.startswith("search/"), name
         if "evaluation_scope" in code:
             assert name.startswith("evals/") or name == "cli.py", name

@@ -134,7 +134,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - The access filter and the second check, in the one search module, with tests.
 - A free local BM25 test of 300, 500 and 800 token chunks on the 100 tuning questions, run **before** paying for embeddings. Pick the size with the best Recall@10 and MRR.
 - The same free test for overlap: the chunking rules against about 50 tokens of overlap everywhere.
-- Embed all chunks once, with a resumable job that saves the vectors to disk, then load them in batches.
+- Embed and load a 5% sample first and test search on it. Then embed the rest once, with a resumable job that saves the vectors to disk, and load them in batches.
 - Text-only search through S3 Vectors: this is the BM25 baseline.
 - `rag eval search`: Recall@10, MRR@10 and latency, overall and by question type. No judge.
 - Group chunks back to documents before scoring.

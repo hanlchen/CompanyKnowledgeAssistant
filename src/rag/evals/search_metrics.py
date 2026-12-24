@@ -1,7 +1,9 @@
 """Recall@10 and MRR@10, counted in documents."""
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import asdict, dataclass
+from typing import Any
 
 
 def to_documents(keys: Iterable[str]) -> list[str]:
@@ -55,3 +57,23 @@ def average(pairs: Sequence[tuple[Sequence[str], Sequence[str]]]) -> Score:
         sum(reciprocal_rank(*pair) for pair in scored) / len(scored),
         *map(within, (1, 3, 5, 10)),
     )
+
+
+def report(
+    questions: Sequence[Mapping[str, Any]], found: Sequence[Sequence[str]]
+) -> dict[str, Any]:
+    """Scores for all questions, for each type, and for each question."""
+    by_type: dict[str, list[tuple[Sequence[str], Sequence[str]]]] = defaultdict(list)
+    each, places = {}, {}
+    for question, documents in zip(questions, found, strict=True):
+        pair = (documents, question["expected_doc_ids"])
+        by_type[question["question_type"]].append(pair)
+        if question["expected_doc_ids"]:
+            each[question["question_id"]] = recall(*pair)
+            places[question["question_id"]] = first_place(*pair)
+    return {
+        "all": asdict(average([pair for pairs in by_type.values() for pair in pairs])),
+        "by_type": {kind: asdict(average(by_type[kind])) for kind in sorted(by_type)},
+        "recall_by_question": each,
+        "first_place_by_question": places,
+    }

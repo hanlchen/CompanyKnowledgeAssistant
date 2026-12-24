@@ -4,7 +4,6 @@ import json
 import subprocess
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +13,7 @@ import Stemmer
 
 from rag.data.chunk import Overlap, problems, split, tokens
 from rag.data.normalize import Document
-from rag.evals.search_metrics import average, first_place, recall, to_documents
+from rag.evals.search_metrics import report, to_documents
 from rag.index.embed import VectorStore
 from rag.search.access import Scope
 from rag.search.interface import Chunk
@@ -24,9 +23,14 @@ RRF_K = 60
 
 
 def commit() -> str:
-    """The code version, marked if there are changes that aren't committed."""
-    command = ["git", "describe", "--always", "--dirty", "--exclude=*"]
-    return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
+    """The code version, marked if the code or config has changes that aren't committed."""
+
+    def git(*arguments: str) -> str:
+        command = ["git", *arguments]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
+
+    changed = git("status", "--porcelain", "--", "src", "config", "uv.lock")
+    return git("rev-parse", "--short", "HEAD") + ("-dirty" if changed else "")
 
 
 def load_documents(file: Path) -> list[Document]:
@@ -104,22 +108,10 @@ def run(
         both = zip(rankings["keyword"], rankings["vector"], strict=True)
         rankings["hybrid"] = [merged(a, b) for a, b in both]
 
-    scores = {}
-    for name, ranking in rankings.items():
-        by_type: dict[str, list[tuple[list[str], list[str]]]] = defaultdict(list)
-        each, places = {}, {}
-        for question, row in zip(questions_, ranking, strict=True):
-            pair = (to_documents(chunks[p].key for p in row), question["expected_doc_ids"])
-            by_type[question["question_type"]].append(pair)
-            if question["expected_doc_ids"]:
-                each[question["question_id"]] = recall(*pair)
-                places[question["question_id"]] = first_place(*pair)
-        scores[name] = {
-            "all": asdict(average([pair for pairs in by_type.values() for pair in pairs])),
-            "by_type": {kind: asdict(average(by_type[kind])) for kind in sorted(by_type)},
-            "recall_by_question": each,
-            "first_place_by_question": places,
-        }
+    scores = {
+        name: report(questions_, [to_documents(chunks[p].key for p in row) for row in ranking])
+        for name, ranking in rankings.items()
+    }
     return {
         "setup": {"where": "laptop", "chunk_tokens": size, "overlap": overlap},
         "commit": commit(),
