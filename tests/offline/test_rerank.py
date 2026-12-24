@@ -7,7 +7,7 @@ import pytest
 
 from rag.search import rerank as module
 from rag.search.interface import Chunk, SearchHit
-from rag.search.rerank import download, keep, rerank
+from rag.search.rerank import CrossEncoder, download, keep, rerank
 
 
 def hit(key: str, text: str = "") -> SearchHit:
@@ -57,3 +57,13 @@ def test_a_changed_model_file_is_refused(tmp_path: Path, monkeypatch: pytest.Mon
     with pytest.raises(ValueError, match="checksum"):
         download(settings | {"files": {"b.json": "0"}}, tmp_path)
     assert not (tmp_path / "b.json").exists()
+
+
+@pytest.mark.skipif(not Path("data/reranker").exists(), reason="Needs the downloaded model")
+def test_the_real_model() -> None:
+    model, question = CrossEncoder(Path("data/reranker")), "How long are audit logs kept?"
+    texts = ["The cafe opens at nine.", "word " * 3000, "Audit logs are kept for 90 days."]
+    scores = model.scores(question, texts)
+    assert max(scores) == scores[2]
+    # The score of a text doesn't depend on the others in its batch.
+    assert model.scores(question, texts[2:])[0] == pytest.approx(scores[2], abs=0.2)

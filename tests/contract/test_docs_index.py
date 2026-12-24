@@ -45,20 +45,21 @@ def test_barred_documents_never_come_back(
     index = S3VectorsIndex(aws.client("s3vectors"), "rag-vectors", "docs-v1")
     store = VectorStore(DATA / "vectors.sqlite")
 
-    def leaks(document: Document) -> list[str]:
+    def ask(document: Document) -> tuple[int, list[str]]:
         chunk, _ = split(document, 500)[0]
         hits = index.query(
             where=scope.filter(),
             text=None if kind == "vector" else document.title[:1000],
             vector=None if kind == "keyword" else store.get(chunk.text).tolist(),
         )
-        assert hits
-        return [
+        return len(hits), [
             hit.chunk.key
             for hit in hits
             if scope.groups.isdisjoint(documents[hit.chunk.doc_id].allowed_groups)
         ]
 
     with ThreadPoolExecutor(8) as pool:
-        found = list(pool.map(leaks, Random(1).sample(barred, 60)))  # noqa: S311
-    assert found == [[]] * 60
+        found = list(pool.map(ask, Random(1).sample(barred, 60)))  # noqa: S311
+    assert [leaks for _, leaks in found if leaks] == []
+    # A keyword search may find nothing at all. Most must find something, or this proves nothing.
+    assert sum(count > 0 for count, _ in found) >= 50

@@ -49,7 +49,8 @@ class VectorStore:
 
     def get(self, text: str) -> np.ndarray:
         query = "SELECT vector FROM vectors WHERE hash = ?"
-        row = self._db.execute(query, (self._hash(text),)).fetchone()
+        with self._lock:
+            row = self._db.execute(query, (self._hash(text),)).fetchone()
         if row is None:
             raise KeyError("This text isn't embedded yet")
         return np.frombuffer(row[0], dtype=np.float32)

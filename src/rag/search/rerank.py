@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 import numpy as np
 import onnxruntime
-from tokenizers import Tokenizer
+from tokenizers import Padding, Tokenizer, Truncation
 
 from rag.search.interface import SearchHit
 
@@ -42,9 +42,7 @@ def download(settings: Mapping[str, Any], folder: Path) -> None:
 
 class CrossEncoder:
     def __init__(self, folder: Path) -> None:
-        self._tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self._tokenizer.enable_truncation(LONGEST, strategy="only_second")
-        self._tokenizer.enable_padding()
+        self._tokenizer = Tokenizer.from_file(folder / "tokenizer.json").compile()
         model = next(folder.glob("*.onnx"))
         self._session = onnxruntime.InferenceSession(model, providers=["CPUExecutionProvider"])
 
@@ -54,7 +52,11 @@ class CrossEncoder:
         result = [0.0] * len(texts)
         for start in range(0, len(order), BATCH):
             places = order[start : start + BATCH]
-            pairs = self._tokenizer.encode_batch([(question, texts[place]) for place in places])
+            pairs = self._tokenizer.encode_batch(
+                [(question, texts[place]) for place in places],
+                padding=Padding(),
+                truncation=Truncation(LONGEST, strategy="only_second"),
+            )
             inputs = {
                 "input_ids": np.array([pair.ids for pair in pairs], dtype=np.int64),
                 "attention_mask": np.array([pair.attention_mask for pair in pairs], dtype=np.int64),

@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
 
@@ -75,3 +76,11 @@ def test_the_sample_has_the_answers_and_some_hidden_documents(tmp_path: Path) ->
     assert {"d1", "d2"} <= ids
     assert sum(d.allowed_groups == ("hidden",) for d in chosen) >= 20
     assert choose(documents, questions, seed=1) == chosen
+
+
+def test_many_readers_at_once(tmp_path: Path) -> None:
+    store = VectorStore(tmp_path / "v.sqlite")
+    fill(store, Counting())
+    with ThreadPoolExecutor(8) as pool:
+        vectors = list(pool.map(store.get, TEXTS * 50))
+    assert all(np.array_equal(a, store.get(t)) for a, t in zip(vectors, TEXTS * 50, strict=True))
