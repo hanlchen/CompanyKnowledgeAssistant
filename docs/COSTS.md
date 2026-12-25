@@ -16,3 +16,4 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-24 | 4 | Reword the development questions | 20,942 / 2,510 | $0.0349 | $0.0046 | $0.8399 |
 | 2026-12-25 | 4 | Try Nemotron as a reranker on 10 questions | 299,660 / 242 | $0.1830 | $0.0452 | $0.8851 |
 | 2026-12-25 | 4 | Try Nemotron as a reranker on 94 questions | 2,817,266 / 7,012 | $1.7172 | $0.4272 | $1.3123 |
+| 2026-12-25 | 4 | Try Nemotron as a reranker, top 20, 94 questions | 825,651 / 3,536 | $0.5184 | $0.1262 | $1.4385 |
