@@ -24,3 +24,5 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-25 | 5 | Instructions inside documents, fix: second-look | 4,018 / 276 | $0.0241 | $0.0008 | $1.4552 |
 | 2026-12-25 | 5 | Instructions inside documents, fix: reasoning | 2,941 / 222 | $0.0241 | $0.0006 | $1.4558 |
 | 2026-12-25 | 5 | Instructions inside documents, fix: rules-last | 5,149 / 242 | $0.0241 | $0.0010 | $1.4568 |
+| 2026-12-25 | 5 | Answer the 20 starter questions, 24 chunks | 399,974 / 2,312 | $0.4380 | $0.0615 | $1.5183 |
+| 2026-12-25 | 5 | Answer the 20 starter questions, 12 chunks | 296,536 / 2,318 | $0.3188 | $0.0460 | $1.5643 |

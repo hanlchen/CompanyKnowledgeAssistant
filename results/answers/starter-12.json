@@ -1,0 +1,1030 @@
+{
+ "setup": {
+  "commit": "169c0c2",
+  "documents": 25722,
+  "index": "docs-v1",
+  "models": {
+   "answer": "nvidia.nemotron-super-3-120b",
+   "judge": "deepseek.v3.2",
+   "embedding": "amazon.titan-embed-text-v2:0"
+  },
+  "chunks": 12
+ },
+ "answers": [
+  {
+   "question_id": "qst_0068",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_dbacebbfca96474a91249e74e54605be#0004",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0002",
+    "dsid_b78080193f474c3b99811541b7be74d3#0006",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0003",
+    "dsid_8a6332286ed94af6aa5cdac62f7cdeff#0001",
+    "dsid_5766430f6a3f4cb4809f2d5eb573a551#0003",
+    "dsid_8a60867602ac471eadec99d1a0537ac0#0001",
+    "dsid_2ca5ce265d984073b31adce5bbbc03a3#0005",
+    "dsid_9291e4abdec54e108c37f0c0918f5972#0001",
+    "dsid_7c0be3220c8c4585898f7c406e243ef3#0002",
+    "dsid_914da94309bf4c51841f0c27a14f7df8#0006",
+    "dsid_b01c12d7b75240c6a712313d764bd8a7#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 0.84,
+    "answer": 0.49,
+    "total": 1.45
+   },
+   "tokens": [
+    6207,
+    13
+   ],
+   "usd": 0.00230205
+  },
+  {
+   "question_id": "qst_0058",
+   "refused": null,
+   "answer": "peak throughput SLA for bursts up to 4M evaluations/min",
+   "statements": [
+    {
+     "text": "peak throughput SLA for bursts up to 4M evaluations/min",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_4ea8bb59e06f44b09a0289ef6bd929d1#0001",
+    "dsid_dfe34fc2c40f4c5a8e386e0f9600f32d#0005",
+    "dsid_4f3e4a6dcb0d40f5854f594c9013c0e5#0004",
+    "dsid_6091c41379e04d07adcf0a5646c65909#0004",
+    "dsid_bb0c7bbc1b1649628b1e5ff77ead7214#0002",
+    "dsid_e4a9a8dec53448ebbe2efa72450f4d1c#0002",
+    "dsid_59a648e6395948d78c4489d2d942813c#0004",
+    "dsid_aad5dc2329d44114a3973dae6167ebf1#0002",
+    "dsid_448c3770aef742ccb7ad717fd473a023#0002",
+    "dsid_8702ce115fec40c2a642e2b01284f6cd#0006",
+    "dsid_aa32f22b49a4463d9c9dde5b2311b63e#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.39,
+    "rerank": 0.86,
+    "answer": 1.2,
+    "total": 2.45
+   },
+   "tokens": [
+    6388,
+    45
+   ],
+   "usd": 0.0024005
+  },
+  {
+   "question_id": "qst_0146",
+   "refused": null,
+   "answer": "Opportunistic freelist defragmenter run inline on frees when a small threshold of contiguous free segments is observed (configurable) and hot-prefix selective pinning: a small resident pin set for top-N hot key prefixes with LRU eviction; pins are persisted across ephemeral reconnects to stabilize performance.",
+   "statements": [
+    {
+     "text": "Opportunistic freelist defragmenter run inline on frees when a small threshold of contiguous free segments is observed (configurable) and hot-prefix selective pinning: a small resident pin set for top-N hot key prefixes with LRU eviction; pins are persisted across ephemeral reconnects to stabilize performance.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_7764c4d15ed141ecbeaaecf606098288#0001",
+     "title": "PR 63918: introduce KV freelist defragmenter and selective hot-prefix pinning",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_7764c4d15ed141ecbeaaecf606098288#0001",
+    "dsid_4c357f24f5254305b876a4bfb87f8c78#0001",
+    "dsid_0c5ced3e9f6f4967b6a5752178a5b931#0001",
+    "dsid_dfe778c7034642a6a47b5962bcca75ea#0001",
+    "dsid_f877499fe0e946199ceb2486f0ad5ec3#0009",
+    "dsid_a18b7b8e8a0643b7b68808afa1c1bf5c#0001",
+    "dsid_c773d053f8d54bfa9e6db399a863d7a2#0001",
+    "dsid_f473b7502fc0464889e2570adebe3a9f#0001",
+    "dsid_7d71424aab63405e8ca924fe61982323#0002",
+    "dsid_93341269a59840c2b18ebf10e3442b52#0001",
+    "dsid_84188c5200e8498f8098d743e4996869#0001",
+    "dsid_e503fa7963544c68861d92d855889622#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.38,
+    "rerank": 0.72,
+    "answer": 1.75,
+    "total": 2.85
+   },
+   "tokens": [
+    5813,
+    97
+   ],
+   "usd": 0.00217615
+  },
+  {
+   "question_id": "qst_0140",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0001",
+    "dsid_ef144384ec3644f2b41d62caf4d4bc19#0001",
+    "dsid_1af4c3bfa1f945caa5b90442f19ed727#0001",
+    "dsid_ced979339f1f42839b24fea60b2b4c7f#0002",
+    "dsid_a979b091a33447839f0c6436b71b922b#0001",
+    "dsid_03e0f75a580843aa829da961789dbedb#0002",
+    "dsid_dc2987c33a9c48cb8cb8e6cb496158eb#0003",
+    "dsid_20dec1aadf114a7d80abc76bf9d440b5#0002",
+    "dsid_e35c6d3ba1564c62a8f5187bc1315751#0004",
+    "dsid_0962b0f63c784e0cb59b083e8cdfb50d#0001",
+    "dsid_cad53070d5b046c0b1bdca8bee87163d#0004",
+    "dsid_ab14ca7029e344999d9e832d24939cae#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.39,
+    "rerank": 0.71,
+    "answer": 0.61,
+    "total": 1.71
+   },
+   "tokens": [
+    6173,
+    13
+   ],
+   "usd": 0.0022827
+  },
+  {
+   "question_id": "qst_0075",
+   "refused": null,
+   "answer": "A cooldown mechanism (AdaptiveScratchManager::cooldown_ms) was added to prevent oscillations in the allocator that cause repeated micro-batch splits.",
+   "statements": [
+    {
+     "text": "A cooldown mechanism (AdaptiveScratchManager::cooldown_ms) was added to prevent oscillations in the allocator that cause repeated micro-batch splits.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_caf02469a41c46cf8387713b83c628f3#0004",
+     "title": "PR 23145: adaptive-scratch-capacity-and-deferred-ckpt-scheduler-for-gpu-workspace-reduction",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_caf02469a41c46cf8387713b83c628f3#0004",
+    "dsid_d36b82af8f7f40c89d936445c8fe4f87#0001",
+    "dsid_2785040f58a540d8b3af0924af0dcc66#0001",
+    "dsid_ec9de438081f4a418c616fccdb7098ad#0001",
+    "dsid_159984e05a8941ef89df08914be91b89#0001",
+    "dsid_62347d357de545d2927b1dbc3e32d9a2#0004",
+    "dsid_bd78f69542e648148054153a00f85b1e#0001",
+    "dsid_190e2182ccc54cd1b4e780977c6a9494#0001",
+    "dsid_61effb9fa8a74673b3b5e715fed35b33#0001",
+    "dsid_49d64735870b48b79f1e6f2724f1e7e2#0001",
+    "dsid_2ea19c73f45c44d197fad157f3276826#0001",
+    "dsid_f473b7502fc0464889e2570adebe3a9f#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.88,
+    "answer": 0.56,
+    "total": 1.59
+   },
+   "tokens": [
+    6137,
+    63
+   ],
+   "usd": 0.00224805
+  },
+  {
+   "question_id": "qst_0450",
+   "refused": null,
+   "answer": "10",
+   "statements": [
+    {
+     "text": "10",
+     "citations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_51bac931bc704d7cb04438c33a2938da#0001",
+     "title": "Technical Deep Dive - BroWerk (DE) private + residency",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_0000f71c55b246a198703515a05074bf#0003",
+     "title": "Nordic Bank \u2014 Security + data retention / residency review (Redwood Inference)",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_7203cedfce0f4a149573d79592022d9f#0009",
+     "title": "Data sovereignty & logging discovery - Constellation Bank",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_635bc7af04a94702a9002eaa00dbcafb#0001",
+     "title": "Lucent Insurance \u2014 Data residency, KMS & prompt ephemerality Q&A",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_8255c273cfd94bd08a6d642903032f6a#0006",
+     "title": "Keystore residency & ops probe with Hollis Financial (data residency discovery)",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_c511bacb69244fabb31633ca6edbda3e#0001",
+     "title": "Lumina Health scale & geography checkpoint",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_3fa62946c32f47a489cf4aa2c4fc578b#0001",
+     "title": "Security & Compliance Review - Crown & Harbor Insurance",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_bba13b9a6d4043fda71a6afc9352d5ad#0002",
+     "title": "Regulatory residency review with Aurora Financial - data & compliance",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_c875ada2f9164277aa9500daa4753c68#0001",
+     "title": "Discovery - NorthBridge Capital / Redwood Inference",
+     "source": "fireflies"
+    },
+    {
+     "key": "dsid_b8f2f50607a0406f9733f2e9ba4281c8#0002",
+     "title": "eu data residency objection handling",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_51bac931bc704d7cb04438c33a2938da#0001",
+    "dsid_0000f71c55b246a198703515a05074bf#0003",
+    "dsid_7203cedfce0f4a149573d79592022d9f#0009",
+    "dsid_635bc7af04a94702a9002eaa00dbcafb#0001",
+    "dsid_8255c273cfd94bd08a6d642903032f6a#0006",
+    "dsid_c511bacb69244fabb31633ca6edbda3e#0001",
+    "dsid_3fa62946c32f47a489cf4aa2c4fc578b#0001",
+    "dsid_b8f2f50607a0406f9733f2e9ba4281c8#0002",
+    "dsid_bba13b9a6d4043fda71a6afc9352d5ad#0002",
+    "dsid_c875ada2f9164277aa9500daa4753c68#0001",
+    "dsid_08585f025bd74d50bafd23843caae7bb#0004",
+    "dsid_47dc675247674d73b2a779f221fe5ad1#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 0.67,
+    "answer": 0.7,
+    "total": 1.49
+   },
+   "tokens": [
+    5526,
+    71
+   ],
+   "usd": 0.0020838
+  },
+  {
+   "question_id": "qst_0418",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_b837e1140d1a4c3d8efd2f42d9b6a799#0001",
+    "dsid_981f4a0281054f9aaaec7887156eebc4#0001",
+    "dsid_783d2fac5a5d41c69bc8688b00997382#0002",
+    "dsid_6ddbb46c266647f4922b8107fd6ea395#0003",
+    "dsid_11204303363c462b93f168b2f8d04c50#0002",
+    "dsid_03ed675c7bc5416c950bf52ab91f10ca#0002",
+    "dsid_79d24767cd824cfd8e1fbe46d88af5a9#0007",
+    "dsid_d4ca04bea7114ad3beecbc5b2c6328ba#0002",
+    "dsid_47005089782e41a0b9bf91402d4a55a6#0007",
+    "dsid_294d72f1c7f54fc1bd8f54b542d56c5d#0002",
+    "dsid_d8bcd31174be433c8a8e6fe7adbceb4f#0003",
+    "dsid_c717ac269c124c5b95b02889ddc8b3d8#0007"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.14,
+    "rerank": 0.51,
+    "answer": 0.28,
+    "total": 0.93
+   },
+   "tokens": [
+    6051,
+    13
+   ],
+   "usd": 0.00215625
+  },
+  {
+   "question_id": "qst_0389",
+   "refused": null,
+   "answer": "After the Console v4.3.2 rollout (March 2026), saved dashboard filter presets reverted to the default when editing and saving a linked sub-report due to a filterState reset event triggered at the same timestamp as sub-report save, as shown in console frontend logs. The hotfix that fixed the issue was deployed to prod on 2026-03-07 to the us-east dedicated pool with a canary rollout (5% -> 25% -> 100%) as part of the resolution for SUP-790123, which addressed a saved query cache invalidation race causing scheduled alert backfill to omit tracehook parameters.",
+   "statements": [
+    {
+     "text": "After the Console v4.3.2 rollout (March 2026), saved dashboard filter presets reverted to the default when editing and saving a linked sub-report due to a filterState reset event triggered at the same timestamp as sub-report save, as shown in console frontend logs.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "The hotfix that fixed the issue was deployed to prod on 2026-03-07 to the us-east dedicated pool with a canary rollout (5% -> 25% -> 100%) as part of the resolution for SUP-790123, which addressed a saved query cache invalidation race causing scheduled alert backfill to omit tracehook parameters.",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_1d53445cc74b4d7db325cd585736f87f#0001",
+     "title": "SUP-100012: Saved dashboard filter presets reset when editing a linked sub-report",
+     "source": "jira"
+    },
+    {
+     "key": "dsid_1f2f69fd95b441878450531476165301#0003",
+     "title": "SUP-790123: Saved query cache invalidation race causes scheduled alert backfill to omit tracehook parameters",
+     "source": "jira"
+    }
+   ],
+   "read": [
+    "dsid_1d53445cc74b4d7db325cd585736f87f#0001",
+    "dsid_6323fc3fe8af492d952ba0eaa9778fd2#0001",
+    "dsid_a391496edd27419baa0a2edd424bd5e5#0002",
+    "dsid_021a200420104265bcd9cad662de0c63#0001",
+    "dsid_4b096ddc4d944147b1e2616b80ff02ff#0001",
+    "dsid_5063e033e98a4397b7f4de7416b6bca9#0001",
+    "dsid_1f2f69fd95b441878450531476165301#0003",
+    "dsid_f13639af7f2749e681179937f9bcc207#0004",
+    "dsid_a960f0389ea54ad1a6e1721885b0d41c#0001",
+    "dsid_ba383f3cc70c4d1da456179aec5b265a#0002",
+    "dsid_e4b1b7e01f5647cf97c1078fc5127d80#0001",
+    "dsid_cabcd97b80604882881e7c78ce00bd03#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 0.59,
+    "answer": 1.48,
+    "total": 2.18
+   },
+   "tokens": [
+    6291,
+    194
+   ],
+   "usd": 0.0024215
+  },
+  {
+   "question_id": "qst_0391",
+   "refused": null,
+   "answer": "Root cause: an unintended change to a per-connection TTL/keepalive config combined with an edge buffer write-stall bug in the streaming proxy, which caused head-of-line stalls and backlog amplification under normal traffic spikes. Mitigation: traffic was routed to fallback model variants and degraded but steady service resumed by ~15:05. Full restoration (all regions and streams healthy) was confirmed by 15:30 after removing a misapplied kernel flag and cache priming.",
+   "statements": [
+    {
+     "text": "Root cause: an unintended change to a per-connection TTL/keepalive config combined with an edge buffer write-stall bug in the streaming proxy, which caused head-of-line stalls and backlog amplification under normal traffic spikes.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "Mitigation: traffic was routed to fallback model variants and degraded but steady service resumed by ~15:05. Full restoration (all regions and streams healthy) was confirmed by 15:30 after removing a misapplied kernel flag and cache priming.",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    },
+    {
+     "key": "dsid_766c1068520549999a8e09b6aed1488f#0001",
+     "title": "Hotpath latency surge \u2014 hosted API P0 debrief and runbook draft",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_140d90d0c1af492a89a8f6e52230ae5d#0001",
+    "dsid_800f33c4036644d7b2d634e29953be1e#0001",
+    "dsid_f478208f054c4da8a0d09e9287504fa2#0001",
+    "dsid_6e3942cde6be45de963211af2145fa7b#0003",
+    "dsid_dff118a86f584005b2256693c2bfa4b0#0001",
+    "dsid_766c1068520549999a8e09b6aed1488f#0001",
+    "dsid_e6e29f6b9858472492cf17205638dc9e#0002",
+    "dsid_1e20852dbc9d4a9192a7b8a393f65133#0001",
+    "dsid_8e62fcec723f4100937692cd1491902f#0001",
+    "dsid_10890456b3fe4d4882c391d710d1d348#0001",
+    "dsid_1aef11f4d5634b2e88c8c2bee91981ef#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 1.03,
+    "answer": 1.6,
+    "total": 2.75
+   },
+   "tokens": [
+    6471,
+    152
+   ],
+   "usd": 0.0025237
+  },
+  {
+   "question_id": "qst_0493",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_6c4c1c875e704f09b4d791d64d7bc7e5#0004",
+    "dsid_7a4bd68017b74d0eacedefa103439213#0003",
+    "dsid_3c9fe2220c204f13b878bd7d3a168f91#0007",
+    "dsid_8f0b7a8c1dbb4df0b23f6c4e61c9f1a6#0007",
+    "dsid_37befab212ae4ed9be7ebe612d942658#0001",
+    "dsid_dbd29f9393f149fbb696c9a5614dc875#0001",
+    "dsid_9829a2ec3495449287661704231131f0#0002",
+    "dsid_69124f39ea764305b331c9ed6aa728b6#0009",
+    "dsid_ebf57e8846c14360a7bc803076cbd03b#0002",
+    "dsid_85e7a7279b644db787a79d1be61a040d#0001",
+    "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#0001",
+    "dsid_858fd59a63d64f5e81a2b8482ba64dbf#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 0.71,
+    "answer": 0.29,
+    "total": 1.12
+   },
+   "tokens": [
+    6044,
+    13
+   ],
+   "usd": 0.00224605
+  },
+  {
+   "question_id": "qst_0485",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_6a450e5d921240afa8e4ce949da42df7#0003",
+    "dsid_913baf41c69947cab1386f7ce35aae23#0001",
+    "dsid_0bfd6b8ddb18454f9f8f493a61a8e011#0001",
+    "dsid_a360682237464cd196d9c439374d6520#0006",
+    "dsid_d32eb5051b554e038222c3bf399acef8#0002",
+    "dsid_846c5cbf40584f7a9d2f887073655de3#0003",
+    "dsid_6c111c5b9e1649c38af01e7c4afa851b#0001",
+    "dsid_1582581808d74baa93e2dcadca649843#0003",
+    "dsid_ad70af2a964f4d3a89d2bd5566cad57d#0004",
+    "dsid_361548c8a83c42a5b6563d79727d52b0#0005",
+    "dsid_8a60867602ac471eadec99d1a0537ac0#0001",
+    "dsid_662a8feafc714086b8d0f2dacff5ef7b#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.5,
+    "answer": 0.41,
+    "total": 1.07
+   },
+   "tokens": [
+    5850,
+    13
+   ],
+   "usd": 0.0021212
+  },
+  {
+   "question_id": "qst_0338",
+   "refused": null,
+   "answer": "The mixed-priority cgroup and soft-quota playbook for multi-tenant inference is owned by the architecture-and-standards team. For rollout coordination, contact the platform-ops channel.",
+   "statements": [
+    {
+     "text": "The mixed-priority cgroup and soft-quota playbook for multi-tenant inference is owned by the architecture-and-standards team.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "For rollout coordination, contact the platform-ops channel.",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_06682ba9559b4b2192ffe6dee7a7abba#0001",
+     "title": "Mixed-priority cgroup and soft-quota playbook for multi-tenant inference",
+     "source": "confluence"
+    },
+    {
+     "key": "dsid_46202e519e734caf832076aa4213dabf#0006",
+     "title": "Platform operator capacity guardrails and playbook",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_06682ba9559b4b2192ffe6dee7a7abba#0001",
+    "dsid_46202e519e734caf832076aa4213dabf#0006",
+    "dsid_6cdb6ea1cb644d16a70147a462efc46f#0001",
+    "dsid_c1d4b93c08234e108b912e3074086e71#0001",
+    "dsid_333022ef6a18419d8e9e707a0a292136#0001",
+    "dsid_3735a0df694f4b7dadc1aac9a167a388#0004",
+    "dsid_809ae80d5b044e708dd0e03c2571ad47#0004",
+    "dsid_2d17fc9730af46c6b282b72bda93a9ab#0001",
+    "dsid_0e204a12705146a8b7cab0bf5536e386#0006",
+    "dsid_064699f924d44d70998d76d81bd0efa1#0001",
+    "dsid_ad95aefc73064618aa94d2cbc7b961a1#0003",
+    "dsid_30dc42e0c4b8467088f510d60977406a#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 0.56,
+    "answer": 1.17,
+    "total": 1.85
+   },
+   "tokens": [
+    6002,
+    89
+   ],
+   "usd": 0.00227335
+  },
+  {
+   "question_id": "qst_0313",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_e9f22ba025e34bb6b7b8c61d26a38a19#0002",
+    "dsid_fed1da1682b94a7eba26a438a45a5f62#0003",
+    "dsid_0212cde606024a35bcd8669924657cd1#0003",
+    "dsid_b1634da2dc9b44a585598f80e6d7f339#0005",
+    "dsid_4004ecc0ac5a40d495d0cd21075558c6#0001",
+    "dsid_d09a29e40cb44ba0a7e98f544ddec785#0004",
+    "dsid_75705ba62b9845a0b0debcc0bf545982#0001",
+    "dsid_e41209703ff64a91989628e5144f1b46#0001",
+    "dsid_1259860400ac43188d12374c663a4f07#0003",
+    "dsid_e65a2c05808943a09871ad60e475c421#0003",
+    "dsid_a536f6ab4c4c4a14b9a3a662daf95d84#0004",
+    "dsid_87fb9790b17347268d4e0672af499c40#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.12,
+    "rerank": 0.59,
+    "answer": 0.5,
+    "total": 1.21
+   },
+   "tokens": [
+    6494,
+    13
+   ],
+   "usd": 0.0023241
+  },
+  {
+   "question_id": "qst_0460",
+   "refused": null,
+   "answer": "Agreed on next steps: a take-home assignment and scheduling a panel interview.",
+   "statements": [
+    {
+     "text": "Agreed on next steps: a take-home assignment and scheduling a panel interview.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_2c9dcc3afa3249f39c725884e5be5c72#0001",
+     "title": "Candidate Interview: Senior Sales Engineer",
+     "source": "fireflies"
+    }
+   ],
+   "read": [
+    "dsid_2c9dcc3afa3249f39c725884e5be5c72#0001",
+    "dsid_68941d52144d42d3aff0b8b81ac2f46f#0002",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0003",
+    "dsid_19b52108a7dd4b8b96f75730d9e0694a#0001",
+    "dsid_393871348dfa4854bc19bee8b4883499#0006",
+    "dsid_bb1651ea97f9402db71fc6b4c1b44504#0002",
+    "dsid_e851421837a3469eb91263bf8bc4009c#0007",
+    "dsid_69ec298088764034a7a8c5e8e2ed86af#0006",
+    "dsid_b43c09d76eae4d119cae1cd3abc02c29#0002",
+    "dsid_ed3fe68e52bb49c99af01febbd12b79f#0001",
+    "dsid_aea4790d4bcc45859208d7d705f682a1#0001",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 0.66,
+    "answer": 0.7,
+    "total": 1.47
+   },
+   "tokens": [
+    5240,
+    48
+   ],
+   "usd": 0.0019633
+  },
+  {
+   "question_id": "qst_0374",
+   "refused": null,
+   "answer": "For the runtime 1.19 Dedicated canary, start with tp_watchdog_enabled=false globally and enable per-cluster/per-account during canary, with watchdog in canary using high timeouts to validate no false positives. Immediate rollback triggers for false positives or drain storms include disabling tp_watchdog_enabled, increasing timeouts, and collecting traces/logs for analysis if false positives are suspected. Rollback criteria also include explicit rollback triggers tied to drain storms / false positives, as noted in release planning comments.",
+   "statements": [
+    {
+     "text": "For the runtime 1.19 Dedicated canary, start with tp_watchdog_enabled=false globally and enable per-cluster/per-account during canary, with watchdog in canary using high timeouts to validate no false positives.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "Immediate rollback triggers for false positives or drain storms include disabling tp_watchdog_enabled, increasing timeouts, and collecting traces/logs for analysis if false positives are suspected.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "Rollback criteria also include explicit rollback triggers tied to drain storms / false positives, as noted in release planning comments.",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5751f3afbd1c4998abec8d61e6377af7#0007",
+     "title": "ADR-0127: Tensor-Parallel (TP) watchdog and abort semantics",
+     "source": "confluence"
+    },
+    {
+     "key": "dsid_cf2557c60954460bb002ad1f17ad4369#0006",
+     "title": "ENG-4829: Release plan: runtime-1.19 TP stability (Dedicated-first canary + rollback criteria)",
+     "source": "linear"
+    }
+   ],
+   "read": [
+    "dsid_cf2557c60954460bb002ad1f17ad4369#0006",
+    "dsid_5751f3afbd1c4998abec8d61e6377af7#0007",
+    "dsid_00e12b6aa8814869bfaede4152d2e2e6#0006",
+    "dsid_30b0460f0ef74192b50be29ea518aef1#0001",
+    "dsid_c67e1098ee1e4d438a041539a79bfc15#0007",
+    "dsid_16a01df7a8934d4dbc6097cee6e031c4#0001",
+    "dsid_88190b8e4cf74d4c9eb272a75340c70e#0003",
+    "dsid_404ac283b50f4486b40718dadb192d52#0001",
+    "dsid_c239203a0c7d433f8079475beb34b371#0006",
+    "dsid_63abd3750ce94b12aebc0d25c1f3c45b#0003",
+    "dsid_58bdb9f3bb4241e089f4f2b102765db4#0008",
+    "dsid_e34b1f14719d45d98b175cb1351fb540#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.13,
+    "rerank": 0.8,
+    "answer": 1.6,
+    "total": 2.53
+   },
+   "tokens": [
+    6519,
+    176
+   ],
+   "usd": 0.0024774
+  },
+  {
+   "question_id": "qst_0372",
+   "refused": null,
+   "answer": "The canonical residency violation error contract is HTTP 409 Conflict with error code residency_policy_violation, including request_id and help_url in the response body, as defined in ADR-022 and implemented in the API gateway (ENG-4833, PR 21533) and Python SDK (PR 642).",
+   "statements": [
+    {
+     "text": "The canonical residency violation error contract is HTTP 409 Conflict with error code residency_policy_violation, including request_id and help_url in the response body, as defined in ADR-022 and implemented in the API gateway (ENG-4833, PR 21533) and Python SDK (PR 642).",
+     "citations": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0bebeaedbe794ec38ae1d6f4ddd5c2b6#0001",
+     "title": "SUP-28577: Streaming chat endpoint returns generic 500 instead of standardized residency policy violation error (should be 409 + error_code)",
+     "source": "jira"
+    },
+    {
+     "key": "dsid_617d538c79334f4b9ddfd5c50c05ee4b#0001",
+     "title": "ADR-022: Public error contract for data residency policy violations",
+     "source": "confluence"
+    },
+    {
+     "key": "dsid_2d0330be987e4163bfd9c42c69bc1e40#0001",
+     "title": "ENG-4833: API gateway: standardized error contract for data residency policy violations (streaming + non-streaming)",
+     "source": "linear"
+    },
+    {
+     "key": "dsid_ae455bffe226412c9973991ef2d34a72#0001",
+     "title": "PR 21533: gateway: return 409 + standardized error payload for residency policy violations",
+     "source": "github"
+    },
+    {
+     "key": "dsid_5b0c65ca162a43a0938bebabe9b1d53f#0001",
+     "title": "PR 642: sdk: raise ResidencyPolicyViolationError for data residency enforcement blocks",
+     "source": "github"
+    },
+    {
+     "key": "dsid_d67b4ea2d8834799ae617b1ccddf1f6e#0003",
+     "title": "PM-1490: Public error messaging contract for residency/policy enforcement blocks",
+     "source": "linear"
+    }
+   ],
+   "read": [
+    "dsid_0bebeaedbe794ec38ae1d6f4ddd5c2b6#0001",
+    "dsid_617d538c79334f4b9ddfd5c50c05ee4b#0001",
+    "dsid_2d0330be987e4163bfd9c42c69bc1e40#0001",
+    "dsid_ae455bffe226412c9973991ef2d34a72#0001",
+    "dsid_5b0c65ca162a43a0938bebabe9b1d53f#0001",
+    "dsid_3e67a69a85b540508462eb8dd409b637#0009",
+    "dsid_428905f63d6749b0a8b4809a65cdd6a7#0001",
+    "dsid_47b5d3a6c5244ba4ac7ca9239f29f218#0008",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0004",
+    "dsid_257383f33eb0414ebb81a689d17e905c#0001",
+    "dsid_d67b4ea2d8834799ae617b1ccddf1f6e#0003",
+    "dsid_8b0632d5336b47e287d4fdc2773ac662#0006"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.51,
+    "answer": 1.05,
+    "total": 1.72
+   },
+   "tokens": [
+    6172,
+    127
+   ],
+   "usd": 0.0023037
+  },
+  {
+   "question_id": "qst_0289",
+   "refused": null,
+   "answer": "The March 2026 morning spike was caused by corporate-proxy HTTP/2 connection pooling leading to duplicate quota accounting and intermittent 429 throttles, which triggered client retries and resulted in overcounted usage charges.",
+   "statements": [
+    {
+     "text": "The March 2026 morning spike was caused by corporate-proxy HTTP/2 connection pooling leading to duplicate quota accounting and intermittent 429 throttles, which triggered client retries and resulted in overcounted usage charges.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_9a4b433b83e9464994949ba76ada3fa2#0001",
+     "title": "SUP-990211: Unexpected 429s for dedicated pool caused by corporate-proxy HTTP/2 connection pooling \u2014 duplicate quota accounting",
+     "source": "jira"
+    }
+   ],
+   "read": [
+    "dsid_a140c0a892434f569c4210a8ed8af6bf#0001",
+    "dsid_8b8e47bfa9404bbbabf656192610d329#0004",
+    "dsid_fd3f961d8f6a4e39a6fbc039172061c0#0001",
+    "dsid_2f1f0358b85148f19d38f619891bfb15#0001",
+    "dsid_af86e698f3a2445984e2c5b045455081#0001",
+    "dsid_a7baddf163ef4946a97b4765bf1cf08b#0001",
+    "dsid_3f018f15270b4fdeb19461187a14c90e#0001",
+    "dsid_9a4b433b83e9464994949ba76ada3fa2#0001",
+    "dsid_08a58024d74d4b91b31f1ab5a6efa640#0001",
+    "dsid_5ffdff0fb6eb42b792a2d8f0e923f665#0001",
+    "dsid_95c7aa5238f94570a8e0a8684736b666#0002",
+    "dsid_f3e6edec6f4947a5bd5aa7fd557d7d2b#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 0.65,
+    "answer": 1.02,
+    "total": 1.78
+   },
+   "tokens": [
+    6413,
+    79
+   ],
+   "usd": 0.0023339
+  },
+  {
+   "question_id": "qst_0188",
+   "refused": null,
+   "answer": "Start-date options documented (Jan 4 provisional / Jan 18 full)",
+   "statements": [
+    {
+     "text": "Start-date options documented (Jan 4 provisional / Jan 18 full)",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_cf6a4a313c144536a3cfd09f6a9ee12a#0006",
+     "title": "Offer & DocuSign: start-date options + visa/sponsorship question",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_cf6a4a313c144536a3cfd09f6a9ee12a#0006",
+    "dsid_02e455ba8a3b4056940f5c0036918c31#0001",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0003",
+    "dsid_6128a818e88e4384a6dd4658263f0118#0001",
+    "dsid_c5e81d3c00504de7a9058b2f913e8cf7#0003",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0002",
+    "dsid_f61fba4f22654f5cbb3a03513eb95536#0004",
+    "dsid_005f7a937cad4b3cbb30d9d93199e22a#0005",
+    "dsid_6e7534b303f34eed935eb9f15a2d5322#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_71d4e8ca99f946d3bc3fa39040f3cc28#0001",
+    "dsid_88e739fcc28d4764b60636b5a2da05e1#0005"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 0.43,
+    "answer": 0.71,
+    "total": 1.25
+   },
+   "tokens": [
+    6452,
+    47
+   ],
+   "usd": 0.0024042
+  },
+  {
+   "question_id": "qst_0204",
+   "refused": null,
+   "answer": "Finalize dedicated sizing and pricing; legal review of contract; schedule VPC peering window",
+   "statements": [
+    {
+     "text": "Finalize dedicated sizing and pricing; legal review of contract; schedule VPC peering window",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_8ca703d991844bd195b4b8fdc16040fd#0002",
+     "title": "Copperfield Nimbus Solutions",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_b1dfafc3617445f9860c58dfb7d779a8#0001",
+    "dsid_cb57acfe35ff4a4f8ba97b26cd81bcc3#0001",
+    "dsid_1543337ab17745d6978e2f9f2db76e2e#0001",
+    "dsid_5e65379c999744729ca84f1d0513e5a4#0001",
+    "dsid_58379991c7ab4c4c9a94c28161fdb6b6#0001",
+    "dsid_5a3a2ec073d745fdaf4931ce87701a80#0001",
+    "dsid_52a32f2d0cda4647b7fa12dda76ed277#0001",
+    "dsid_8ca703d991844bd195b4b8fdc16040fd#0002",
+    "dsid_b61b8b13eabc49afbf6c69e3990a62f9#0001",
+    "dsid_c9325dc037664579bed153903e4862b8#0001",
+    "dsid_8982561abde3415ebc7411f64a89c57d#0001",
+    "dsid_92c1b384a00444099d84fe9ca147b59c#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 1.84,
+    "answer": 0.64,
+    "total": 2.59
+   },
+   "tokens": [
+    6293,
+    51
+   ],
+   "usd": 0.00239775
+  },
+  {
+   "question_id": "qst_0209",
+   "refused": null,
+   "answer": "first-token latency <250ms at 50 concurrent small sessions",
+   "statements": [
+    {
+     "text": "first-token latency <250ms at 50 concurrent small sessions",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_51183030e764419caca09cfe647048e7#0001",
+     "title": "Banyan Loop AI",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_11279679cf514673b356a29c79b8dfa9#0001",
+    "dsid_3da66a78366742339253a452b660aea4#0001",
+    "dsid_d444f5a1b11d4149b0d88362b034b814#0002",
+    "dsid_22b44893d4644a8fa114f2a02f60d4ff#0001",
+    "dsid_2d6d1c88fd4943238f464cff3248ea56#0001",
+    "dsid_683dc2cf9bcb41b7be76949c6e0965e6#0001",
+    "dsid_1fded992a2484518b44029b10e7aaf09#0001",
+    "dsid_6eb7309b85b24fc38090e56f568f6d89#0001",
+    "dsid_36b5837814a7477f968cb8382f3198bf#0002",
+    "dsid_0274fe3d48ef4ce1aba0e03171070734#0001",
+    "dsid_51183030e764419caca09cfe647048e7#0001",
+    "dsid_15c0421eae734141bcfced678c6ad129#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.11,
+    "rerank": 1.61,
+    "answer": 0.81,
+    "total": 2.53
+   },
+   "tokens": [
+    6668,
+    48
+   ],
+   "usd": 0.00254745
+  }
+ ]
+}
