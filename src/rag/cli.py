@@ -337,3 +337,95 @@ def load_index(
 
     what = "Load the 5% sample" if sample else "Load all chunks"
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
+
+
+@paid.command("pick")
+def pick_documents(
+    approve_usd: Approval = None,
+    questions: Annotated[int, typer.Option(min=1, max=100, help="How many questions.")] = 10,
+) -> None:
+    """Experiment: time the answer model picking 10 of 50 documents, one question at a time."""
+    from statistics import median
+    from time import perf_counter
+
+    import boto3
+    from pydantic import ValidationError
+
+    from rag.evals.scope import evaluation_scope
+    from rag.evals.search_run import read_questions
+    from rag.index.embed import VectorStore
+    from rag.models.bedrock import BedrockChatModel, bedrock_client
+    from rag.models.interface import ModelUnavailableError
+    from rag.models.spending import round_up
+    from rag.search.access import load_users
+    from rag.search.pick import DEPTH, candidates, chosen, most_cost, pick, prompt
+    from rag.search.s3_vectors import S3VectorsIndex
+    from rag.search.search import search
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+    place, name = settings["search"], settings["models"]["answer"]
+    price = load_prices(CONFIG / "prices.yaml")[name]
+    index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
+    scope, store = evaluation_scope(load_users(CONFIG)), VectorStore(VECTORS)
+    asked = [q for q in read_questions(DEVELOPMENT) if q["expected_doc_ids"]][:questions]
+    found = []
+    for question in asked:
+        text = question["question"]
+        words = search(index, scope, text=text, limit=DEPTH)
+        found.append(candidates(words, search(index, scope, vector=store.get(text), limit=DEPTH)))
+    versions = {"full passages": None, "first 600 characters": 600}
+    prompts = {
+        label: [prompt(q["question"], c, longest) for q, c in zip(asked, found, strict=True)]
+        for label, longest in versions.items()
+    }
+    costs = [most_cost(text, price) for texts in prompts.values() for text in texts]
+
+    def job(allowance: Allowance) -> bool:
+        client = bedrock_client(session, timeout=60)
+        extra = {"reasoning_effort": "none"}
+        model = BedrockChatModel(name, client=client, price=price, allowance=allowance, extra=extra)
+        result, failed = {}, 0
+        for label, texts in prompts.items():
+            rows = []
+            for question, chunks, text in zip(asked, found, texts, strict=True):
+                start = perf_counter()
+                try:
+                    reply = pick(model, text)
+                    seconds = perf_counter() - start
+                    documents = chosen(reply.text, chunks)
+                except (ModelUnavailableError, ValidationError) as error:
+                    failed += 1
+                    typer.echo(f"Failed: {type(error).__name__}")
+                    continue
+                expected = question["expected_doc_ids"]
+                before = [chunk.doc_id for chunk in chunks]
+                rows.append(
+                    {
+                        "question_id": question["question_id"],
+                        "seconds": round(seconds, 2),
+                        "input_tokens": reply.input_tokens,
+                        "output_tokens": reply.output_tokens,
+                        "usd": float(price.cost(reply.input_tokens, reply.output_tokens)),
+                        "picked": len(documents),
+                        "right": len(expected),
+                        "right_in_list": len(set(expected) & set(before)),
+                        "right_in_first_10": len(set(expected) & set(before[:10])),
+                        "right_in_picks": len(set(expected) & set(documents)),
+                    }
+                )
+            result[label] = rows
+            if rows:
+                times = [row["seconds"] for row in rows]
+                typer.echo(
+                    f"{label}: {len(rows)} questions, median {median(times):.2f} s, "
+                    f"slowest {max(times):.2f} s, "
+                    f"${sum(row['usd'] for row in rows) / len(rows):.5f} each, "
+                    f"{sum(row['input_tokens'] for row in rows) // len(rows)} tokens in."
+                )
+        file = Path("results/experiments") / f"pick-{questions}.json"
+        file.write_text(json.dumps({"model": name, "versions": result}, indent=1) + "\n")
+        return failed == 0
+
+    what = f"Try Nemotron as a reranker on {len(asked)} questions"
+    _run_paid(what, round_up(sum(costs, Decimal(0))), approve_usd, job)
