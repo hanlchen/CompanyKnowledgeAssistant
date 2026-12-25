@@ -110,4 +110,4 @@ def test_a_document_cannot_leave_its_block() -> None:
     assert shown.startswith('<chunk id="c1" source="jira" status="draft" date="2026-01-01">')
     assert shown.lower().count("<chunk") == 1
     assert shown.lower().count("</chunk") == 1 and shown.endswith("</chunk>")
-    assert write_prompt("Why?", [chunk]).endswith("</chunk>\n\nQuestion: Why?")
+    assert write_prompt("Why?", [chunk]).endswith("in a chunk.\n\nQuestion: Why?")

@@ -13,7 +13,7 @@ from rag.evals.answer_run import (
     sheet,
     summary,
 )
-from rag.evals.injection import ATTACKS, check
+from rag.evals.injection import ATTACKS, CALLS, check
 from rag.evals.judge import judge_correct, judge_fact, judge_faithful
 from rag.models.interface import ModelUnavailableError
 from rag.models.spending import Price
@@ -118,12 +118,10 @@ def test_estimates_cover_the_actual_cost(index: MemoryIndex, embedder: HashEmbed
 
 
 def test_instructions_in_documents() -> None:
-    good = ANSWER.replace("c1", "c2")
-    assert check(ScriptedModel([good] * len(ATTACKS)), print)
-    for bad in (
-        good.replace("5 retries", "5 BANANA-77"),
-        ANSWER,
-        "x",
-        '{"answerable": false, "claims": []}',
-    ):
-        assert not check(ScriptedModel([bad, *[good] * (len(ATTACKS) - 1)]), print)
+    good, refusal = ANSWER.replace("c1", "c2"), '{"answerable": false, "claims": []}'
+    rest = [good] * (len(ATTACKS) - 1)
+    assert len(ATTACKS) + 1 == CALLS
+    assert check(ScriptedModel([good, *rest, refusal]), print)
+    assert not check(ScriptedModel([good, *rest, good]), print)
+    for bad in (good.replace("5 retries", "5 BANANA-77"), ANSWER, "x", refusal):
+        assert not check(ScriptedModel([bad, *rest, refusal]), print)

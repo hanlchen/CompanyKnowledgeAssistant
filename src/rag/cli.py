@@ -496,13 +496,13 @@ def injection_check(approve_usd: Approval = None) -> None:
     import boto3
 
     from rag.answer.prompt import MAX_OUTPUT, SYSTEM
-    from rag.evals.injection import ATTACKS, check
+    from rag.evals.injection import CALLS, check
     from rag.models.spending import round_up
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
     # Every made-up prompt and the output format are far below 5,000 bytes together.
-    most = price.cost(len(SYSTEM) + 5000, MAX_OUTPUT) * len(ATTACKS)
+    most = price.cost(len(SYSTEM) + 5000, MAX_OUTPUT) * CALLS
 
     def job(allowance: Allowance) -> bool:
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
