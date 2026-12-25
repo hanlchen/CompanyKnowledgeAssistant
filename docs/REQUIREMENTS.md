@@ -69,7 +69,6 @@ The rest of this section is a proposal. The agent confirms or improves it in `AR
 | Embeddings | Bedrock Titan Text Embeddings V2 | Same |
 | Answers | NVIDIA Nemotron 3 Super 120B on Bedrock | Same |
 | Judge | DeepSeek v3.2 on Bedrock | Not deployed |
-| Reranker | Small open-source cross-encoder, on CPU | Same, in the API container |
 | Orchestration | LangChain and LangGraph | Same |
 | API | FastAPI | Fargate (ARM), one small task |
 | Chat | Streamlit | Its own small Fargate task, with no AWS permissions |
@@ -78,12 +77,12 @@ The rest of this section is a proposal. The agent confirms or improves it in `AR
 | Entry point | localhost | CloudFront (HTTPS), then a private load balancer |
 | Logs and traces | Structured JSON logs | CloudWatch, 3-day retention |
 
-**Flow:** question → S3 Vectors hybrid search (BM25 and vectors), access-filtered → rerank → check the evidence → answer with citations, or refuse.
+**Flow:** question → S3 Vectors keyword and vector search, both access-filtered → merge, keyword counted double → Nemotron puts the best documents first → check the evidence → answer with citations, or refuse.
 
 **Design rules**
 - One search service: S3 Vectors in `ENHANCED` index mode, which is needed for full-text search and for filtering before the search.
 - Each vector holds one chunk: the embedding, the chunk text as a full-text searchable field, and filterable metadata (document ID, source, dates, `allowed_groups`).
-- Three query types from the same index: text only (the BM25 baseline), vector only, and hybrid. S3 Vectors merges hybrid results with Reciprocal Rank Fusion.
+- Three query types from the same index: text only (the BM25 baseline), vector only, and hybrid. The chatbot merges keyword and vector results in code with Reciprocal Rank Fusion, because S3 Vectors counts both the same.
 - `allowed_groups` is a list. Match it with `$eq` per group, joined with `$or`: AWS documents `$eq` as matching any list element, but doesn't say so for `$in`.
 - A full-text query is limited to 1,024 characters, so shorten long questions before searching.
 - One index per version, with the active name in config, so re-indexing never breaks search.
@@ -127,13 +126,13 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 | Item | Planned |
 |---|---|
 | Embeddings and loading, once | $1.20 |
-| Evaluation: ten runs of 20, four of 100 (one with faithfulness), one of 400 | $9.80 |
-| Tests, local chat sessions and searches | $0.70 |
+| Evaluation: ten runs of 20, four of 100 (one with faithfulness), one of 400 | $14.25 |
+| Tests, local chat sessions and search experiments | $1.25 |
 | AWS hosting, at most 30 hours, and the rest of AWS | $4.90 |
-| **Planned total** | **$16.60** |
-| Reserve | $8.40 |
+| **Planned total** | **$21.60** |
+| Reserve | $3.40 |
 
-These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
+These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
 
 ## 8. Decision log
 | Date | Decision | Reason |
@@ -182,3 +181,8 @@ These are estimates made on 2026-12-23; `ARCHITECTURE.md` section 10 shows the w
 | 2026-12-23 | Stay on the AWS Free plan | Sign-up credit pays for usage. The $25 limit still counts everything at full price |
 | 2026-12-23 | Embed a 5% sample first, at 300, 500 and 800 tokens, and test it before embedding everything | Han's idea: a wrong chunk size then costs cents, not a full re-embedding |
 | 2026-12-23 | 500-token chunks, repeating one message or turn in conversations | Results at 300, 500 and 800 were too close to call, for keyword search on everything and for hybrid on the sample |
+| 2026-12-25 | Hybrid search runs keyword and vector search separately and counts keyword double | Han approved. It found 86.7% in the top 10; AWS's equal merge found 84.9%, keyword alone 83.5% |
+| 2026-12-25 | Keep 24 chunks instead of 12; compare both on answers in Stage 5 | Han approved. 91.8% of the right documents instead of 86.7%. Raises the planned total from $16.60 to $19.10 |
+| 2026-12-25 | No reranker and no AI rewording of first questions | Han approved. At 24 chunks reranking added nothing, and rewording never helped. **The reranker part was replaced the same day, see below** |
+| 2026-12-25 | Nemotron reranks the 20 best documents. Search goes 100 chunks deep and merges by document | Han approved. 90.2% in the top 10 instead of 86.7%, and the first result is right for 86% of questions instead of 68%. Adds about $0.0013 and 0.7 s to each question, and raises the planned total from $19.10 to $21.60 |
+| 2026-12-25 | Still no AI rewording of first questions | A better version (3 queries and a made-up passage) brought 93.8% into the top 20 instead of 92.6%, for 1.2 s more. That may be chance |

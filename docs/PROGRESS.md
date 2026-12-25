@@ -6,8 +6,8 @@
 | 0 Repo setup | Approved | [#2](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/2) | 2026-12-23 |
 | 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
-| 3 Load the data and BM25 baseline | Waiting for Han's review | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | |
-| 4 Hybrid search and reranking | Not started | | |
+| 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
+| 4 Hybrid search and reranking | Waiting for Han's review | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | |
 | 5 Answers and evaluation (20 questions) | Not started | | |
 | 6 Access, API and chat | Not started | | |
 | 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
@@ -26,3 +26,5 @@
 - Stage 3: all 89,479 chunks are embedded in `data/vectors.sqlite` and loaded into `docs-v1`. Keep that file: making it again costs about $0.62. `data/loaded.sqlite` records what is loaded.
 - `uv run rag eval search` measures the real index. The results and the misses are in `docs/SEARCH_BASELINE.md`.
 - Some documents have a date that contradicts the dates in their text. This matters for "the newer document wins".
+- Stage 4: the chatbot uses `hybrid`, then `rerank`, then `keep`, all in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
+- Stage 5 must compare answers with 12 and 24 chunks.

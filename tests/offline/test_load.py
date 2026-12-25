@@ -38,7 +38,6 @@ class FakeS3Vectors:
         return {"vectors": page, **more}
 
     def query_vectors(self, **query: Any) -> dict[str, Any]:  # noqa: ANN401
-        assert "queryVector" not in query
         found = []
         for vector in self.stored.values():
             fields = {
@@ -46,8 +45,15 @@ class FakeS3Vectors:
                 for name, value in vector["metadata"].items()
             }
             if matches(query["filter"], fields):
-                scores = {"bm25Scores": [{"score": 1.5}]}
-                found.append({**vector, "metadata": dict(vector["metadata"]), "scores": scores})
+                scores = {"bm25Scores": [{"score": 1.5}], "fused": 0.03}
+                found.append(
+                    {
+                        **vector,
+                        "metadata": dict(vector["metadata"]),
+                        "scores": scores,
+                        "distance": 0.25,
+                    }
+                )
         return {"vectors": found[: query["topK"]]}
 
 
@@ -126,6 +132,12 @@ def test_real_adapter_filters_and_returns_whole_chunks(
     hits = index.query(where=scope.filter(), text="x")
     assert [hit.chunk for hit in hits] == [chunk for chunk in chunks if scope.allows(chunk)]
     assert hits[0].score == 1.5
+    assert index.query(where=scope.filter(), text="x", vector=[1.0])[0].score == 0.03
+    near = index.query(where=scope.filter(), vector=[1.0])
+    assert near[0].score == 0.75
+    assert [hit.chunk for hit in near] == [hit.chunk for hit in hits]
+    with pytest.raises(ValueError, match="both"):
+        index.query(where=scope.filter())
     with pytest.raises(ValueError, match="filter"):
         index.query(where={}, text="x")
     with pytest.raises(ValueError, match="100"):
@@ -138,4 +150,5 @@ def test_real_adapter_filters_and_returns_whole_chunks(
     ]
     result = run(index, scope, questions)
     assert result["all"]["top_1"] == 1
-    assert set(result["seconds"]) == {"median", "p95", "slowest"}
+    assert set(result["search_seconds"]) == {"median", "p95", "slowest"}
+    assert result["kept_chunks"]["8"]["right_documents"] == 1

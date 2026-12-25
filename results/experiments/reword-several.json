@@ -1,0 +1,12 @@
+{
+ "about": "Rewording each question into 3 queries and a made-up passage, searched next to the original. 94 development questions, 100 chunks from each search, merged by document. Not used: no clear gain. Code: src/rag/search/reword.py in commit 6574268.",
+ "median_seconds_added": 1.24,
+ "options": {
+  "original only": {"recall_at_10": 0.867, "recall_at_20": 0.926, "recall_at_50": 0.965},
+  "main: all, together equal to the original": {"recall_at_10": 0.871, "recall_at_20": 0.938, "recall_at_50": 0.976, "better_at_20": 3, "worse_at_20": 2, "gain_at_20_95_percent_range": [-0.024, 0.052]},
+  "all, half weight": {"recall_at_10": 0.871, "recall_at_20": 0.927, "recall_at_50": 0.976},
+  "all, each full weight": {"recall_at_10": 0.859, "recall_at_20": 0.910, "recall_at_50": 0.940},
+  "queries only": {"recall_at_10": 0.866, "recall_at_20": 0.927, "recall_at_50": 0.976},
+  "passage only": {"recall_at_10": 0.877, "recall_at_20": 0.896, "recall_at_50": 0.947}
+ }
+}

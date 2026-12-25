@@ -2,13 +2,12 @@
  "setup": {
   "where": "S3 Vectors",
   "search": "keyword",
-  "sample": false,
   "bucket": "rag-vectors",
   "index": "docs-v1",
   "chunk_tokens": 500,
   "overlap": "rules"
  },
- "commit": "258fa2c",
+ "commit": "b42da89",
  "documents": 25722,
  "all": {
   "questions": 94,
@@ -303,9 +302,27 @@
   "qst_0206": 2,
   "qst_0228": 1
  },
- "seconds": {
-  "median": 0.118,
-  "p95": 0.207,
-  "slowest": 0.225
+ "kept_chunks": {
+  "8": {
+   "right_documents": 0.8204787234042553,
+   "estimated_tokens": 3416
+  },
+  "12": {
+   "right_documents": 0.8417553191489362,
+   "estimated_tokens": 5141
+  },
+  "16": {
+   "right_documents": 0.874113475177305,
+   "estimated_tokens": 6857
+  },
+  "24": {
+   "right_documents": 0.8914007092198581,
+   "estimated_tokens": 10293
+  }
+ },
+ "search_seconds": {
+  "median": 0.107,
+  "p95": 0.125,
+  "slowest": 0.519
  }
 }

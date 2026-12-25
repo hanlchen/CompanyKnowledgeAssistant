@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 import yaml
@@ -130,16 +130,13 @@ def chunks(
         )
 
 
-@evals.command("search")
-def eval_search(
-    sample: Annotated[bool, typer.Option(help="Only the 5% sample is loaded.")] = False,
-) -> None:
-    """Measure keyword search in the real index, with the development questions."""
+def _search_setup() -> tuple[Any, ...]:
+    """What both search evaluations need: settings, session, index, scope, questions, vectors."""
     import boto3
 
-    from rag.evals.chunk_test import commit
     from rag.evals.scope import evaluation_scope
-    from rag.evals.search_run import read_questions, run
+    from rag.evals.search_run import read_questions
+    from rag.index.embed import VectorStore
     from rag.search.access import load_users
     from rag.search.s3_vectors import S3VectorsIndex
 
@@ -147,24 +144,42 @@ def eval_search(
     session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
     place = settings["search"]
     index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
-    scope = evaluation_scope(load_users(CONFIG))
-    for name, file in (("20", Path("data/eval/starter_20.jsonl")), ("100", DEVELOPMENT)):
-        result = {
-            "setup": {"where": "S3 Vectors", "search": "keyword", "sample": sample, **place},
-            "commit": commit(),
-            "documents": len(_documents(sample)),
-        } | run(index, scope, read_questions(file))
-        output = Path("results/search") / f"keyword{'-sample' if sample else ''}-{name}.json"
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(result, indent=1) + "\n")
-        score, seconds = result["all"], result["seconds"]
-        typer.echo(
-            f"{name} questions, {score['questions']} scored: Recall@10 {score['recall']:.3f}, "
-            f"MRR@10 {score['mrr']:.3f}. First right document: 1st {score['top_1']:.0%}, "
-            f"top 3 {score['top_3']:.0%}, top 5 {score['top_5']:.0%}, "
-            f"top 10 {score['top_10']:.0%}. "
-            f"Median {seconds['median']} s, p95 {seconds['p95']} s."
-        )
+    questions, store = read_questions(DEVELOPMENT), VectorStore(VECTORS)
+    if store.missing(question["question"] for question in questions):
+        typer.echo("The questions aren't embedded yet.", err=True)
+        raise typer.Exit(1)
+    return settings, session, index, evaluation_scope(load_users(CONFIG)), questions, store
+
+
+def _save_search(name: str, place: dict[str, Any], documents: int, result: dict[str, Any]) -> None:
+    from rag.evals.chunk_test import commit
+
+    setup = {"where": "S3 Vectors", "search": name, **place}
+    result = {"setup": setup, "commit": commit(), "documents": documents} | result
+    output = Path("results/search") / f"{name}-100.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=1) + "\n")
+    score, kept = result["all"], result["kept_chunks"]
+    typer.echo(
+        f"{name}: Recall@10 {score['recall']:.3f}, MRR@10 {score['mrr']:.3f}. "
+        f"First right document: 1st {score['top_1']:.0%}, top 3 {score['top_3']:.0%}, "
+        f"top 5 {score['top_5']:.0%}, top 10 {score['top_10']:.0%}. "
+        f"In 24 chunks {kept['24']['right_documents']:.3f}. "
+        f"Median {result['search_seconds']['median']} s."
+    )
+
+
+@evals.command("search")
+def eval_search() -> None:
+    """Compare the search setups in the real index, with the development questions."""
+    from rag.evals.search_run import Kind, run
+
+    settings, _, index, scope, questions, store = _search_setup()
+    documents = len(_documents(False))
+    kinds: tuple[Kind, ...] = ("keyword", "vector", "hybrid-equal", "hybrid")
+    for name in kinds:
+        result = run(index, scope, questions, name, store.get)
+        _save_search(name, settings["search"], documents, result)
 
 
 def _documents(sample: bool) -> list[Document]:
@@ -332,3 +347,35 @@ def load_index(
 
     what = "Load the 5% sample" if sample else "Load all chunks"
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
+
+
+@paid.command("eval-rerank")
+def eval_rerank(approve_usd: Approval = None) -> None:
+    """Measure search with Nemotron's reranking, with the development questions."""
+    from rag.evals.search_run import run
+    from rag.models.bedrock import BedrockChatModel, bedrock_client
+    from rag.models.spending import round_up
+    from rag.search.rerank import TIMEOUT, most_cost
+    from rag.search.search import hybrid
+
+    settings, session, index, scope, questions, store = _search_setup()
+    name = settings["models"]["answer"]
+    price = load_prices(CONFIG / "prices.yaml")[name]
+    costs = []
+    for question in questions:
+        text = question["question"]
+        costs.append(most_cost(text, hybrid(index, scope, text, store.get(text)), price))
+
+    def job(allowance: Allowance) -> bool:
+        model = BedrockChatModel(
+            name,
+            client=bedrock_client(session, TIMEOUT),
+            price=price,
+            allowance=allowance,
+            extra={"reasoning_effort": "none"},
+        )
+        result = run(index, scope, questions, "hybrid-reranked", store.get, model)
+        _save_search("hybrid-reranked", settings["search"], len(_documents(False)), result)
+        return True
+
+    _run_paid("Search with reranking", round_up(sum(costs, Decimal(0))), approve_usd, job)
