@@ -90,6 +90,7 @@ app.add_typer(evals, name="eval")
 DEVELOPMENT = Path("data/eval/dev_100.jsonl")
 VECTORS = Path("data/vectors.sqlite")
 MANIFEST = Path("data/loaded.sqlite")
+REWORDED = Path("data/reworded-several.jsonl")
 SIZES = (300, 500, 800)
 
 
@@ -433,3 +434,40 @@ def pick_documents(
 
     what = f"Try Nemotron as a reranker, top {CANDIDATES}, {len(asked)} questions"
     _run_paid(what, round_up(sum(costs, Decimal(0))), approve_usd, job)
+
+
+@paid.command("reword")
+def reword_questions(approve_usd: Approval = None) -> None:
+    """Experiment: reword the development questions in several ways, and embed them."""
+    import boto3
+
+    from rag.index.embed import VectorStore
+    from rag.models.bedrock import BedrockChatModel, TitanEmbedder, bedrock_client
+    from rag.search.reword import estimate, reword_all, saved, texts
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    prices, models = load_prices(CONFIG / "prices.yaml"), settings["models"]
+    questions = [json.loads(line)["question"] for line in DEVELOPMENT.read_text().splitlines()]
+    done, store = saved(REWORDED), VectorStore(VECTORS)
+    unembedded = set(store.missing(text for row in done.values() for text in texts(row)))
+    left = [q for q in questions if q not in done or unembedded & set(texts(done[q]))]
+    typer.echo(f"{len(questions)} questions, {len(left)} to do.")
+    chat, embedding = models["answer"], models["embedding"]
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        client = bedrock_client(session, timeout=60)
+        model = BedrockChatModel(
+            chat,
+            client=client,
+            price=prices[chat],
+            allowance=allowance,
+            extra={"reasoning_effort": "none"},
+        )
+        embedder = TitanEmbedder(
+            embedding, client=client, price=prices[embedding], allowance=allowance
+        )
+        return reword_all(left, REWORDED, model, store, embedder, typer.echo)
+
+    cost = estimate(left, prices[chat], prices[embedding])
+    _run_paid("Reword the development questions, several ways", cost, approve_usd, job)
