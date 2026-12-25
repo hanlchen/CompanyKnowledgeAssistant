@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 import yaml
@@ -344,7 +344,8 @@ def pick_documents(
     approve_usd: Approval = None,
     questions: Annotated[int, typer.Option(min=1, max=100, help="How many questions.")] = 10,
 ) -> None:
-    """Experiment: time the answer model picking 10 of 50 documents, one question at a time."""
+    """Experiment: the answer model picks 10 of 50 documents. Shows the time and the score."""
+    from concurrent.futures import ThreadPoolExecutor
     from statistics import median
     from time import perf_counter
 
@@ -352,13 +353,15 @@ def pick_documents(
     from pydantic import ValidationError
 
     from rag.evals.scope import evaluation_scope
+    from rag.evals.search_metrics import average
     from rag.evals.search_run import read_questions
     from rag.index.embed import VectorStore
     from rag.models.bedrock import BedrockChatModel, bedrock_client
     from rag.models.interface import ModelUnavailableError
     from rag.models.spending import round_up
     from rag.search.access import load_users
-    from rag.search.pick import DEPTH, candidates, chosen, most_cost, pick, prompt
+    from rag.search.interface import Chunk
+    from rag.search.pick import DEPTH, candidates, most_cost, pick, prompt, reorder
     from rag.search.s3_vectors import S3VectorsIndex
     from rag.search.search import search
 
@@ -385,46 +388,47 @@ def pick_documents(
         client = bedrock_client(session, timeout=60)
         extra = {"reasoning_effort": "none"}
         model = BedrockChatModel(name, client=client, price=price, allowance=allowance, extra=extra)
+
+        def one(item: tuple[dict[str, Any], list[Chunk], str]) -> dict[str, Any]:
+            question, chunks, text = item
+            before = [chunk.doc_id for chunk in chunks]
+            row = {
+                "question_id": question["question_id"],
+                "question_type": question["question_type"],
+                "expected": question["expected_doc_ids"],
+                "search_order": before,
+            }
+            start = perf_counter()
+            try:
+                reply = pick(model, text)
+                row["seconds"] = round(perf_counter() - start, 2)
+                row["tokens"] = [reply.input_tokens, reply.output_tokens]
+                row["order"], row["picked"] = reorder(reply.text, chunks)
+            except (ModelUnavailableError, ValidationError) as error:
+                # The chatbot would use the search order here, so the score does too.
+                row |= {"order": before, "picked": 0, "error": type(error).__name__}
+            return row
+
+        def score(rows: list[dict[str, Any]], order: str) -> str:
+            result = average([(row[order], row["expected"]) for row in rows])
+            return f"Recall@10 {result.recall:.3f}, MRR@10 {result.mrr:.3f}, 1st {result.top_1:.0%}"
+
         result, failed = {}, 0
         for label, texts in prompts.items():
-            rows = []
-            for question, chunks, text in zip(asked, found, texts, strict=True):
-                start = perf_counter()
-                try:
-                    reply = pick(model, text)
-                    seconds = perf_counter() - start
-                    documents = chosen(reply.text, chunks)
-                except (ModelUnavailableError, ValidationError) as error:
-                    failed += 1
-                    typer.echo(f"Failed: {type(error).__name__}")
-                    continue
-                expected = question["expected_doc_ids"]
-                before = [chunk.doc_id for chunk in chunks]
-                rows.append(
-                    {
-                        "question_id": question["question_id"],
-                        "seconds": round(seconds, 2),
-                        "input_tokens": reply.input_tokens,
-                        "output_tokens": reply.output_tokens,
-                        "usd": float(price.cost(reply.input_tokens, reply.output_tokens)),
-                        "picked": len(documents),
-                        "right": len(expected),
-                        "right_in_list": len(set(expected) & set(before)),
-                        "right_in_first_10": len(set(expected) & set(before[:10])),
-                        "right_in_picks": len(set(expected) & set(documents)),
-                    }
-                )
+            with ThreadPoolExecutor(4) as pool:
+                rows = list(pool.map(one, zip(asked, found, texts, strict=True)))
             result[label] = rows
-            if rows:
-                times = [row["seconds"] for row in rows]
-                typer.echo(
-                    f"{label}: {len(rows)} questions, median {median(times):.2f} s, "
-                    f"slowest {max(times):.2f} s, "
-                    f"${sum(row['usd'] for row in rows) / len(rows):.5f} each, "
-                    f"{sum(row['input_tokens'] for row in rows) // len(rows)} tokens in."
-                )
-        file = Path("results/experiments") / f"pick-{questions}.json"
-        file.write_text(json.dumps({"model": name, "versions": result}, indent=1) + "\n")
+            failed += sum("error" in row for row in rows)
+            times = [row["seconds"] for row in rows if "seconds" in row]
+            typer.echo(
+                f"{label}: search order {score(rows, 'search_order')}. "
+                f"After picking {score(rows, 'order')}. "
+                f"Median {median(times):.2f} s, slowest {max(times):.2f} s. "
+                f"Picked {median(row['picked'] for row in rows)}, "
+                f"{sum('error' in row for row in rows)} errors."
+            )
+            file = Path("results/experiments") / f"pick-{len(asked)}.json"
+            file.write_text(json.dumps({"model": name, "versions": result}, indent=1) + "\n")
         return failed == 0
 
     what = f"Try Nemotron as a reranker on {len(asked)} questions"

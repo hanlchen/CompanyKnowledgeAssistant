@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from rag.search.interface import Chunk, SearchHit
-from rag.search.pick import CANDIDATES, PICKS, candidates, chosen, prompt
+from rag.search.pick import CANDIDATES, PICKS, candidates, prompt, reorder
 
 
 def hit(key: str) -> SearchHit:
@@ -19,13 +19,15 @@ def test_the_list_is_limited() -> None:
     assert len(candidates([hit(f"{n}#0") for n in range(90)], [])) == CANDIDATES
 
 
-def test_picks_become_documents() -> None:
-    chunks = [hit(f"d{n}#0").chunk for n in range(1, 21)]
-    assert chosen('{"best": [3, 1, 3, 99]}', chunks) == ["d3", "d1"]
-    assert len(chosen(f'{{"best": {list(range(1, 21))}}}', chunks)) == PICKS
+def test_picks_come_first_and_nothing_is_lost() -> None:
+    chunks = [hit(f"d{n}#0").chunk for n in range(1, 5)]
+    assert reorder('{"best": [3, 1, 3, 99]}', chunks) == (["d3", "d1", "d2", "d4"], 2)
+    many = [hit(f"d{n}#0").chunk for n in range(1, 21)]
+    order, picked = reorder(f'{{"best": {list(range(20, 0, -1))}}}', many)
+    assert picked == PICKS and len(order) == 20 and order[PICKS] == "d1"
     for bad in ('{"best": [0]}', '{"best": [1'):
         with pytest.raises(ValidationError):
-            chosen(bad, chunks)
+            reorder(bad, chunks)
 
 
 def test_passages_can_be_cut() -> None:
