@@ -1,5 +1,5 @@
 {
- "about": "Rewording each question into 3 queries and a made-up passage, searched next to the original. 94 development questions, 100 chunks from each search, merged by document. Not used: no clear gain. Code: src/rag/search/reword.py in this commit.",
+ "about": "Rewording each question into 3 queries and a made-up passage, searched next to the original. 94 development questions, 100 chunks from each search, merged by document. Not used: no clear gain. Code: src/rag/search/reword.py in commit 6574268.",
  "median_seconds_added": 1.24,
  "options": {
   "original only": {"recall_at_10": 0.867, "recall_at_20": 0.926, "recall_at_50": 0.965},

@@ -9,14 +9,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 | 1 | Data selection, eval sets, access labels | $0 |
 | 2 | AWS base and spending guard | $0.10 |
 | 3 | Load the data, access filter and BM25 baseline | $1.20 |
-| 4 | Hybrid search and reranking | $0.10 |
-| 5 | Answers and evaluation on 20 questions | $4.20 |
+| 4 | Hybrid search and reranking | $0.65 |
+| 5 | Answers and evaluation on 20 questions | $4.60 |
 | 6 | Access control, API, login and chat | $0.50 |
-| 7 | 100 questions, follow-ups, re-sync | $4.90 |
+| 7 | 100 questions, follow-ups, re-sync | $5.60 |
 | 8 | AWS app stack and rehearsal | $1.90 |
-| 9 | Final score, demo, teardown | $5.80 |
+| 9 | Final score, demo, teardown | $6.65 |
 | All | Image storage, logs and table | $0.40 |
-| | **Planned total** | **$19.10** |
+| | **Planned total** | **$21.60** |
 
 ---
 
@@ -174,7 +174,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 ## Stage 5: Answers and evaluation (20 questions)
 **Build**
-- LangGraph flow: search, merge, check evidence, answer with citations or refuse.
+- LangGraph flow: search, merge, rerank, check evidence, answer with citations or refuse.
 - Judges for correctness, completeness and faithfulness, plus cost and latency tracking.
 - A readable report with question, gold answer, bot answer, sources and scores side by side.
 

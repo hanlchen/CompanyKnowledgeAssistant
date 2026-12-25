@@ -7,7 +7,7 @@
   "chunk_tokens": 500,
   "overlap": "rules"
  },
- "commit": "46de283",
+ "commit": "b42da89",
  "documents": 25722,
  "all": {
   "questions": 94,
@@ -321,8 +321,8 @@
   }
  },
  "search_seconds": {
-  "median": 0.114,
-  "p95": 0.127,
-  "slowest": 0.158
+  "median": 0.11,
+  "p95": 0.147,
+  "slowest": 0.182
  }
 }

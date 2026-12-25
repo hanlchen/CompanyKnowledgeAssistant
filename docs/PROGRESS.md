@@ -26,5 +26,5 @@
 - Stage 3: all 89,479 chunks are embedded in `data/vectors.sqlite` and loaded into `docs-v1`. Keep that file: making it again costs about $0.62. `data/loaded.sqlite` records what is loaded.
 - `uv run rag eval search` measures the real index. The results and the misses are in `docs/SEARCH_BASELINE.md`.
 - Some documents have a date that contradicts the dates in their text. This matters for "the newer document wins".
-- Stage 4: `rag.search.search.hybrid` and `keep` are what the chatbot uses. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
+- Stage 4: the chatbot uses `hybrid`, then `rerank`, then `keep`, all in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
 - Stage 5 must compare answers with 12 and 24 chunks.
