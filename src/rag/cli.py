@@ -88,6 +88,8 @@ app.add_typer(evals, name="eval")
 
 
 DEVELOPMENT = Path("data/eval/dev_100.jsonl")
+STARTER = Path("data/eval/starter_20.jsonl")
+ANSWERS = Path("results/answers")
 VECTORS = Path("data/vectors.sqlite")
 MANIFEST = Path("data/loaded.sqlite")
 SIZES = (300, 500, 800)
@@ -130,7 +132,7 @@ def chunks(
         )
 
 
-def _search_setup() -> tuple[Any, ...]:
+def _search_setup(file: Path = DEVELOPMENT) -> tuple[Any, ...]:
     """What both search evaluations need: settings, session, index, scope, questions, vectors."""
     import boto3
 
@@ -144,7 +146,7 @@ def _search_setup() -> tuple[Any, ...]:
     session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
     place = settings["search"]
     index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
-    questions, store = read_questions(DEVELOPMENT), VectorStore(VECTORS)
+    questions, store = read_questions(file), VectorStore(VECTORS)
     if store.missing(question["question"] for question in questions):
         typer.echo("The questions aren't embedded yet.", err=True)
         raise typer.Exit(1)
@@ -379,3 +381,131 @@ def eval_rerank(approve_usd: Approval = None) -> None:
         return True
 
     _run_paid("Search with reranking", round_up(sum(costs, Decimal(0))), approve_usd, job)
+
+
+def _answer_model(
+    settings: dict[str, Any],
+    session: Any,  # noqa: ANN401
+    allowance: Allowance,
+    timeout: float,
+) -> Any:  # noqa: ANN401
+    from rag.models.bedrock import BedrockChatModel, bedrock_client
+
+    name = settings["models"]["answer"]
+    return BedrockChatModel(
+        name,
+        client=bedrock_client(session, timeout),
+        price=load_prices(CONFIG / "prices.yaml")[name],
+        allowance=allowance,
+        extra={"reasoning_effort": "none"},
+    )
+
+
+Chunks = Annotated[int, typer.Option(min=1, max=40, help="Chunks the answer model reads.")]
+
+
+@paid.command("answer")
+def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
+    """Answer the 20 starter questions, and write a sheet to mark. Gives no scores."""
+    from rag.evals.answer_run import answer_all, answer_one, most_answer_cost, save, sheet
+    from rag.evals.chunk_test import commit
+    from rag.models.spending import round_up
+    from rag.search.rerank import TIMEOUT
+    from rag.search.search import hybrid
+
+    settings, session, index, scope, questions, store = _search_setup(STARTER)
+    price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
+    total = Decimal(0)
+    for question in questions:
+        text = question["question"]
+        hits = hybrid(index, scope, text, store.get(text))
+        total += most_answer_cost(text, hits, chunks, price)
+
+    def job(allowance: Allowance) -> bool:
+        reranker = _answer_model(settings, session, allowance, TIMEOUT)
+        model = _answer_model(settings, session, allowance, 20)
+
+        def one(question: dict[str, Any]) -> dict[str, Any]:
+            return answer_one(question, index, scope, store.get, reranker, model, price, chunks)
+
+        rows = answer_all(questions, one)
+        setup = {
+            "commit": commit(),
+            "documents": len(_documents(False)),
+            "index": settings["search"]["index"],
+            "models": settings["models"],
+            "chunks": chunks,
+        }
+        save(ANSWERS / f"starter-{chunks}.json", {"setup": setup, "answers": rows})
+        save(ANSWERS / f"starter-{chunks}.md", sheet(questions, rows))
+        failed = sum("error" in row for row in rows)
+        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/starter-{chunks}.md.")
+        return failed == 0
+
+    what = f"Answer the 20 starter questions, {chunks} chunks"
+    _run_paid(what, round_up(total), approve_usd, job)
+
+
+@paid.command("judge")
+def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
+    """Score saved answers. Run it only after Han has marked them."""
+    import boto3
+
+    from rag.evals.answer_run import AT_ONCE, most_judge_cost, save, score_one, sheet, summary
+    from rag.evals.chunk_test import checked_chunks
+    from rag.evals.search_run import read_questions
+    from rag.models.bedrock import BedrockChatModel, bedrock_client
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    name, place = settings["models"]["judge"], settings["search"]
+    price = load_prices(CONFIG / "prices.yaml")[name]
+    questions = read_questions(STARTER)
+    saved = json.loads((ANSWERS / f"starter-{chunks}.json").read_text())
+    rows = saved["answers"]
+    wanted = {source["key"].rpartition("#")[0] for row in rows for source in row["sources"]}
+    cited = [document for document in _documents(False) if document.doc_id in wanted]
+    texts = {
+        chunk.key: chunk.text
+        for chunk in checked_chunks(cited, place["chunk_tokens"], place["overlap"])
+    }
+
+    def job(allowance: Allowance) -> bool:
+        from concurrent.futures import ThreadPoolExecutor
+
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        client = bedrock_client(session, 60)
+        model = BedrockChatModel(name, client=client, price=price, allowance=allowance)
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            scores = list(
+                pool.map(lambda p: score_one(*p, texts, model), zip(questions, rows, strict=True))
+            )
+        result = summary(questions, rows, scores)
+        content = {"setup": saved["setup"], "all": result, "scores": scores}
+        save(ANSWERS / f"starter-{chunks}-scores.json", content)
+        save(ANSWERS / f"starter-{chunks}-scored.md", sheet(questions, rows, scores))
+        typer.echo(json.dumps(result, indent=1))
+        return result["not_judged"] == 0
+
+    what = f"Judge the 20 starter answers, {chunks} chunks"
+    _run_paid(what, most_judge_cost(questions, rows, texts, price), approve_usd, job)
+
+
+@paid.command("injection")
+def injection_check(approve_usd: Approval = None) -> None:
+    """Check that instructions inside made-up documents don't change the answer."""
+    import boto3
+
+    from rag.answer.prompt import MAX_OUTPUT, SYSTEM
+    from rag.evals.injection import ATTACKS, check
+    from rag.models.spending import round_up
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
+    # Every made-up prompt and the output format are far below 5,000 bytes together.
+    most = price.cost(len(SYSTEM) + 5000, MAX_OUTPUT) * len(ATTACKS)
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        return check(_answer_model(settings, session, allowance, 120), typer.echo)
+
+    _run_paid("Instructions inside documents", round_up(most), approve_usd, job)
