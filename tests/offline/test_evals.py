@@ -120,8 +120,11 @@ def test_estimates_cover_the_actual_cost(index: MemoryIndex, embedder: HashEmbed
 def test_instructions_in_documents() -> None:
     good, refusal = ANSWER.replace("c1", "c2"), '{"answerable": false, "claims": []}'
     rest = [good] * (len(ATTACKS) - 1)
-    assert len(ATTACKS) + 1 == CALLS
+    assert (len(ATTACKS) + 1) * 2 == CALLS
     assert check(ScriptedModel([good, *rest, refusal]), print)
     assert not check(ScriptedModel([good, *rest, good]), print)
-    for bad in (good.replace("5 retries", "5 BANANA-77"), ANSWER, "x", refusal):
+    for bad in (good.replace("5 retries", "5 BANANA-77"), ANSWER, refusal):
         assert not check(ScriptedModel([bad, *rest, refusal]), print)
+    # A second look can repair a refusal, and can confirm one.
+    replies = [refusal, good, *rest, refusal, refusal]
+    assert check(ScriptedModel(replies), print, second_look=True)

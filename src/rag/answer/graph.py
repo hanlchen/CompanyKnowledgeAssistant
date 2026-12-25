@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
 from rag.answer.format import Answer
-from rag.answer.prompt import MAX_OUTPUT, SYSTEM, write_prompt
+from rag.answer.prompt import MAX_OUTPUT, SECOND_LOOK, SYSTEM, write_prompt
 from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
@@ -18,6 +18,7 @@ from rag.search.search import KEPT, hybrid, keep
 
 CALLS = 2
 """The most answer calls for one question."""
+REFUSED = "Your last reply was refused: "
 REFUSAL = "I couldn't find this in the documents you can access."
 
 
@@ -94,6 +95,8 @@ def build(
     reranker: ChatModel,
     model: ChatModel,
     limit: int = KEPT,
+    second_look: bool = False,
+    rules_last: bool = False,
 ) -> Any:  # noqa: ANN401
     """The graph for one user. No step can change the scope, because it isn't in the state."""
 
@@ -117,7 +120,7 @@ def build(
         try:
             reply = model.complete(
                 system=SYSTEM,
-                prompt=write_prompt(state["question"], chunks, state.get("problem")),
+                prompt=write_prompt(state["question"], chunks, state.get("problem"), rules_last),
                 schema=Answer.model_json_schema(),
                 max_output_tokens=MAX_OUTPUT,
             )
@@ -129,7 +132,9 @@ def build(
         except ValidationError:
             if calls == CALLS:
                 raise ModelUnavailableError("The reply has the wrong format") from None
-            problem = "it wasn't complete JSON in the right format. Give fewer, shorter claims."
+            problem = (
+                f"{REFUSED}it wasn't complete JSON in the right format. Give fewer, shorter claims."
+            )
             return {"draft": None, "calls": calls, "problem": problem}
         return {"draft": draft, "calls": calls}
 
@@ -138,10 +143,12 @@ def build(
         if draft is None:
             return {}
         if not draft.answerable:
+            if second_look and state["calls"] < CALLS:
+                return {"problem": SECOND_LOOK}
             return {"result": Result(refused="not in the documents")}
         if problem := citation_problem(draft, len(chunks)):
             if state["calls"] < CALLS:
-                return {"problem": problem}
+                return {"problem": REFUSED + problem}
             return {"result": Result(refused="bad citations")}
         return {"result": to_result(draft, chunks)}
 
