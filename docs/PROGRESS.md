@@ -7,7 +7,7 @@
 | 1 Data | Approved | [#3](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/3) | 2026-12-23 |
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
 | 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
-| 4 Hybrid search and reranking | Waiting for Han's review | PRLINK | |
+| 4 Hybrid search and reranking | Waiting for Han's review | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | |
 | 5 Answers and evaluation (20 questions) | Not started | | |
 | 6 Access, API and chat | Not started | | |
 | 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
