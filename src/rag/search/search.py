@@ -1,7 +1,7 @@
 """The one way to search. Every search has an access filter and a second check."""
 
 import logging
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 
@@ -15,6 +15,9 @@ LONGEST_QUERY = 1024
 KEYWORD_WEIGHT = 2
 """Keyword search is the stronger one on this data. AWS's own hybrid search counts both the same."""
 RRF_K = 60
+DEPTH = 100
+"""Chunks from each search. S3 Vectors returns 100 at most."""
+DOCUMENTS = 20
 KEPT = 24
 PER_DOCUMENT = 2
 
@@ -49,23 +52,36 @@ def search(
 
 
 def hybrid(
-    index: SearchIndex, scope: Scope, text: str, vector: Sequence[float], limit: int = 50
+    index: SearchIndex, scope: Scope, text: str, vector: Sequence[float], limit: int = DEPTH
 ) -> list[SearchHit]:
-    """Search by keyword and by meaning at the same time, and merge the two lists by place."""
+    """Search by keyword and by meaning at the same time, and merge the two lists by document."""
     with ThreadPoolExecutor(2) as pool:
         keyword = pool.submit(search, index, scope, text=text, limit=limit)
         meaning = pool.submit(search, index, scope, vector=vector, limit=limit)
-        return merge(keyword.result(), meaning.result())[:limit]
+        return merge(keyword.result(), meaning.result())
 
 
 def merge(keyword: Sequence[SearchHit], meaning: Sequence[SearchHit]) -> list[SearchHit]:
-    """Reciprocal Rank Fusion, with more weight for keyword search."""
-    chunks, scores = {}, Counter[str]()
+    """Reciprocal Rank Fusion of documents, with more weight for keyword search.
+
+    A document is shown by its best chunk in each list, so by one or two chunks. First the best
+    chunk of every document, then the second chunks.
+    """
+    scores, found = Counter[str](), defaultdict[str, list[SearchHit]](list)
     for hits, weight in ((keyword, KEYWORD_WEIGHT), (meaning, 1)):
-        for place, hit in enumerate(hits, start=1):
-            chunks[hit.chunk.key] = hit.chunk
-            scores[hit.chunk.key] += weight / (RRF_K + place)  # type: ignore[assignment]
-    return [SearchHit(chunks[key], score) for key, score in scores.most_common()]
+        best: dict[str, SearchHit] = {}
+        for hit in hits:
+            best.setdefault(hit.chunk.doc_id, hit)
+        for place, (doc_id, hit) in enumerate(best.items(), start=1):
+            score = weight / (RRF_K + place)
+            scores[doc_id] += score  # type: ignore[assignment]
+            found[doc_id].append(SearchHit(hit.chunk, score))
+    first, second = list[SearchHit](), list[SearchHit]()
+    for doc_id, _ in scores.most_common(DOCUMENTS):
+        hits = sorted(found[doc_id], key=lambda hit: -hit.score)
+        first.append(hits[0])
+        second += [hit for hit in hits[1:] if hit.chunk.key != hits[0].chunk.key]
+    return first + second
 
 
 def keep(hits: Sequence[SearchHit], limit: int = KEPT) -> list[SearchHit]:

@@ -10,7 +10,7 @@ from rag.api.login import User
 from rag.evals.scope import evaluation_scope
 from rag.search.access import AccessError, Scope, load_users, user_scope
 from rag.search.interface import Chunk, SearchHit
-from rag.search.search import hybrid, keep, merge, search, shorten_query
+from rag.search.search import DOCUMENTS, hybrid, keep, merge, search, shorten_query
 
 ROOT = Path(__file__).parents[2]
 USERS = load_users(ROOT / "config")
@@ -112,12 +112,23 @@ def hit(key: str) -> SearchHit:
     return SearchHit(Chunk(key, key.partition("#")[0], "t", "x", "jira", "eng", ("company",)), 0.0)
 
 
+def keys(hits: list[SearchHit]) -> list[str]:
+    return [hit.chunk.key for hit in hits]
+
+
 def test_keyword_search_counts_double() -> None:
-    merged = merge([hit("a#1"), hit("b#1")], [hit("c#1"), hit("b#1")])
     # b: 2/62 + 1/62. a: 2/61. c: 1/61.
-    assert [h.chunk.key for h in merged] == ["b#1", "a#1", "c#1"]
-    assert merged[0].score == pytest.approx(3 / 62)
+    assert keys(merge([hit("a#1"), hit("b#1")], [hit("c#1"), hit("b#1")])) == ["b#1", "a#1", "c#1"]
     assert merge([], []) == []
+
+
+def test_merge_shows_each_document_by_its_best_chunk_in_each_list() -> None:
+    merged = merge([hit("a#1"), hit("a#2"), hit("b#1")], [hit("a#3"), hit("b#1"), hit("b#2")])
+    assert keys(merged) == ["a#1", "b#1", "a#3"]
+
+
+def test_merge_keeps_a_limited_number_of_documents() -> None:
+    assert len(merge([hit(f"{n}#1") for n in range(90)], [])) == DOCUMENTS
 
 
 def test_keep_at_most_two_from_a_document() -> None:

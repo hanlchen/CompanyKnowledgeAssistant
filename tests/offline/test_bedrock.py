@@ -137,7 +137,7 @@ GOOD = (
 def test_warmup(replies: tuple[Any, ...], blocked: str | Exception, passed: bool) -> None:
     lines: list[str] = []
     limit = estimate(MODELS, PRICES, 1)
-    client = FakeBedrock(*replies, blocked)
+    client = FakeBedrock(*replies[:2], '{"best": [2, 1]}', *replies[2:], blocked)
     assert warm_up(client, MODELS, PRICES, Allowance(limit), 1, lines.append) is passed
-    assert len([line for line in lines if not line.startswith("  ")]) == 6
+    assert len([line for line in lines if not line.startswith("  ")]) == 7
     assert any("not json" in line for line in lines) is ("not json" in replies)

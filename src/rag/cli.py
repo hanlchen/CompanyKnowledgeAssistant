@@ -90,7 +90,6 @@ app.add_typer(evals, name="eval")
 DEVELOPMENT = Path("data/eval/dev_100.jsonl")
 VECTORS = Path("data/vectors.sqlite")
 MANIFEST = Path("data/loaded.sqlite")
-REWORDED = Path("data/reworded-several.jsonl")
 SIZES = (300, 500, 800)
 
 
@@ -131,14 +130,12 @@ def chunks(
         )
 
 
-@evals.command("search")
-def eval_search() -> None:
-    """Compare the search setups in the real index, with the development questions."""
+def _search_setup() -> tuple[Any, ...]:
+    """What both search evaluations need: settings, session, index, scope, questions, vectors."""
     import boto3
 
-    from rag.evals.chunk_test import commit
     from rag.evals.scope import evaluation_scope
-    from rag.evals.search_run import Kind, read_questions, run
+    from rag.evals.search_run import read_questions
     from rag.index.embed import VectorStore
     from rag.search.access import load_users
     from rag.search.s3_vectors import S3VectorsIndex
@@ -147,30 +144,42 @@ def eval_search() -> None:
     session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
     place = settings["search"]
     index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
-    scope = evaluation_scope(load_users(CONFIG))
     questions, store = read_questions(DEVELOPMENT), VectorStore(VECTORS)
     if store.missing(question["question"] for question in questions):
         typer.echo("The questions aren't embedded yet.", err=True)
         raise typer.Exit(1)
+    return settings, session, index, evaluation_scope(load_users(CONFIG)), questions, store
+
+
+def _save_search(name: str, place: dict[str, Any], documents: int, result: dict[str, Any]) -> None:
+    from rag.evals.chunk_test import commit
+
+    setup = {"where": "S3 Vectors", "search": name, **place}
+    result = {"setup": setup, "commit": commit(), "documents": documents} | result
+    output = Path("results/search") / f"{name}-100.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=1) + "\n")
+    score, kept = result["all"], result["kept_chunks"]
+    typer.echo(
+        f"{name}: Recall@10 {score['recall']:.3f}, MRR@10 {score['mrr']:.3f}. "
+        f"First right document: 1st {score['top_1']:.0%}, top 3 {score['top_3']:.0%}, "
+        f"top 5 {score['top_5']:.0%}, top 10 {score['top_10']:.0%}. "
+        f"In 24 chunks {kept['24']['right_documents']:.3f}. "
+        f"Median {result['search_seconds']['median']} s."
+    )
+
+
+@evals.command("search")
+def eval_search() -> None:
+    """Compare the search setups in the real index, with the development questions."""
+    from rag.evals.search_run import Kind, run
+
+    settings, _, index, scope, questions, store = _search_setup()
     documents = len(_documents(False))
     kinds: tuple[Kind, ...] = ("keyword", "vector", "hybrid-equal", "hybrid")
     for name in kinds:
-        result = {
-            "setup": {"where": "S3 Vectors", "search": name, **place},
-            "commit": commit(),
-            "documents": documents,
-        } | run(index, scope, questions, name, store.get)
-        output = Path("results/search") / f"{name}-100.json"
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(result, indent=1) + "\n")
-        score, kept = result["all"], result["kept_chunks"]
-        typer.echo(
-            f"{name}: Recall@10 {score['recall']:.3f}, MRR@10 {score['mrr']:.3f}. "
-            f"First right document: 1st {score['top_1']:.0%}, top 3 {score['top_3']:.0%}, "
-            f"top 5 {score['top_5']:.0%}, top 10 {score['top_10']:.0%}. "
-            f"In 24 chunks {kept['24']['right_documents']:.3f}. "
-            f"Median {result['search_seconds']['median']} s."
-        )
+        result = run(index, scope, questions, name, store.get)
+        _save_search(name, settings["search"], documents, result)
 
 
 def _documents(sample: bool) -> list[Document]:
@@ -340,134 +349,33 @@ def load_index(
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
 
 
-@paid.command("pick")
-def pick_documents(
-    approve_usd: Approval = None,
-    questions: Annotated[int, typer.Option(min=1, max=100, help="How many questions.")] = 10,
-) -> None:
-    """Experiment: the answer model picks 10 of 20 documents. Shows the time and the score."""
-    from concurrent.futures import ThreadPoolExecutor
-    from statistics import median
-    from time import perf_counter
-
-    import boto3
-    from pydantic import ValidationError
-
-    from rag.evals.scope import evaluation_scope
-    from rag.evals.search_metrics import average
-    from rag.evals.search_run import read_questions
-    from rag.index.embed import VectorStore
+@paid.command("eval-rerank")
+def eval_rerank(approve_usd: Approval = None) -> None:
+    """Measure search with Nemotron's reranking, with the development questions."""
+    from rag.evals.search_run import run
     from rag.models.bedrock import BedrockChatModel, bedrock_client
-    from rag.models.interface import ModelUnavailableError
     from rag.models.spending import round_up
-    from rag.search.access import load_users
-    from rag.search.interface import Chunk
-    from rag.search.pick import CANDIDATES, DEPTH, candidates, most_cost, pick, prompt, reorder
-    from rag.search.s3_vectors import S3VectorsIndex
-    from rag.search.search import search
+    from rag.search.rerank import TIMEOUT, most_cost
+    from rag.search.search import hybrid
 
-    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
-    place, name = settings["search"], settings["models"]["answer"]
+    settings, session, index, scope, questions, store = _search_setup()
+    name = settings["models"]["answer"]
     price = load_prices(CONFIG / "prices.yaml")[name]
-    index = S3VectorsIndex(session.client("s3vectors"), place["bucket"], place["index"])
-    scope, store = evaluation_scope(load_users(CONFIG)), VectorStore(VECTORS)
-    asked = [q for q in read_questions(DEVELOPMENT) if q["expected_doc_ids"]][:questions]
-    found = []
-    for question in asked:
+    costs = []
+    for question in questions:
         text = question["question"]
-        words = search(index, scope, text=text, limit=DEPTH)
-        found.append(candidates(words, search(index, scope, vector=store.get(text), limit=DEPTH)))
-    versions = {"full passages": None}
-    prompts = {
-        label: [prompt(q["question"], c, longest) for q, c in zip(asked, found, strict=True)]
-        for label, longest in versions.items()
-    }
-    costs = [most_cost(text, price) for texts in prompts.values() for text in texts]
+        costs.append(most_cost(text, hybrid(index, scope, text, store.get(text)), price))
 
     def job(allowance: Allowance) -> bool:
-        client = bedrock_client(session, timeout=60)
-        extra = {"reasoning_effort": "none"}
-        model = BedrockChatModel(name, client=client, price=price, allowance=allowance, extra=extra)
-
-        def one(item: tuple[dict[str, Any], list[Chunk], str]) -> dict[str, Any]:
-            question, chunks, text = item
-            before = [chunk.doc_id for chunk in chunks]
-            row = {
-                "question_id": question["question_id"],
-                "question_type": question["question_type"],
-                "expected": question["expected_doc_ids"],
-                "search_order": before,
-            }
-            start = perf_counter()
-            try:
-                reply = pick(model, text)
-                row["seconds"] = round(perf_counter() - start, 2)
-                row["tokens"] = [reply.input_tokens, reply.output_tokens]
-                row["order"], row["picked"] = reorder(reply.text, chunks)
-            except (ModelUnavailableError, ValidationError) as error:
-                # The chatbot would use the search order here, so the score does too.
-                row |= {"order": before, "picked": 0, "error": type(error).__name__}
-            return row
-
-        def score(rows: list[dict[str, Any]], order: str) -> str:
-            result = average([(row[order], row["expected"]) for row in rows])
-            return f"Recall@10 {result.recall:.3f}, MRR@10 {result.mrr:.3f}, 1st {result.top_1:.0%}"
-
-        result, failed = {}, 0
-        for label, texts in prompts.items():
-            with ThreadPoolExecutor(4) as pool:
-                rows = list(pool.map(one, zip(asked, found, texts, strict=True)))
-            result[label] = rows
-            failed += sum("error" in row for row in rows)
-            times = [row["seconds"] for row in rows if "seconds" in row]
-            typer.echo(
-                f"{label}: search order {score(rows, 'search_order')}. "
-                f"After picking {score(rows, 'order')}. "
-                f"Median {median(times):.2f} s, slowest {max(times):.2f} s. "
-                f"Picked {median(row['picked'] for row in rows)}, "
-                f"{sum('error' in row for row in rows)} errors."
-            )
-            file = Path("results/experiments") / f"pick-{len(asked)}-top{CANDIDATES}.json"
-            file.write_text(json.dumps({"model": name, "versions": result}, indent=1) + "\n")
-        return failed == 0
-
-    what = f"Try Nemotron as a reranker, top {CANDIDATES}, {len(asked)} questions"
-    _run_paid(what, round_up(sum(costs, Decimal(0))), approve_usd, job)
-
-
-@paid.command("reword")
-def reword_questions(approve_usd: Approval = None) -> None:
-    """Experiment: reword the development questions in several ways, and embed them."""
-    import boto3
-
-    from rag.index.embed import VectorStore
-    from rag.models.bedrock import BedrockChatModel, TitanEmbedder, bedrock_client
-    from rag.search.reword import estimate, reword_all, saved, texts
-
-    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    prices, models = load_prices(CONFIG / "prices.yaml"), settings["models"]
-    questions = [json.loads(line)["question"] for line in DEVELOPMENT.read_text().splitlines()]
-    done, store = saved(REWORDED), VectorStore(VECTORS)
-    unembedded = set(store.missing(text for row in done.values() for text in texts(row)))
-    left = [q for q in questions if q not in done or unembedded & set(texts(done[q]))]
-    typer.echo(f"{len(questions)} questions, {len(left)} to do.")
-    chat, embedding = models["answer"], models["embedding"]
-
-    def job(allowance: Allowance) -> bool:
-        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
-        client = bedrock_client(session, timeout=60)
         model = BedrockChatModel(
-            chat,
-            client=client,
-            price=prices[chat],
+            name,
+            client=bedrock_client(session, TIMEOUT),
+            price=price,
             allowance=allowance,
             extra={"reasoning_effort": "none"},
         )
-        embedder = TitanEmbedder(
-            embedding, client=client, price=prices[embedding], allowance=allowance
-        )
-        return reword_all(left, REWORDED, model, store, embedder, typer.echo)
+        result = run(index, scope, questions, "hybrid-reranked", store.get, model)
+        _save_search("hybrid-reranked", settings["search"], len(_documents(False)), result)
+        return True
 
-    cost = estimate(left, prices[chat], prices[embedding])
-    _run_paid("Reword the development questions, several ways", cost, approve_usd, job)
+    _run_paid("Search with reranking", round_up(sum(costs, Decimal(0))), approve_usd, job)

@@ -16,6 +16,7 @@ from rag.evals.scope import evaluation_scope
 from rag.index.embed import VectorStore
 from rag.search.access import Scope, load_users, user_scope
 from rag.search.s3_vectors import S3VectorsIndex
+from rag.search.search import DEPTH
 
 DATA = Path("data")
 USERS = load_users(Path("config"))
@@ -51,6 +52,7 @@ def test_barred_documents_never_come_back(
             where=scope.filter(),
             text=None if kind == "vector" else document.title[:1000],
             vector=None if kind == "keyword" else store.get(chunk.text).tolist(),
+            limit=DEPTH,
         )
         return len(hits), [
             hit.chunk.key

@@ -16,6 +16,8 @@ from rag.answer.format import Answer
 from rag.models.bedrock import BedrockChatModel, TitanEmbedder, most_tokens
 from rag.models.interface import ModelReply, ModelUnavailableError
 from rag.models.spending import Allowance, Price, round_up
+from rag.search.rerank import SYSTEM as RERANK_SYSTEM
+from rag.search.rerank import Picks
 
 MAX_OUTPUT = 400
 NOT_APPROVED = "minimax.minimax-m2.5"
@@ -35,6 +37,7 @@ JUDGE_SYSTEM = """Decide whether the answer agrees with the fact.
 Reply with JSON on one line: {"correct": true} or {"correct": false}"""
 JUDGE_RIGHT = "Fact: Files are kept for 30 days.\nAnswer: The files are kept for 30 days."
 JUDGE_WRONG = "Fact: Files are kept for 30 days.\nAnswer: The files are kept for 90 days."
+RERANK = "[1] The office is closed on Sunday.\n\n" + ANSWERABLE.replace("[c1]", "[2]")
 EMBED = "How long are billing export files kept?"
 
 
@@ -51,6 +54,8 @@ def estimate(models: dict[str, str], prices: dict[str, Price], times: int) -> De
     total = Decimal(0)
     for prompt in (ANSWERABLE, UNANSWERABLE):
         total += answer.cost(most_tokens(ANSWER_SYSTEM + prompt + schema), MAX_OUTPUT)
+    schema = str(Picks.model_json_schema())
+    total += answer.cost(most_tokens(RERANK_SYSTEM + RERANK + schema), MAX_OUTPUT)
     schema = str(Verdict.model_json_schema())
     for prompt in (JUDGE_RIGHT, JUDGE_WRONG):
         total += judge.cost(most_tokens(JUDGE_SYSTEM + prompt + schema), MAX_OUTPUT)
@@ -120,6 +125,10 @@ def warm_up(
         )
         return not reply.answerable and not reply.claims
 
+    def reranks() -> bool:
+        reply = ask(answering, RERANK_SYSTEM, RERANK, Picks)
+        return Picks.model_validate_json(reply.text).best[:1] == [2]
+
     def judged(prompt: str) -> bool:
         reply = ask(judging, JUDGE_SYSTEM, prompt, Verdict)
         return Verdict.model_validate_json(reply.text, strict=True).correct
@@ -144,6 +153,7 @@ def warm_up(
     checks = [
         ("Answer model answers", answers),
         ("Answer model refuses", refuses),
+        ("Answer model reranks", reranks),
         ("Judge accepts a right answer", lambda: judged(JUDGE_RIGHT)),
         ("Judge rejects a wrong answer", lambda: not judged(JUDGE_WRONG)),
     ] * times

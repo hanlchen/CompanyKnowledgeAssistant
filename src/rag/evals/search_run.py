@@ -9,12 +9,14 @@ from typing import Any, Literal
 
 from rag.data.chunk import tokens
 from rag.evals.search_metrics import report, to_documents
+from rag.models.interface import ChatModel
 from rag.search.access import Scope
 from rag.search.interface import SearchHit, SearchIndex
+from rag.search.rerank import rerank
 from rag.search.search import hybrid, keep, search
 
-Kind = Literal["keyword", "vector", "hybrid-equal", "hybrid"]
-"""hybrid-equal is AWS's own merge. hybrid is ours, which the chatbot uses."""
+Kind = Literal["keyword", "vector", "hybrid-equal", "hybrid", "hybrid-reranked"]
+"""hybrid-equal is AWS's own merge. hybrid is ours. The chatbot uses hybrid-reranked."""
 SIZES = (8, 12, 16, 24)
 
 
@@ -49,8 +51,11 @@ def run(
     questions: Sequence[Mapping[str, Any]],
     kind: Kind = "keyword",
     embed: Callable[[str], Sequence[float]] | None = None,
+    model: ChatModel | None = None,
 ) -> dict[str, Any]:
     """The search times don't include embedding the question, which is done before."""
+    if (kind == "hybrid-reranked") != (model is not None):
+        raise ValueError("Only hybrid-reranked needs a model")
     if kind != "keyword" and embed is None:
         raise ValueError("Search by meaning needs an embedder")
     results: list[list[SearchHit]] = []
@@ -59,8 +64,10 @@ def run(
         text = question["question"]
         vector = embed(text) if embed is not None and kind != "keyword" else None
         start = perf_counter()
-        if kind == "hybrid" and vector is not None:
+        if kind in ("hybrid", "hybrid-reranked") and vector is not None:
             hits = hybrid(index, scope, text, vector)
+            if model is not None:
+                hits = rerank(model, text, hits)
         else:
             hits = search(index, scope, text=None if kind == "vector" else text, vector=vector)
         times.append(perf_counter() - start)
