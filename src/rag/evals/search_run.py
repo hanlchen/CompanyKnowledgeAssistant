@@ -11,11 +11,11 @@ from rag.data.chunk import tokens
 from rag.evals.search_metrics import report, to_documents
 from rag.search.access import Scope
 from rag.search.interface import SearchHit, SearchIndex
-from rag.search.rerank import Reranker, keep, rerank
-from rag.search.search import search
+from rag.search.search import hybrid, keep, search
 
-Kind = Literal["keyword", "vector", "hybrid"]
-KEPT = (8, 12, 16)
+Kind = Literal["keyword", "vector", "hybrid-equal", "hybrid"]
+"""hybrid-equal is AWS's own merge. hybrid is ours, which the chatbot uses."""
+SIZES = (8, 12, 16, 24)
 
 
 def read_questions(file: Path) -> list[dict[str, Any]]:
@@ -49,27 +49,24 @@ def run(
     questions: Sequence[Mapping[str, Any]],
     kind: Kind = "keyword",
     embed: Callable[[str], Sequence[float]] | None = None,
-    reranker: Reranker | None = None,
 ) -> dict[str, Any]:
     """The search times don't include embedding the question, which is done before."""
     if kind != "keyword" and embed is None:
         raise ValueError("Search by meaning needs an embedder")
     results: list[list[SearchHit]] = []
-    search_times, rerank_times = [], []
+    times = []
     for question in questions:
         text = question["question"]
         vector = embed(text) if embed is not None and kind != "keyword" else None
         start = perf_counter()
-        hits = search(index, scope, text=None if kind == "vector" else text, vector=vector)
-        search_times.append(perf_counter() - start)
-        if reranker is not None:
-            start = perf_counter()
-            hits = rerank(reranker, text, hits)
-            rerank_times.append(perf_counter() - start)
+        if kind == "hybrid" and vector is not None:
+            hits = hybrid(index, scope, text, vector)
+        else:
+            hits = search(index, scope, text=None if kind == "vector" else text, vector=vector)
+        times.append(perf_counter() - start)
         results.append(hits)
     found = [to_documents(hit.chunk.key for hit in hits) for hits in results]
     return report(questions, found) | {
-        "kept_chunks": {str(limit): kept(questions, results, limit) for limit in KEPT},
-        "search_seconds": seconds(search_times),
-        "rerank_seconds": seconds(rerank_times) if rerank_times else None,
+        "kept_chunks": {str(limit): kept(questions, results, limit) for limit in SIZES},
+        "search_seconds": seconds(times),
     }

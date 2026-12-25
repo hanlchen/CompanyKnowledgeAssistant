@@ -90,8 +90,6 @@ app.add_typer(evals, name="eval")
 DEVELOPMENT = Path("data/eval/dev_100.jsonl")
 VECTORS = Path("data/vectors.sqlite")
 MANIFEST = Path("data/loaded.sqlite")
-RERANKER = Path("data/reranker")
-REWORDED = Path("data/reworded.jsonl")
 SIZES = (300, 500, 800)
 
 
@@ -142,7 +140,6 @@ def eval_search() -> None:
     from rag.evals.search_run import Kind, read_questions, run
     from rag.index.embed import VectorStore
     from rag.search.access import load_users
-    from rag.search.rerank import CrossEncoder, download
     from rag.search.s3_vectors import S3VectorsIndex
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
@@ -154,32 +151,24 @@ def eval_search() -> None:
     if store.missing(question["question"] for question in questions):
         typer.echo("The questions aren't embedded yet.", err=True)
         raise typer.Exit(1)
-    download(settings["reranker"], RERANKER)
-    reranker = CrossEncoder(RERANKER)
     documents = len(_documents(False))
-    setups: list[tuple[str, Kind, CrossEncoder | None]] = [
-        ("keyword", "keyword", None),
-        ("vector", "vector", None),
-        ("hybrid", "hybrid", None),
-        ("hybrid-rerank", "hybrid", reranker),
-    ]
-    for name, kind, second in setups:
+    kinds: tuple[Kind, ...] = ("keyword", "vector", "hybrid-equal", "hybrid")
+    for name in kinds:
         result = {
-            "setup": {"where": "S3 Vectors", "search": name, **place}
-            | ({"reranker": settings["reranker"]} if second else {}),
+            "setup": {"where": "S3 Vectors", "search": name, **place},
             "commit": commit(),
             "documents": documents,
-        } | run(index, scope, questions, kind, store.get, second)
+        } | run(index, scope, questions, name, store.get)
         output = Path("results/search") / f"{name}-100.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=1) + "\n")
-        score, reranking = result["all"], result["rerank_seconds"]
+        score, kept = result["all"], result["kept_chunks"]
         typer.echo(
             f"{name}: Recall@10 {score['recall']:.3f}, MRR@10 {score['mrr']:.3f}. "
             f"First right document: 1st {score['top_1']:.0%}, top 3 {score['top_3']:.0%}, "
             f"top 5 {score['top_5']:.0%}, top 10 {score['top_10']:.0%}. "
-            f"Search {result['search_seconds']['median']} s"
-            + (f", reranking {reranking['median']} s." if reranking else ".")
+            f"In 24 chunks {kept['24']['right_documents']:.3f}. "
+            f"Median {result['search_seconds']['median']} s."
         )
 
 
@@ -348,40 +337,3 @@ def load_index(
 
     what = "Load the 5% sample" if sample else "Load all chunks"
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
-
-
-@paid.command("reword")
-def reword_questions(approve_usd: Approval = None) -> None:
-    """Reword the development questions with AI and embed them, to test a second search."""
-    import boto3
-
-    from rag.index.embed import VectorStore
-    from rag.models.bedrock import BedrockChatModel, TitanEmbedder, bedrock_client
-    from rag.search.reword import estimate, reword_all, saved
-
-    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    prices, models = load_prices(CONFIG / "prices.yaml"), settings["models"]
-    questions = [json.loads(line)["question"] for line in DEVELOPMENT.read_text().splitlines()]
-    done, store = saved(REWORDED), VectorStore(VECTORS)
-    unembedded = set(store.missing(done.values()))
-    left = [q for q in questions if q not in done or done[q] in unembedded]
-    typer.echo(f"{len(questions)} questions, {len(left)} to do.")
-    chat, embedding = models["answer"], models["embedding"]
-
-    def job(allowance: Allowance) -> bool:
-        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
-        client = bedrock_client(session, timeout=60)
-        model = BedrockChatModel(
-            chat,
-            client=client,
-            price=prices[chat],
-            allowance=allowance,
-            extra={"reasoning_effort": "none"},
-        )
-        embedder = TitanEmbedder(
-            embedding, client=client, price=prices[embedding], allowance=allowance
-        )
-        return reword_all(left, REWORDED, model, store, embedder, typer.echo)
-
-    cost = estimate(left, prices[chat], prices[embedding])
-    _run_paid("Reword the development questions", cost, approve_usd, job)

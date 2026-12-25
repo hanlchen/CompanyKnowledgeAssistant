@@ -152,4 +152,3 @@ def test_real_adapter_filters_and_returns_whole_chunks(
     assert result["all"]["top_1"] == 1
     assert set(result["search_seconds"]) == {"median", "p95", "slowest"}
     assert result["kept_chunks"]["8"]["right_documents"] == 1
-    assert result["rerank_seconds"] is None
