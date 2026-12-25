@@ -344,7 +344,7 @@ def pick_documents(
     approve_usd: Approval = None,
     questions: Annotated[int, typer.Option(min=1, max=100, help="How many questions.")] = 10,
 ) -> None:
-    """Experiment: the answer model picks 10 of 50 documents. Shows the time and the score."""
+    """Experiment: the answer model picks 10 of 20 documents. Shows the time and the score."""
     from concurrent.futures import ThreadPoolExecutor
     from statistics import median
     from time import perf_counter
@@ -361,7 +361,7 @@ def pick_documents(
     from rag.models.spending import round_up
     from rag.search.access import load_users
     from rag.search.interface import Chunk
-    from rag.search.pick import DEPTH, candidates, most_cost, pick, prompt, reorder
+    from rag.search.pick import CANDIDATES, DEPTH, candidates, most_cost, pick, prompt, reorder
     from rag.search.s3_vectors import S3VectorsIndex
     from rag.search.search import search
 
@@ -377,7 +377,7 @@ def pick_documents(
         text = question["question"]
         words = search(index, scope, text=text, limit=DEPTH)
         found.append(candidates(words, search(index, scope, vector=store.get(text), limit=DEPTH)))
-    versions = {"full passages": None, "first 600 characters": 600}
+    versions = {"full passages": None}
     prompts = {
         label: [prompt(q["question"], c, longest) for q, c in zip(asked, found, strict=True)]
         for label, longest in versions.items()
@@ -427,9 +427,9 @@ def pick_documents(
                 f"Picked {median(row['picked'] for row in rows)}, "
                 f"{sum('error' in row for row in rows)} errors."
             )
-            file = Path("results/experiments") / f"pick-{len(asked)}.json"
+            file = Path("results/experiments") / f"pick-{len(asked)}-top{CANDIDATES}.json"
             file.write_text(json.dumps({"model": name, "versions": result}, indent=1) + "\n")
         return failed == 0
 
-    what = f"Try Nemotron as a reranker on {len(asked)} questions"
+    what = f"Try Nemotron as a reranker, top {CANDIDATES}, {len(asked)} questions"
     _run_paid(what, round_up(sum(costs, Decimal(0))), approve_usd, job)
