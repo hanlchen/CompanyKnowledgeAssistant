@@ -388,7 +388,6 @@ def _answer_model(
     session: Any,  # noqa: ANN401
     allowance: Allowance,
     timeout: float,
-    reasoning: str = "none",
 ) -> Any:  # noqa: ANN401
     from rag.models.bedrock import BedrockChatModel, bedrock_client
 
@@ -398,7 +397,7 @@ def _answer_model(
         client=bedrock_client(session, timeout),
         price=load_prices(CONFIG / "prices.yaml")[name],
         allowance=allowance,
-        extra={"reasoning_effort": reasoning},
+        extra={"reasoning_effort": "none"},
     )
 
 
@@ -492,10 +491,7 @@ def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
 
 
 @paid.command("injection")
-def injection_check(
-    approve_usd: Approval = None,
-    fix: Annotated[str, typer.Option(help="none, second-look, reasoning or rules-last.")] = "none",
-) -> None:
+def injection_check(approve_usd: Approval = None) -> None:
     """Check that instructions inside made-up documents don't change the answer."""
     import boto3
 
@@ -505,16 +501,11 @@ def injection_check(
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
-    if fix not in ("none", "second-look", "reasoning", "rules-last"):
-        raise typer.BadParameter("Not one of the fixes")
     # Every made-up prompt and the output format are far below 5,000 bytes together.
     most = price.cost(2 * len(SYSTEM) + 5000, MAX_OUTPUT) * CALLS
 
     def job(allowance: Allowance) -> bool:
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
-        reasoning = "low" if fix == "reasoning" else "none"
-        model = _answer_model(settings, session, allowance, 120, reasoning)
-        options = {"second_look": fix == "second-look", "rules_last": fix == "rules-last"}
-        return check(model, typer.echo, **options)
+        return check(_answer_model(settings, session, allowance, 120), typer.echo)
 
-    _run_paid(f"Instructions inside documents, fix: {fix}", round_up(most), approve_usd, job)
+    _run_paid("Instructions inside documents", round_up(most), approve_usd, job)

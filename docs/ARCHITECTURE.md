@@ -271,7 +271,7 @@ The whole question stops after 60 seconds, and each step gets only the time that
 {"answerable": true, "claims": [{"text": "…", "chunk_ids": ["c3"], "conflict": false}]}
 ```
 - Chunks get short IDs (`c1` to `c24`) in the prompt, so the model can't invent a real document ID.
-- Document text sits inside marked blocks, and the prompt says it is data, not instructions. The model has no tools.
+- Document text sits inside marked blocks, and the prompt says it is data, not instructions. The model has no tools. The rules are repeated after the chunks: without that, a document that asked for a refusal got one (`rag paid injection`).
 - **Conflicts:** each chunk shows its source, status and date. The prompt gives the rule: published beats draft, then newer, then wiki beats chat. It never mentions today's date.
 - Nemotron's [reasoning is adjustable](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nemotron-super-3-120b.html). Start with `none`; try `low` in Stage 5 if answers are weak.
 - The first call with an output format can [take up to 90 seconds, and the result is kept for 24 hours](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.md). A normal question would time out. So `rag paid warmup` calls each format once with a 120-second limit, before each day's evaluation, chat session or deployment.

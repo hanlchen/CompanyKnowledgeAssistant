@@ -5,7 +5,7 @@ import pytest
 from fakes import HashEmbedder, MemoryIndex, ScriptedModel
 
 from rag.answer.graph import REFUSAL, Result, build
-from rag.answer.prompt import show, write_prompt
+from rag.answer.prompt import SYSTEM, show, write_prompt
 from rag.models.interface import ModelUnavailableError
 from rag.search.access import Scope
 from rag.search.interface import Chunk
@@ -110,18 +110,5 @@ def test_a_document_cannot_leave_its_block() -> None:
     assert shown.startswith('<chunk id="c1" source="jira" status="draft" date="2026-01-01">')
     assert shown.lower().count("<chunk") == 1
     assert shown.lower().count("</chunk") == 1 and shown.endswith("</chunk>")
-    assert write_prompt("Why?", [chunk]).endswith("in a chunk.\n\nQuestion: Why?")
-
-
-def test_a_second_look_after_a_refusal(index: MemoryIndex, embedder: HashEmbedder) -> None:
-    def look(*replies: str) -> tuple[Result, ScriptedModel]:
-        model, ranking = ScriptedModel(replies), ScriptedModel([PICKS])
-        graph = build(index, SCOPE, embedder.embed, ranking, model, second_look=True)
-        return graph.invoke({"question": QUESTION})["result"], model
-
-    refusal = reply(answerable=False)
-    result, model = look(refusal, GOOD)
-    assert result.refused is None and "Look at each chunk again" in model.prompts[1]
-    assert look(refusal, refusal)[0].refused == "not in the documents"
-    # Never more than two calls, and a bad second reply is still refused.
-    assert look(refusal, BAD_ID)[0].refused == "bad citations"
+    prompt = write_prompt("Why?", [chunk])
+    assert prompt.endswith(f"{SYSTEM}\n\nQuestion: Why?")

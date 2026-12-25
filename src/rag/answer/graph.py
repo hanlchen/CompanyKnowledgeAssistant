@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
 from rag.answer.format import Answer
-from rag.answer.prompt import MAX_OUTPUT, SECOND_LOOK, SYSTEM, write_prompt
+from rag.answer.prompt import MAX_OUTPUT, SYSTEM, write_prompt
 from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
@@ -95,8 +95,6 @@ def build(
     reranker: ChatModel,
     model: ChatModel,
     limit: int = KEPT,
-    second_look: bool = False,
-    rules_last: bool = False,
 ) -> Any:  # noqa: ANN401
     """The graph for one user. No step can change the scope, because it isn't in the state."""
 
@@ -120,7 +118,7 @@ def build(
         try:
             reply = model.complete(
                 system=SYSTEM,
-                prompt=write_prompt(state["question"], chunks, state.get("problem"), rules_last),
+                prompt=write_prompt(state["question"], chunks, state.get("problem")),
                 schema=Answer.model_json_schema(),
                 max_output_tokens=MAX_OUTPUT,
             )
@@ -143,8 +141,6 @@ def build(
         if draft is None:
             return {}
         if not draft.answerable:
-            if second_look and state["calls"] < CALLS:
-                return {"problem": SECOND_LOOK}
             return {"result": Result(refused="not in the documents")}
         if problem := citation_problem(draft, len(chunks)):
             if state["calls"] < CALLS:

@@ -21,3 +21,6 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-25 | 5 | Model warm-up | 1,044 / 75 | $0.0046 | $0.0003 | $1.4535 |
 | 2026-12-25 | 5 | Instructions inside documents | 1,243 / 111 | $0.0052 | $0.0003 | $1.4538 |
 | 2026-12-25 | 5 | Instructions inside documents | 2,941 / 214 | $0.0106 | $0.0006 | $1.4544 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: second-look | 4,018 / 276 | $0.0241 | $0.0008 | $1.4552 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: reasoning | 2,941 / 222 | $0.0241 | $0.0006 | $1.4558 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: rules-last | 5,149 / 242 | $0.0241 | $0.0010 | $1.4568 |
