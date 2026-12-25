@@ -2,7 +2,7 @@
 
 This will be a chatbot that answers questions from a company's Slack, email, tickets, wikis and CRM, shows its sources, and respects who may see what.
 
-**It doesn't answer questions yet.** Today it can search all the documents by keyword, and each search returns only what that role may see. The login and the AI models are set up, but not connected yet.
+**It doesn't answer questions yet.** Today it can search all the documents by keyword and by meaning, and each search returns only what that role may see. The login and the AI models are set up, but not connected yet.
 
 The company is fictional. The data comes from [EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench).
 
@@ -26,13 +26,14 @@ This selects 25,722 documents. See the [data report](docs/DATA_REPORT.md).
 
 ## How well it works
 
-Keyword search, on the 94 development questions that have a right document:
+On the 94 development questions that have a right document:
 
-| Right documents in the top 10 | First right document in place 1 |
-|---|---|
-| 83.5% | 67% |
+| Search | Right documents in the top 10 | In the 24 chunks the chatbot will read |
+|---|---|---|
+| Keyword | 83.5% | 89.1% |
+| Keyword and meaning | 86.7% | 91.8% |
 
-It is weakest when a question uses different words from the document. See [the baseline](docs/SEARCH_BASELINE.md).
+It is weakest when a question uses different words from the document. See [the comparison](docs/SEARCH_COMPARISON.md).
 
 ## Set up AWS
 

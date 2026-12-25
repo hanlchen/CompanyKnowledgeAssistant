@@ -15,7 +15,7 @@ A loading job on the laptop turns about 26,000 documents into labelled chunks in
 flowchart LR
   U[Browser] --> ST[Streamlit chat]
   ST -->|sign-in| COG[Cognito]
-  ST -->|question + ID token| API[FastAPI + LangGraph + reranker]
+  ST -->|question + ID token| API[FastAPI + LangGraph]
   API --> S3V[S3 Vectors index]
   API --> BR[Bedrock: Nemotron and Titan]
   API --> DDB[DynamoDB: history and limits]
@@ -38,9 +38,9 @@ flowchart TB
   V -->|no| E[Error, nothing searched]
   V -->|yes| H{Earlier turns?}
   H -->|yes| W[Rewrite only if it is a follow-up] --> S
-  H -->|no| S[Hybrid search with access filter, 50 chunks]
+  H -->|no| S[Keyword and vector search with access filter, 50 chunks each]
   S --> P[Second access check in code]
-  P --> K[Rerank, keep 12, max 2 per document]
+  P --> K[Merge, keep 24, max 2 per document]
   K --> N{Any chunks left?}
   N -->|no| X[Refuse]
   N -->|yes| A[Model returns answerable, claims, chunk IDs]
@@ -61,7 +61,7 @@ flowchart TB
     end
     subgraph Public subnets
       ST[Chat task: Streamlit, no AWS permissions]
-      T[API task: FastAPI + reranker]
+      T[API task: FastAPI]
     end
   end
   CF -->|VPC origin, HTTP| ALB -->|port 80 to chat| ST
@@ -84,7 +84,6 @@ VPC origins work in every `us-east-2` zone. CloudFront uses the `CachingDisabled
 | Chunker | Split by source rules | Document → chunks | Mix two documents in a chunk |
 | Loader | Embed once, load, re-sync | Chunks → index | Run outside `rag paid` |
 | Search | The only code that queries the index | Question + access scope → chunks | Run without a scope |
-| Reranker | Reorder chunks on CPU | 50 chunks → 12 | Add chunks |
 | Answer graph | Run the steps in section 6 | Question → answer or refusal | Use the model's own knowledge |
 | Model client | The only code that calls Bedrock | Prompt → checked output, tokens, cost | Call a model without a spending allowance |
 | API | Check the token, apply limits, run the graph | HTTP → JSON | Accept a role from the request |
@@ -120,7 +119,7 @@ About 28% of the benchmark is hidden from both roles, mostly other people's emai
 |---|---|---|
 | key | `dsid_374eb94a…#0003` | Document and chunk number |
 | vector | 1,024 numbers, cosine | Meaning search |
-| `text` | Not filterable, full-text, English | Keyword search, reranking, prompt |
+| `text` | Not filterable, full-text, English | Keyword search, prompt |
 | `title` | Not filterable | Citations |
 | `allowed_groups` | Filterable list | Access |
 | `doc_id`, `source`, `container`, `status` | Filterable | Grouping and conflicts |
@@ -257,9 +256,9 @@ State: `question`, `scope`, `history`, `search_question`, `chunks`, `draft`, `at
 |---|---|---|---|
 | `load_history` | Reads up to 5 earlier turns, rechecks every chunk behind them | 3 s | Treat as a new question and tell the user |
 | `rewrite` | Only when history exists (section 16), at most 200 output tokens | 1 call, 5 s | Search as typed |
-| `search` | Hybrid search, 50 chunks | 5 s, 2 retries | 503. Never answers without search |
+| `search` | Keyword and vector search at the same time, 50 chunks each | 5 s, 2 retries | 503. Never answers without search |
 | `check_access` | Second check | | Drop the chunk, log a security error |
-| `rerank` | Keep 12, at most 2 per document | 3 s | Use the hybrid order and log it |
+| `merge` | Merge by place with keyword counted double, keep 24, at most 2 per document | | Plain code |
 | `answer` | One structured model call, at most 1,200 output tokens | 2 calls in total, 20 s each | One retry, then 503 |
 | `check_citations` | Plain code | | One new answer call, then refuse |
 | `save` | Stores the turn and actual cost | 2 s | Show the answer, warn that history wasn't saved |
@@ -353,12 +352,12 @@ Accepted: traffic from CloudFront to the load balancer, and from the chat to the
 | Part | Assumed tokens | Cost |
 |---|---|---|
 | Question embedding and search | | under $0.00001 |
-| Answer | 7,000 in, 600 out | $0.0014 |
+| Answer | 12,000 in, 600 out | $0.0022 |
 | Rewrite, follow-ups only | 2,000 in, 100 out | $0.0004 |
-| **App total** | | **about $0.0015, or $0.002 for a follow-up** |
+| **App total** | | **about $0.0023, or $0.0027 for a follow-up** |
 | Judge: correctness, and completeness with one call per fact (5 facts) | 4,700 in, 125 out | $0.0031 |
-| Judge: faithfulness | 7,000 in, 600 out | $0.0055 |
-| **Evaluated question** | | **$0.0046, or $0.010 with faithfulness** |
+| Judge: faithfulness | 12,000 in, 600 out | $0.0086 |
+| **Evaluated question** | | **$0.0054, or $0.014 with faithfulness** |
 
 ### Per stage
 Model costs include a 50% margin for retries and longer answers.
@@ -369,16 +368,16 @@ Model costs include a 50% margin for retries and longer answers.
 | 2 | Contract tests, five-item load, one test call per model | $0.10 |
 | 3 | Embed up to 40M tokens ($0.80), load 0.6 GB ($0.12), margin | $1.20 |
 | 4 | Searches only | $0.10 |
-| 5 | Ten runs of 20, with faithfulness | $3.00 |
+| 5 | Ten runs of 20, with faithfulness | $4.20 |
 | 6 | Local chat sessions, at most $0.50 | $0.50 |
-| 7 | Four runs of 100 (one with faithfulness, one judged BM25), follow-up tests | $4.00 |
+| 7 | Four runs of 100 (one with faithfulness, one judged BM25), follow-up tests | $4.90 |
 | 8 | Rehearsal: 12 hours hosted ($1.70), a few questions | $1.90 |
-| 9 | One run of 400 ($2.80), 18 hours hosted ($2.50), questions | $5.40 |
+| 9 | One run of 400 ($3.20), 18 hours hosted ($2.50), questions | $5.80 |
 | All | Image storage, logs, table | $0.40 |
-| | **Planned total** | **$16.60** |
-| | **Reserve** | **$8.40** |
+| | **Planned total** | **$19.10** |
+| | **Reserve** | **$5.90** |
 
-The judge figures assume short prompts, and 800-token chunks would raise the answer cost by about a quarter. Both are re-estimated from real token counts after Stage 3.
+These figures assume 24 chunks. With 12, an answer costs about $0.0014 and the planned total is $16.60. Stage 5 compares both and replaces the estimates with real token counts.
 
 **Hosting** is an API task (2 CPUs, 4 GB), a chat task (half a CPU, 1 GB), the load balancer and two IPs: about $0.14 an hour. Total hosting is capped at **30 hours, or $4.20**.
 
@@ -396,7 +395,7 @@ config/        access.yaml, users.yaml, prices.yaml, settings.yaml
 src/rag/
   data/        select, normalize, label, chunk
   index/       embed, load, resync
-  search/      search and access filter (only S3 Vectors queries), rerank
+  search/      search, merge and access filter (only S3 Vectors queries)
   answer/      graph, prompts, citation check
   models/      Bedrock client, spending guard
   api/         FastAPI, token check, limits
@@ -412,7 +411,6 @@ docs/
 |---|---|
 | `langchain-aws`, `langgraph` | Search, model calls, flow |
 | `fastapi`, `streamlit` with Authlib, `pyjwt` | API, chat and sign-in, token check |
-| `onnxruntime`, `tokenizers` | Reranker on CPU, without PyTorch, for a small image |
 | `bm25s` | Free local chunk-size test and the fake search |
 | `boto3`, `pydantic`, `typer` | AWS, data checks, command line |
 
@@ -430,7 +428,7 @@ docs/
 | 9 | Chat and API in two tasks, API private | Both in one task | A break-in to the chat can't reach the data | About $0.75 more over 30 hours |
 | 10 | Fargate behind CloudFront | App Runner; one EC2 server | Private entry point, no server to patch | More parts, and the load balancer costs money when idle |
 | 11 | Cognito locally too | A separate local login | One login path to test | Local use needs internet |
-| 12 | Small reranker on CPU | Bedrock reranker; none | No cost per question | Uses CPU; may be slow |
+| 12 | No reranker; 24 chunks | Small reranker on CPU; Bedrock reranker | At 24 chunks the reranker added nothing ([comparison](SEARCH_COMPARISON.md)) | The model reads more text for each answer |
 | 13 | English text analyzer | Standard analyzer | Matches "running" with "run" | Can't be changed without a new index |
 | 14 | DynamoDB for history and limits | PostgreSQL | No server, almost free | Only simple lookups |
 | 15 | Loading is a command run by hand | Queue and workers | Right size for 26,000 files | Not automatic |
@@ -444,7 +442,7 @@ docs/
 | 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5 tests real questions | Try `low` reasoning, then MiniMax M2.5 |
 | 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
 | 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
-| 7 | Reranker speed on 2 ARM CPUs | Stage 4, on the laptop; Stage 8, in the container | Rerank 25 chunks, or drop it |
+| 7 | Is a reranker worth its delay? | Stage 4: **no**, dropped | |
 | 8 | Are there enough model requests per minute on a new account? | Stage 2: **yes for Nemotron and DeepSeek**, 10,000 a minute each. Titan allows 6,000 requests and 300,000 tokens a minute, so embedding everything takes about 2 hours | Slow down evaluation runs |
 | 9 | Do Streamlit's connections stay open through CloudFront and the load balancer? | Stage 8 | Raise the timeouts |
 | 10 | Does `infra/app` destroy cleanly, including CloudFront's own network parts? | Stage 8 | Write the extra steps into the runbook before Stage 9 |
@@ -507,9 +505,9 @@ Only the smallest version is built. Costs are rough. They assume each active use
 
 | Simultaneous users | Expected bottleneck | Change | Monthly cost | Trigger |
 |---|---|---|---|---|
-| 10 (2 questions a minute) | None | As built | $140 ($100 hosting, $35 models) | |
-| 100 (20 a minute) | Reranker CPU | 2-4 API tasks; move the per-minute limit to DynamoDB | $600 | CPU over 60%, or p95 over 15 s |
-| 1,000 (200 a minute) | Model request limits, reranker | 10 or more API tasks, higher Bedrock limits, answer cache keyed by access groups | $4,000-5,000 | Throttling over 1% |
+| 10 (2 questions a minute) | None | As built | $150 ($100 hosting, $50 models) | |
+| 100 (20 a minute) | API CPU | 2-4 API tasks; move the per-minute limit to DynamoDB | $770 | CPU over 60%, or p95 over 15 s |
+| 1,000 (200 a minute) | Model request limits | 10 or more API tasks, higher Bedrock limits, answer cache keyed by access groups | $6,000-7,000 | Throttling over 1% |
 
 | Documents | Expected bottleneck | Change | Embedding, once | Index per month | Trigger |
 |---|---|---|---|---|---|
@@ -517,7 +515,7 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | 512K (1.5M chunks) | Loading time | Parallel loading | $14 | about $1 | Loading takes over 2 hours |
 | 5M (15M chunks) | Search speed and quality, re-sync | Queue and workers; split indexes by group | $135 | about $10 | Search p95 over 1 s, or lower recall |
 
-S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md), so its limits are not the first problem. Stage 8 replaces the guess about the reranker with a measurement.
+S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md), so its limits are not the first problem.
 
 ## 18. What differs from the design notes
 | Design notes | Now | Why |
@@ -525,7 +523,7 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | Gemma 4 31B | Nemotron 3 Super | Gemma 4 isn't on the standard Bedrock API |
 | Hidden documents never loaded | About 5% loaded | Real leak tests; Han's choice |
 | Sofia Ivanova, Jordan Blake | Ethan Park, Rohan Mehta | They have personal Drive files |
-| Best 8 chunks, 3 per document | 12 chunks, 2 per document | Some questions need up to 10 documents |
+| Best 8 chunks, 3 per document | 24 chunks, 2 per document | Some questions need up to 10 documents, and 24 chunks hold 91.8% of the right ones |
 | Up to 3 days on AWS | 30 hours in total | Fits the budget |
 | Chat and API in one task | Two tasks | Containers in one task share AWS permissions |
 | `access_version` in each vector | Access hash in the manifest | Same purpose, less data |
@@ -568,7 +566,7 @@ Evaluation runs the same graph as the app, with both roles' groups and the `eval
 - **Search metrics** (Recall@10, MRR@10): group the 50 chunks by document, keep each document's best rank, then score the top 10 documents.
 - **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
-- **Final 400:** search metrics for BM25, hybrid, and hybrid with reranking. Answers and judging for the frozen setup only.
+- **Final 400:** search metrics for BM25, vector and hybrid. Answers and judging for the frozen setup only.
 - **Judge check:** Han's own marks on 20 answers in Stage 5 and 20 in Stage 7.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
 - **Speed targets,** confirmed after Stage 5: median under 6 seconds, p95 under 15.
