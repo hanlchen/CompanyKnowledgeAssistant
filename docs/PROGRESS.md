@@ -8,8 +8,8 @@
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
 | 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
 | 4 Hybrid search and reranking | Approved | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | 2026-12-25 |
-| 5 Answers and evaluation (20 questions) | Waiting for Han | [#7](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/7) | |
-| 6 Access, API and chat | Not started | | |
+| 5 Answers and evaluation (20 questions) | Approved | [#7](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/7) | 2026-12-25 |
+| 6 Access, API and chat | Waiting for Han | [#8](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/8) | |
 | 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
 | 8 AWS app stack and rehearsal | Not started | | |
 | 9 Final score, demo and teardown | Not started | | |
@@ -29,4 +29,7 @@
 - Stage 4: the chatbot uses `hybrid`, then `rerank`, both in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
 - Stage 5: `rag.answer.graph.build` answers one question: `hybrid`, `rerank`, `read_more`, answer, check citations. `keep` is only used to compare searches. Results and causes are in `docs/ANSWER_RESULTS.md`.
 - Search tests must check that the passage with the answer is read, not only the right document.
+- Stage 6: `uv run rag paid chat --approve-usd <amount>` runs the API and the chat on the laptop, at most $0.50 a session. It needs `.streamlit/secrets.toml`, which Han writes with `infra/base/write_login_file.sh`. Never print that file.
+- To stop a chat that runs in the background, send its process a normal stop signal, or its cost isn't recorded.
+- The API takes one question at a time and has no `conversation_id` yet. Stage 7 adds history and follow-ups.
 - Stage 7 must split the large runs or tighten the guard's worst case. As it is, the run of 400 would be refused.

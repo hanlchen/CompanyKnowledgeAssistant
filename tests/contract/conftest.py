@@ -20,9 +20,9 @@ def aws() -> boto3.Session:
     return boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def one_session_at_a_time() -> Iterator[None]:
-    """Two sessions would delete each other's items, because they share one index."""
+    """For tests that write to the test index. Two sessions would delete each other's items."""
     with (Path(tempfile.gettempdir()) / "rag-contract-tests.lock").open("w") as file:
         fcntl.flock(file, fcntl.LOCK_EX)
         yield

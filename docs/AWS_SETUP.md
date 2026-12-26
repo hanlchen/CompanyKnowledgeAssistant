@@ -55,10 +55,16 @@ The script asks for each password twice. Nothing shows while you type.
 bash set_passwords.sh
 ```
 
-## 6. Changing a search index
+## 6. Save the chat's sign-in settings
+```
+bash write_login_file.sh
+```
+This writes `.streamlit/secrets.toml` on your laptop. It holds the login secret, so Git ignores it. Run it again if the login client changes.
+
+## 7. Changing a search index
 Never change an existing index: AWS refuses the update. Add a new name to `indexes` in `infra/base/variables.tf`, apply, load the data, switch to it, then remove the old name and apply again.
 
-## 7. Look at the model limits
+## 8. Look at the model limits
 ```
 aws service-quotas list-service-quotas --service-code bedrock --profile rag-admin --output table --query "Quotas[?contains(QuotaName, 'Nemotron 3 Super') || contains(QuotaName, 'DeepSeek V3.2') || contains(QuotaName, 'Titan Text Embeddings V2')].[QuotaName,Value]"
 ```

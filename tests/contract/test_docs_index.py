@@ -88,3 +88,48 @@ def test_asking_for_a_barred_document_by_id_gives_nothing(
         some = Random(2).sample(allowed, 60)  # noqa: S311
         # An allowed document comes back whole, or this proves nothing.
         assert list(pool.map(ask, some)) == [len(split(d, 500)) for d in some]
+
+
+KINDS = {
+    "the other role's documents": lambda d, role: OTHER[role] in d.allowed_groups,
+    "the other person's mailbox and files": lambda d, role: OTHER_PERSON[role] in d.allowed_groups,
+    "a stranger's mailbox": lambda d, _: d.access_rule == "someone else's mailbox",
+    "a stranger's Drive file": lambda d, _: d.access_rule == "someone else's Drive file",
+    "marked restricted": lambda d, _: d.access_rule == "marked restricted",
+    "a hidden folder": lambda d, _: (
+        "hidden" in d.allowed_groups
+        and (d.access_rule.endswith("folder") or d.access_rule == "no rule")
+    ),
+}
+OTHER = {"engineer": "sales", "sales": "engineering"}
+OTHER_PERSON = {"engineer": "user:rohan_mehta", "sales": "user:ethan_park"}
+
+
+@pytest.mark.parametrize("what", list(KINDS))
+@pytest.mark.parametrize("search", ["keyword", "vector", "hybrid"])
+@pytest.mark.parametrize("role", list(OTHER))
+def test_no_leaks_by_kind(
+    aws: boto3.Session, documents: dict[str, Document], role: str, search: str, what: str
+) -> None:
+    scope: Scope = SCOPES[role]
+    barred = [d for d in documents.values() if KINDS[what](d, role)]
+    assert barred and all(scope.groups.isdisjoint(d.allowed_groups) for d in barred)
+    index = S3VectorsIndex(aws.client("s3vectors"), "rag-vectors", "docs-v1")
+    store = VectorStore(DATA / "vectors.sqlite")
+
+    def leaks(document: Document) -> list[str]:
+        chunk, _ = split(document, 500)[0]
+        hits = index.query(
+            where=scope.filter(),
+            text=None if search == "vector" else document.title[:1000],
+            vector=None if search == "keyword" else store.get(chunk.text).tolist(),
+            limit=DEPTH,
+        )
+        groups = [documents[hit.chunk.doc_id].allowed_groups for hit in hits]
+        return [
+            hit.chunk.key for hit, g in zip(hits, groups, strict=True) if scope.groups.isdisjoint(g)
+        ]
+
+    with ThreadPoolExecutor(12) as pool:
+        some = Random(3).sample(barred, min(15, len(barred)))  # noqa: S311
+        assert [key for found in pool.map(leaks, some) for key in found] == []

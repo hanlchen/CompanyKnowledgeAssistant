@@ -13,3 +13,4 @@ results/raw/
 *.tfvars
 infra/*/backend.tf
 .claude/settings.local.json
+.streamlit/secrets.toml

@@ -38,7 +38,7 @@ resource "aws_cognito_user_pool_client" "local" {
   allowed_oauth_scopes                 = ["openid", "profile"]
   supported_identity_providers         = ["COGNITO"]
   callback_urls                        = ["http://localhost:8501/oauth2callback"]
-  logout_urls                          = ["http://localhost:8501"]
+  logout_urls                          = ["http://localhost:8501/oauth2callback"] # Where Streamlit returns to.
   explicit_auth_flows                  = ["ALLOW_REFRESH_TOKEN_AUTH"]
   prevent_user_existence_errors        = "ENABLED"
   id_token_validity                    = 60

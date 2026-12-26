@@ -1,4 +1,4 @@
-stage: 5 # Written next to each paid run in docs/COSTS.md.
+stage: 6 # Written next to each paid run in docs/COSTS.md.
 region: us-east-2
 profile: rag-dev
 models:
@@ -10,3 +10,4 @@ search:
   index: docs-v1
   chunk_tokens: 500
   overlap: rules
+table: rag

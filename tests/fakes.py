@@ -4,17 +4,20 @@ They prove our code, not how AWS behaves. Contract tests do that from Stage 2.
 """
 
 import hashlib
+import json
 import math
 import re
 import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from typing import Any, get_args
+from decimal import Decimal
+from typing import Any
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from rag.api.login import InvalidTokenError, NoRoleError, Role, User
+from rag.api.limits import LimitError
+from rag.api.login import SignedTokens, User
 from rag.models.interface import ModelReply
 from rag.search.interface import Chunk, Filter, SearchHit
 
@@ -161,20 +164,32 @@ class LocalLogin:
         return jwt.encode(claims | changes, self._key, algorithm="RS256")
 
     def verify(self, token: str) -> User:
-        try:
-            claims = jwt.decode(
-                token,
-                self._key.public_key(),
-                algorithms=["RS256"],
-                issuer=self.issuer,
-                audience=self.audience,
-                options={"require": ["exp", "iss", "aud", "sub"]},
-            )
-        except jwt.InvalidTokenError as error:
-            raise InvalidTokenError(str(error)) from error
-        if claims.get("token_use") != "id":
-            raise InvalidTokenError("Not an ID token")
-        roles = [group for group in claims.get("cognito:groups", []) if group in get_args(Role)]
-        if len(roles) != 1:
-            raise NoRoleError
-        return User(claims["sub"], claims["cognito:username"], roles[0])
+        """The real check, with our own key instead of Cognito's."""
+        key = self._key.public_key()
+        return SignedTokens(self.issuer, self.audience, lambda _: key).verify(token)
+
+
+class EverythingModel:
+    """The worst model for keeping secrets: it repeats all it was shown, and cites all of it."""
+
+    def complete(
+        self, *, system: str, prompt: str, schema: Mapping[str, Any], max_output_tokens: int
+    ) -> ModelReply:
+        shown = prompt.partition("The chunks end here.")[0]
+        ids = re.findall(r'<chunk id="(c\d+)"', shown)
+        claim = {"text": shown, "chunk_ids": ids, "conflict": False}
+        return ModelReply(json.dumps({"answerable": True, "claims": [claim]}), 100, 10)
+
+
+class MemoryLimits:
+    def __init__(self, questions: int = 1000) -> None:
+        self._left = questions
+        self.spent: list[Decimal] = []
+
+    def take(self, user_id: str) -> None:
+        if self._left == 0:
+            raise LimitError("Questions a day")
+        self._left -= 1
+
+    def settle(self, dollars: Decimal) -> None:
+        self.spent.append(dollars)
