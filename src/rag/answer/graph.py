@@ -14,7 +14,7 @@ from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
 from rag.search.rerank import rerank
-from rag.search.search import KEPT, hybrid, read_more
+from rag.search.search import DEPTH, KEPT, hybrid, keep, read_more, search
 
 CALLS = 2
 """The most answer calls for one question."""
@@ -96,8 +96,13 @@ def build(
     reranker: ChatModel,
     model: ChatModel,
     limit: int = KEPT,
+    keyword_only: bool = False,
 ) -> Any:  # noqa: ANN401
-    """The graph for one user. No step can change the scope, because it isn't in the state."""
+    """The graph for one user. No step can change the scope, because it isn't in the state.
+
+    `keyword_only` is the simple setup we compare with: the best keyword chunks, straight to the
+    answer. The app never uses it.
+    """
 
     def timed(name: str, step: Callable[[State], State]) -> Callable[[State], State]:
         def run(state: State) -> State:
@@ -108,13 +113,19 @@ def build(
         return run
 
     def do_search(state: State) -> State:
+        if keyword_only:
+            return {"hits": search(index, scope, text=state["question"], limit=DEPTH), "calls": 0}
         question, vector = state["question"], embed(state["question"])
         return {"hits": hybrid(index, scope, question, vector), "vector": vector, "calls": 0}
 
     def do_rerank(state: State) -> State:
+        if keyword_only:
+            return {}
         return {"hits": rerank(reranker, state["question"], state["hits"])}
 
     def do_read(state: State) -> State:
+        if keyword_only:
+            return {"hits": keep(state["hits"], limit)}
         return {"hits": read_more(index, scope, state["vector"], state["hits"], limit)}
 
     def do_answer(state: State) -> State:

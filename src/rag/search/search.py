@@ -18,7 +18,7 @@ RRF_K = 60
 DEPTH = 100
 """Chunks from each search. S3 Vectors returns 100 at most."""
 DOCUMENTS = 20
-KEPT = 36
+KEPT = 24
 PER_DOCUMENT = 2
 """Only for comparing searches. The chatbot uses `read_more`."""
 FULL_DOCUMENTS = 5

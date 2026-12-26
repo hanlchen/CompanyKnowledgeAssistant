@@ -1,5 +1,27 @@
 # Answer results
 
+## 100 development questions
+Answered by Nemotron 3 Super and judged by DeepSeek v3.2, over 25,722 documents. The 20 starter questions below are among them.
+
+| | **24 chunks (used)** | 36 chunks | Target |
+|---|---|---|---|
+| Correct | **84%** | 82% | at least 80% |
+| Confidently wrong (answered, but not correct) | **9%** | 13% | at most 10% |
+| Headline score, without the 2 high-level questions | **78%** | 75% | |
+| Statements supported by the source they cite | **93%** | 91% | |
+| "Not found" questions refused | **4 of 4** | 4 of 4 | at least 3 of 4 |
+| Refused although the answer exists | 7 of 96 | **5 of 96** | |
+| Cost per question | **$0.0031** | $0.0037 | |
+
+Results are in `results/answers`: `dev-1` and `dev-36`.
+
+- **The judge:** a separate Claude agent marked 20 of the 80 new answers, 12 of them failures. It agreed with DeepSeek on 18. Over both checks that is 38 of 40.
+- **Why 16 failed:** in 9 the right document was never read, in 4 the answer was wrong or incomplete, in 2 the chatbot refused with the right documents in front of it, and 1 needed counting.
+- **Weakest type:** semantic questions, which describe something without naming it: 17 of 25 correct.
+- **Runs differ:** between the two runs, 10 questions changed between correct and incorrect. A difference of 2 points means little.
+- The search settings were chosen with these questions, so the 400 held-back questions give the fair score.
+
+## 20 starter questions (Stage 5)
 20 starter questions, answered by Nemotron 3 Super and judged by DeepSeek v3.2, over 25,722 documents.
 
 | | 12 chunks | 24 chunks | **24 chunks, reading more of the best documents** |
@@ -14,15 +36,15 @@
 
 Results are in `results/answers`: `starter-12-first`, `starter-24-first` and `starter-24`. Each has a readable `-scored.md`.
 
-## What changed
+### What changed
 In 8 of the first 10 failures, the chatbot had found the right document but not read a passage with the answer. It read at most 2 chunks of a document. Now it reads up to 6 chunks of each of the 5 best documents, then the best chunk of others.
 
 On the 94 development questions that have a right document, the passage with the answer is now read for 87% of the expected facts, up from 63%. The right document is read slightly less often: 88.6% instead of 92.6%. The passage figure is an estimate that matches facts to passages by shared words (`results/experiments/read-more.json`).
 
-## Is the judge right?
+### Is the judge right?
 A separate Claude agent marked the first 24-chunk answers without seeing the scores. It agreed with DeepSeek on **20 of 20**. Neither has checked the newest answers against a second marker.
 
-## The five that still fail
+### The five that still fail
 | Question | Cause | What happened |
 |---|---|---|
 | `qst_0450` | Question type | Asks for a count across 8 documents. Search brings only some of them, so the chatbot said 4. It should say it can't count |
@@ -33,12 +55,12 @@ A separate Claude agent marked the first 24-chunk answers without seeing the sco
 
 In all five, the chatbot gave a wrong or incomplete answer with a real source, instead of saying it wasn't sure.
 
-## Limits
+### Limits
 - One question is worth 5 points, and the order from the reranker changes a little between runs. A second run could differ by a question or two.
 - The change was designed after looking at these 20 failures, so 15 of 20 probably flatters it. Stage 7 uses 80 other questions.
 - "Correct" compares the answer with the expected one. It doesn't measure how clearly it is written. Some answers are very short, such as "100ms".
 
-## Five citations to check
+### Five citations to check
 | Question | Command |
 |---|---|
 | `qst_0068` | `uv run rag data show dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054` |

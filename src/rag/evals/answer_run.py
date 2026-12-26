@@ -50,9 +50,10 @@ def answer_one(
     model: ChatModel,
     price: Price,
     limit: int,
+    keyword_only: bool = False,
 ) -> Row:
     ranking, answering = Meter(reranker, price), Meter(model, price)
-    graph = build(index, scope, embed, ranking, answering, limit)
+    graph = build(index, scope, embed, ranking, answering, limit, keyword_only)
     row: Row = {"question_id": question["question_id"]}
     try:
         state = graph.invoke({"question": question["question"]})

@@ -414,7 +414,10 @@ SETS = {"starter": STARTER, "dev": DEVELOPMENT}
 
 @paid.command("answer")
 def answer_questions(
-    approve_usd: Approval = None, questions_from: QuestionSet = "dev", name: RunName = "dev"
+    approve_usd: Approval = None,
+    questions_from: QuestionSet = "dev",
+    name: RunName = "dev",
+    keyword_only: Annotated[bool, typer.Option(help="The simple setup we compare with.")] = False,
 ) -> None:
     """Answer a set of questions, and write a sheet to mark. Gives no scores."""
     from rag.evals.answer_run import answer_all, answer_one, likely_answer_cost, save, sheet
@@ -439,7 +442,9 @@ def answer_questions(
         model = _answer_model(settings, session, allowance, 20)
 
         def one(question: dict[str, Any]) -> dict[str, Any]:
-            return answer_one(question, index, scope, store.get, reranker, model, price, KEPT)
+            return answer_one(
+                question, index, scope, store.get, reranker, model, price, KEPT, keyword_only
+            )
 
         rows = answer_all(questions, one)
         setup = {
@@ -449,6 +454,7 @@ def answer_questions(
             "models": settings["models"],
             "chunks": KEPT,
             "questions": questions_from,
+            "keyword_only": keyword_only,
         }
         save(ANSWERS / f"{name}.json", {"setup": setup, "answers": rows})
         save(ANSWERS / f"{name}.md", sheet(questions, rows))
