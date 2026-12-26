@@ -136,10 +136,13 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 |---|---|---|---|
 | Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question, search question, answer, tokens, cost, and the key and content hash of every chunk the model saw | 7 days |
 | Answer | `USER#<sub>` / `ANSWER#<trace ID>` | Refusal reason, cited chunk keys, cost, seconds and the rating. No text | 7 days |
+| Cached reply | `CACHE#<fingerprint of the whole prompt>` / `REPLY` | The model's reply | 1 day |
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
 | App budget | `APP` / `SPEND#<date>` | Dollars reserved and spent | 30 days |
 
 Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit is kept in memory, which is enough for one API task.
+
+**Cache:** a repeated question skips Nemotron if it would read exactly the same text. The key covers the question, every passage, the rules and the model. Search and both access checks still run each time. So after any change to a document that was read, to its access, or to what the search finds, the old reply is no longer found. Refusals and broken replies aren't cached, and test runs don't use the cache. Only the same wording counts as the same question: matching similar questions could give the answer to a different one.
 
 ### Re-sync
 Re-sync compares the new files with the manifest, in this order:

@@ -558,13 +558,14 @@ def chat(approve_usd: Approval = None) -> None:
 
     from rag.api.answers import TableAnswers
     from rag.api.app import Services, create_app
+    from rag.api.cache import CachedModel, TableReplies, is_an_answer
     from rag.api.limits import TableLimits
     from rag.api.login import cognito
     from rag.logs import start_logging
     from rag.models.bedrock import TitanEmbedder, bedrock_client
     from rag.models.warmup import warm_chat
     from rag.search.access import load_users
-    from rag.search.rerank import TIMEOUT
+    from rag.search.rerank import TIMEOUT, usable
     from rag.search.s3_vectors import S3VectorsIndex
 
     if not LOGIN.exists():
@@ -589,6 +590,7 @@ def chat(approve_usd: Approval = None) -> None:
             allowance=allowance,
         )
         table = session.client("dynamodb", config=quick)
+        replies, answerer = TableReplies(table, settings["table"]), models["answer"]
         services = Services(
             login=cognito(issuer, login["client_id"]),
             users=load_users(CONFIG),
@@ -596,8 +598,12 @@ def chat(approve_usd: Approval = None) -> None:
                 session.client("s3vectors", config=quick), place["bucket"], place["index"]
             ),
             embed=embedder.embed,
-            reranker=_answer_model(settings, session, allowance, TIMEOUT),
-            model=_answer_model(settings, session, allowance, 20),
+            reranker=CachedModel(
+                _answer_model(settings, session, allowance, TIMEOUT), answerer, replies, usable
+            ),
+            model=CachedModel(
+                _answer_model(settings, session, allowance, 20), answerer, replies, is_an_answer
+            ),
             price=prices[models["answer"]],
             limits=TableLimits(table, settings["table"]),
             answers=TableAnswers(table, settings["table"]),

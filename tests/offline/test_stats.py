@@ -24,7 +24,7 @@ def test_the_numbers() -> None:
     rows = [
         answered(),
         answered(refused="not in the documents", answer_calls=2, time="2026-12-27T01:00:00"),
-        answered(reranked=False),
+        answered(reranked=False, cached=True),
         {"event": "request failed"},
         {"event": "request refused", "code": "limit_reached"},
         *(rated("a", True), rated("a", False), rated("b", True), rated("c", True)),
@@ -34,6 +34,7 @@ def test_the_numbers() -> None:
     total = summary(read_log(log))
     assert (total["answered"], total["refused"], total["failed"]) == (3, 1, 1)
     assert (total["reranking_failed"], total["asked_twice"], total["limit_reached"]) == (1, 1, 1)
+    assert total["cached"] == 1
     assert (total["helpful"], total["not_helpful"]) == (1, 1)  # Only the last rating counts.
     assert total["dollars"] == 0.009 and total["dollars_per_question"] == 0.003
     assert total["dollars_by_day"] == {"2026-12-26": 0.006, "2026-12-27": 0.003}

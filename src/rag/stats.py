@@ -49,6 +49,7 @@ def summary(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         "reranking_failed": sum(
             not row["reranked"] and "answer" in row["seconds"] for row in answered
         ),
+        "cached": sum(row.get("cached", False) for row in answered),
         "asked_twice": sum(row["answer_calls"] > 1 for row in answered),
         "seconds": seconds,
         "dollars": round(dollars, 6),
@@ -81,6 +82,7 @@ def warnings(total: Mapping[str, Any]) -> list[str]:
 
 def show(total: Mapping[str, Any]) -> str:
     lines = [f"Questions answered: {total['answered']}, of which refused: {total['refused']}"]
+    lines += [f"Answered from the cache: {total['cached']}"]
     lines += [f"Failed: {total['failed']}. Stopped by a limit: {total['limit_reached']}"]
     lines += [f"Reranking failed: {total['reranking_failed']}. Asked twice: {total['asked_twice']}"]
     lines += [f"Thumbs up: {total['helpful']}. Thumbs down: {total['not_helpful']}"]

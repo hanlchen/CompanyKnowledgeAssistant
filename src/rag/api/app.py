@@ -188,7 +188,8 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
         reranker, model = (Meter(m, services.price) for m in (services.reranker, services.model))
         graph = build(services.index, scope, services.embed, reranker, model)
         # If this fails, the amount set aside stays: AWS may have billed the call.
-        state = graph.invoke({"question": question})
+        # Extra spaces shouldn't make it another question for the cache.
+        state = graph.invoke({"question": " ".join(question.split())})
         result: Result = state["result"]
         dollars = reranker.cost + model.cost
         services.limits.settle(dollars)
@@ -209,6 +210,7 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
             sources=len(result.sources),
             reranked=any(usable(reply.text) for reply in reranker.replies),
             answer_calls=state["calls"],
+            cached=bool(model.replies) and not any(r.input_tokens for r in model.replies),
             input_tokens=sum(r.input_tokens for m in (reranker, model) for r in m.replies),
             output_tokens=sum(r.output_tokens for m in (reranker, model) for r in m.replies),
             usd=float(dollars),
