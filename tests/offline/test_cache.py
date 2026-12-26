@@ -13,6 +13,7 @@ from fakes import (
     HashEmbedder,
     LocalLogin,
     MemoryAnswers,
+    MemoryHistory,
     MemoryIndex,
     MemoryLimits,
     ScriptedModel,
@@ -56,12 +57,21 @@ class App:
         price = Price(Decimal(1), Decimal(1))
         index = MemoryIndex(documents, self.embedder)
         embed = self.embedder.embed
-        parts = (index, embed, ranker, model, price, MemoryLimits(), MemoryAnswers())
+        parts = (
+            index,
+            embed,
+            ranker,
+            model,
+            price,
+            MemoryLimits(),
+            MemoryAnswers(),
+            MemoryHistory(),
+        )
         client = TestClient(create_app(Services(LOGIN, USERS, *parts)))
         headers = {"Authorization": f"Bearer {LOGIN.issue(role, [role])}"}
         reply = client.post("/chat", json={"question": question}, headers=headers)
         assert reply.status_code == 200
-        return {k: v for k, v in reply.json().items() if k != "trace_id"}
+        return {k: v for k, v in reply.json().items() if k not in ("trace_id", "conversation_id")}
 
 
 class Memory:

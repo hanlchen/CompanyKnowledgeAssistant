@@ -5,9 +5,10 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
+from hashlib import sha256
 
 from rag.search.access import Scope
-from rag.search.interface import SearchHit, SearchIndex
+from rag.search.interface import Chunk, SearchHit, SearchIndex
 
 log = logging.getLogger(__name__)
 
@@ -131,3 +132,12 @@ def read_more(
         hit for chosen in inside.values() for hit in sorted(chosen, key=lambda hit: hit.chunk.key)
     ]
     return [*result, *(hit for doc_id, hit in first.items() if doc_id not in inside)][:limit]
+
+
+def fingerprint(chunk: Chunk) -> str:
+    return sha256(chunk.text.encode()).hexdigest()
+
+
+def readable(index: SearchIndex, scope: Scope, keys: Sequence[str]) -> dict[str, str]:
+    """The fingerprint today of each of these chunks that the user may still read."""
+    return {chunk.key: fingerprint(chunk) for chunk in index.read(keys) if scope.allows(chunk)}

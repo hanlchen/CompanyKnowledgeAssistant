@@ -1,0 +1,212 @@
+"""Follow-up questions: the rewrite, and that an old answer never outlives the user's access."""
+
+import json
+from collections.abc import Sequence
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fakes import (
+    EverythingModel,
+    HashEmbedder,
+    LocalLogin,
+    MemoryAnswers,
+    MemoryHistory,
+    MemoryIndex,
+    MemoryLimits,
+    ScriptedModel,
+)
+from fastapi.testclient import TestClient
+
+from rag.answer.followup import TURNS, Turn, rewrite
+from rag.api.app import GONE, Services, create_app
+from rag.models.interface import ModelReply, ModelUnavailableError
+from rag.models.spending import Price
+from rag.search.access import load_users
+from rag.search.interface import Chunk
+from rag.search.search import fingerprint
+
+LOGIN = LocalLogin()
+USERS = load_users(Path(__file__).parents[2] / "config")
+TURN = Turn("What does PR 18449 do?", 'It adds the "KMS circuit breaker" for ENG-4824.')
+
+
+def reply(question: str, standalone: bool = False) -> str:
+    return json.dumps({"standalone": standalone, "question": question})
+
+
+def test_the_first_question_needs_no_model() -> None:
+    assert rewrite(ScriptedModel([]), "Who approved it?", []) == "Who approved it?"
+
+
+def test_a_follow_up_is_rewritten() -> None:
+    model = ScriptedModel([reply('Who approved PR 18449, the "KMS circuit breaker"?')])
+    new = rewrite(model, "Who approved it?", [TURN])
+    assert new == 'Who approved PR 18449, the "KMS circuit breaker"?'
+    assert "What does PR 18449 do?" in model.prompts[0]
+
+
+def test_only_the_last_turns_are_shown() -> None:
+    model = ScriptedModel([reply("x", standalone=True)])
+    rewrite(model, "x", [Turn(f"question-{n}.", "a") for n in range(TURNS + 1)])
+    assert "question-0." not in model.prompts[0] and "question-1." in model.prompts[0]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        reply("Who approved PR 18449?", standalone=True),
+        reply("Who approved PR 1844?"),  # Part of a number is another number.
+        reply("Who approved ENG-4825?"),
+        reply('Who approved the "KMS breaker"?'),
+        reply("Who approved PR 18449 in 2024?"),
+        reply(" "),
+        reply("x" * 1001),
+        "not json",
+        '{"question": "Who?"}',
+        ModelUnavailableError("down"),
+    ],
+)
+def test_on_any_doubt_the_question_stays_as_typed(bad: str | Exception) -> None:
+    assert rewrite(ScriptedModel([bad]), "Who approved it?", [TURN]) == "Who approved it?"
+
+
+def test_an_apostrophe_is_not_a_quote() -> None:
+    new = "What is the team's plan and the user's role in ENG-4824?"
+    assert rewrite(ScriptedModel([reply(new)]), "And the plan?", [TURN]) == new
+
+
+def doc(name: str, text: str, group: str = "company") -> Chunk:
+    return Chunk(f"{name}#0001", name, name, f"{name}\n{text}", "slack", "general", (group,))
+
+
+SECRET = doc("deal", "The Bluebird price is 900 euros.", "sales")
+RULE = doc("rule", "The travel limit is 50 euros.")
+
+
+class Rewriter:
+    """Also stands in for the reranker, whose bad reply only means the search order is kept."""
+
+    def __init__(self) -> None:
+        self.next = "x"
+        self.prompts: list[str] = []
+
+    def complete(self, *, system: str, prompt: str, **_: Any) -> ModelReply:  # noqa: ANN401
+        if "Earlier turns:" not in prompt:
+            return ModelReply("{}", 1, 1)
+        self.prompts.append(prompt)
+        return ModelReply(reply(self.next), 10, 1)
+
+
+class Chats:
+    """The API over documents that can change between two questions."""
+
+    def __init__(self, embedder: HashEmbedder) -> None:
+        self.embedder, self.rewriter, self.history = embedder, Rewriter(), MemoryHistory()
+        self.limits = MemoryLimits()
+        self.documents(SECRET, RULE)
+
+    def documents(self, *chunks: Chunk) -> None:
+        index = MemoryIndex(chunks, self.embedder)
+        price = Price(Decimal(1), Decimal(1))
+        parts = (index, self.embedder.embed, self.rewriter, EverythingModel(), price)
+        services = Services(LOGIN, USERS, *parts, self.limits, MemoryAnswers(), self.history)
+        self.client = TestClient(create_app(services))
+
+    def headers(self, role: str) -> dict[str, str]:
+        return {"Authorization": f"Bearer {LOGIN.issue(role, [role])}"}
+
+    def ask(self, role: str, question: str, conversation: str | None = None) -> Any:  # noqa: ANN401
+        body = {"question": question, "conversation_id": conversation}
+        return self.client.post("/chat", json=body, headers=self.headers(role))
+
+    def open(self, role: str, conversation: str) -> Any:  # noqa: ANN401
+        return self.client.get(f"/conversations/{conversation}", headers=self.headers(role))
+
+
+@pytest.fixture
+def chats(embedder: HashEmbedder) -> Chats:
+    return Chats(embedder)
+
+
+def test_a_conversation(chats: Chats) -> None:
+    first = chats.ask("sales", "What is the Bluebird price?").json()
+    assert not chats.rewriter.prompts
+    chats.rewriter.next = "Who set the Bluebird price?"
+    second = chats.ask("sales", "Who set it?", first["conversation_id"]).json()
+    assert second["conversation_id"] == first["conversation_id"]
+    assert "900 euros" in chats.rewriter.prompts[0]
+    turns = chats.history.saved["id-sales", first["conversation_id"]]
+    assert [(t.question, t.searched) for t in turns] == [
+        ("What is the Bluebird price?", "What is the Bluebird price?"),
+        ("Who set it?", "Who set the Bluebird price?"),
+    ]
+    shown = chats.open("sales", first["conversation_id"]).json()["turns"]
+    assert [turn["question"] for turn in shown] == ["What is the Bluebird price?", "Who set it?"]
+    assert all(turn["available"] for turn in shown)
+
+
+def test_nobody_can_use_or_open_another_users_conversation(chats: Chats) -> None:
+    conversation = chats.ask("sales", "What is the Bluebird price?").json()["conversation_id"]
+    for got in (chats.ask("engineer", "Who?", conversation), chats.open("engineer", conversation)):
+        assert got.status_code == 404 and "Bluebird" not in got.text
+    missing = "c_" + "0" * 16
+    assert chats.ask("sales", "Who?", missing).status_code == 404
+    assert chats.open("sales", missing).status_code == 404
+    assert chats.ask("sales", "Who?", "c_1#").status_code == 422
+    assert chats.client.get(f"/conversations/{conversation}").status_code == 401
+    assert not chats.rewriter.prompts
+
+
+CHANGES: dict[str, Sequence[Chunk]] = {
+    "deleted": [RULE],
+    "no longer allowed": [replace(SECRET, allowed_groups=("hr",)), RULE],
+    "edited": [replace(SECRET, text="deal\nThe Bluebird price is secret."), RULE],
+}
+
+
+@pytest.mark.parametrize("change", CHANGES)
+def test_an_answer_is_gone_when_its_document_changed(chats: Chats, change: str) -> None:
+    conversation = chats.ask("sales", "What is the Bluebird price?").json()["conversation_id"]
+    chats.rewriter.next = "Is 900 euros over the travel limit?"
+    chats.ask("sales", "Is that over the travel limit?", conversation)
+    chats.documents(*CHANGES[change])
+    chats.rewriter.prompts.clear()
+    third = chats.ask("sales", "Why?", conversation)
+    assert "900" not in third.text and "900" not in "".join(chats.rewriter.prompts)
+    shown = chats.open("sales", conversation)
+    assert "900" not in shown.text
+    turns = shown.json()["turns"]
+    assert [turn["answer"] for turn in turns[:2]] == [GONE, GONE]
+    assert turns[1]["question"] == "Is that over the travel limit?"  # The user's own words stay.
+    assert turns[2]["available"]
+
+
+def test_a_turn_remembers_the_documents_behind_earlier_turns(chats: Chats) -> None:
+    """The second question is searched with a fact from the deal, so it depends on the deal too."""
+    chats.documents(SECRET)
+    conversation = chats.ask("sales", "What is the Bluebird price?").json()["conversation_id"]
+    chats.documents(SECRET, RULE)
+    turns = chats.history.saved["id-sales", conversation]
+    assert set(turns[0].seen) == {SECRET.key}
+    # An older document, still readable, that the second search doesn't find.
+    other = doc("other", "Nothing in common.", "sales")
+    turns[0] = replace(turns[0], seen={other.key: fingerprint(other)})
+    chats.documents(other, *(doc(f"d{n:02}", "euros travel limit") for n in range(30)))
+    chats.rewriter.next = "Is 900 euros over the travel limit?"
+    chats.ask("sales", "Is that over the limit?", conversation)
+    assert turns[1].searched == "Is 900 euros over the travel limit?"
+    assert other.key in turns[1].seen and len(turns[1].seen) > 1
+
+
+def test_the_app_works_without_its_history(chats: Chats) -> None:
+    class Down(MemoryHistory):
+        def add(self, *_: Any) -> None:  # noqa: ANN401
+            raise RuntimeError
+
+    chats.history = Down()
+    chats.documents(SECRET, RULE)
+    answer = chats.ask("sales", "What is the Bluebird price?")
+    assert answer.status_code == 200 and answer.json()["conversation_id"] is None

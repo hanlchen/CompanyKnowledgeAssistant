@@ -48,6 +48,8 @@ def _add(old: dict[str, float], new: dict[str, float]) -> dict[str, float]:
 
 class State(TypedDict, total=False):
     question: str
+    typed: str | None
+    """The question before it was rewritten, if it was."""
     vector: Sequence[float]
     hits: list[SearchHit]
     draft: Answer | None
@@ -133,7 +135,9 @@ def build(
         try:
             reply = model.complete(
                 system=SYSTEM,
-                prompt=write_prompt(state["question"], chunks, state.get("problem")),
+                prompt=write_prompt(
+                    state["question"], chunks, state.get("problem"), state.get("typed")
+                ),
                 schema=Answer.model_json_schema(),
                 max_output_tokens=MAX_OUTPUT,
             )

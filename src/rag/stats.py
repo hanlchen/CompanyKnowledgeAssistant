@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-STEPS = ("search", "rerank", "read", "answer", "total")
+STEPS = ("rewrite", "search", "rerank", "read", "answer", "total")
 SLOW, DAILY_DOLLARS = 15.0, 0.40
 FAILED, REFUSED, UNHELPFUL = 0.05, 0.30, 0.20
 ENOUGH = 20

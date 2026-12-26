@@ -9,6 +9,7 @@ import streamlit as st
 
 API = os.environ.get("RAG_API_URL", "http://localhost:8000")
 MESSAGES = {
+    404: "This conversation has ended. Ask again to start a new one.",
     403: "This account has no access. Ask an administrator.",
     422: "This question can't be used. Try a shorter one, up to 1,000 characters.",
     429: "The question limit is reached. Wait a minute. If it still doesn't work, try tomorrow.",
@@ -58,6 +59,10 @@ def show(answer: dict[str, Any]) -> None:
     st.feedback("thumbs", key=f"rating-{trace_id}", on_change=rate, args=(trace_id,))
 
 
+def start_again() -> None:
+    st.session_state["turns"], st.session_state["conversation"] = [], None
+
+
 def main() -> None:
     st.set_page_config(page_title="Company knowledge assistant")
     st.title("Company knowledge assistant")
@@ -74,10 +79,11 @@ def main() -> None:
     if st.session_state.get("owner") != st.user["sub"]:
         st.session_state.clear()
         st.session_state["owner"] = st.user["sub"]
-        st.session_state["turns"] = []
+        start_again()
 
     with st.sidebar:
         st.text(f"Signed in as {st.user['cognito:username']}")
+        st.button("New conversation", on_click=start_again)
         st.button("Sign out", on_click=st.logout)
         st.caption("You only get answers from documents you may see. Check the sources.")
 
@@ -92,14 +98,21 @@ def main() -> None:
     st.chat_message("user").text(question)
     with st.chat_message("assistant"):
         with st.spinner("Searching and checking the sources…"):
-            status, reply = call("chat", st.user.tokens["id"], {"question": question})
+            status, reply = call(
+                "chat",
+                st.user.tokens["id"],
+                {"question": question, "conversation_id": st.session_state["conversation"]},
+            )
         if status == 200:
+            st.session_state["conversation"] = reply["conversation_id"]
             st.session_state["turns"].append((question, reply))
             st.rerun()
         elif status == 401:
             st.session_state.clear()
             st.logout()
         else:
+            if status == 404:
+                st.session_state["conversation"] = None
             st.error(MESSAGES.get(status, TRY_AGAIN))
 
 

@@ -559,6 +559,7 @@ def chat(approve_usd: Approval = None) -> None:
     from rag.api.answers import TableAnswers
     from rag.api.app import Services, create_app
     from rag.api.cache import CachedModel, TableReplies, is_an_answer
+    from rag.api.history import TableHistory
     from rag.api.limits import TableLimits
     from rag.api.login import cognito
     from rag.logs import start_logging
@@ -612,6 +613,7 @@ def chat(approve_usd: Approval = None) -> None:
             price=prices[models["answer"]],
             limits=TableLimits(table, settings["table"]),
             answers=TableAnswers(table, settings["table"]),
+            history=TableHistory(table, settings["table"]),
         )
         start_logging(CHAT_LOG)
         # The chat gets nothing that could reach AWS, as on AWS itself.

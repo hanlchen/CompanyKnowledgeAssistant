@@ -18,6 +18,7 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from rag.api.answers import Saved
+from rag.api.history import SavedTurn
 from rag.api.limits import LimitError
 from rag.api.login import SignedTokens, User
 from rag.models.interface import ModelReply
@@ -93,6 +94,9 @@ class MemoryIndex:
         scores = rankings[0] if len(rankings) == 1 else self._merge(rankings)
         best = sorted(scores, key=lambda key: (-scores[key], key))[:limit]
         return [SearchHit(self._chunks[key], scores[key]) for key in best]
+
+    def read(self, keys: Sequence[str]) -> list[Chunk]:
+        return [self._chunks[key] for key in keys if key in self._chunks]
 
     def _by_text(self, text: str, keys: list[str]) -> dict[str, float]:
         k1, b = 1.2, 0.75
@@ -209,3 +213,14 @@ class MemoryAnswers:
             return False
         self.saved[user_id, trace_id]["helpful"] = helpful
         return True
+
+
+class MemoryHistory:
+    def __init__(self) -> None:
+        self.saved: dict[tuple[str, str], list[SavedTurn]] = {}
+
+    def add(self, user_id: str, conversation_id: str, turn: SavedTurn) -> None:
+        self.saved.setdefault((user_id, conversation_id), []).append(turn)
+
+    def read(self, user_id: str, conversation_id: str) -> list[SavedTurn]:
+        return list(self.saved.get((user_id, conversation_id), []))

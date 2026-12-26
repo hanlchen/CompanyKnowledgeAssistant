@@ -19,8 +19,10 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints
 from starlette.exceptions import HTTPException
 
 from rag import logs
+from rag.answer.followup import TURNS, Turn, rewrite
 from rag.answer.graph import REFUSAL, Result, build
 from rag.api.answers import Answers, Saved
+from rag.api.history import History, SavedTurn, still_fine
 from rag.api.limits import LimitError, Limits
 from rag.api.login import InvalidTokenError, NoRoleError, TokenVerifier, User
 from rag.models.interface import ChatModel
@@ -29,6 +31,7 @@ from rag.models.spending import Price, SpendingError
 from rag.search.access import AccessError, user_scope
 from rag.search.interface import Chunk, SearchIndex
 from rag.search.rerank import usable
+from rag.search.search import fingerprint
 
 log = logging.getLogger("rag.api")
 LONGEST_QUESTION = 1000
@@ -52,6 +55,11 @@ class Services:
     price: Price
     limits: Limits
     answers: Answers
+    history: History
+
+
+CONVERSATION = r"^c_[0-9a-f]{16}$"
+GONE = "This answer is no longer available."
 
 
 class Question(BaseModel):
@@ -61,6 +69,8 @@ class Question(BaseModel):
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=LONGEST_QUESTION),
     ]
+    conversation_id: Annotated[str, StringConstraints(pattern=CONVERSATION)] | None = None
+    """None starts a new conversation."""
 
 
 class Rating(BaseModel):
@@ -87,10 +97,23 @@ class SourceOut(BaseModel):
 
 
 class AnswerOut(BaseModel):
+    conversation_id: str | None
+    """None if a new conversation couldn't be saved."""
     trace_id: str
     answerable: bool
     answer: list[StatementOut]
     sources: list[SourceOut]
+
+
+class TurnOut(BaseModel):
+    question: str
+    answer: str
+    available: bool
+
+
+class ConversationOut(BaseModel):
+    conversation_id: str
+    turns: list[TurnOut]
 
 
 class ApiError(Exception):
@@ -113,12 +136,19 @@ def _source(n: int, chunk: Chunk) -> SourceOut:
     )
 
 
-def _answer_out(trace_id: str, result: Result) -> AnswerOut:
+def _answer_out(conversation_id: str | None, trace_id: str, result: Result) -> AnswerOut:
     """Every refusal looks the same, so it can't hint that a hidden document exists."""
     if not result.statements:
         refusal = StatementOut(text=REFUSAL, citations=[], conflict=False)
-        return AnswerOut(trace_id=trace_id, answerable=False, answer=[refusal], sources=[])
+        return AnswerOut(
+            conversation_id=conversation_id,
+            trace_id=trace_id,
+            answerable=False,
+            answer=[refusal],
+            sources=[],
+        )
     return AnswerOut(
+        conversation_id=conversation_id,
         trace_id=trace_id,
         answerable=True,
         answer=[
@@ -185,19 +215,37 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
         logs.event(log, "request failed", logging.ERROR, error=type(error).__name__)
         return ApiError(503, "try_again")
 
-    def answer(user: User, question: str, trace_id: str) -> AnswerOut:
+    def earlier(user: User, conversation_id: str) -> list[SavedTurn]:
+        turns = services.history.read(user.id, conversation_id)
+        if not turns:
+            raise ApiError(404, "not_found")
+        return turns
+
+    def answer(user: User, typed: str, conversation_id: str | None, trace_id: str) -> AnswerOut:
         start = perf_counter()
         scope = user_scope(user, services.users)
+        turns = earlier(user, conversation_id)[-TURNS:] if conversation_id else []
         services.limits.take(user.id)
-        reranker, model = (Meter(m, services.price) for m in (services.reranker, services.model))
+        # The rewriter is the reranker's model, with the same short time limit.
+        rewriter, reranker, model = (
+            Meter(m, services.price) for m in (services.reranker, services.reranker, services.model)
+        )
+        # Extra spaces shouldn't make it another question for the cache.
+        question = searched = " ".join(typed.split())
+        steps: dict[str, float] = {}
+        if turns:
+            fine = still_fine(services.index, scope, turns)
+            turns = [turn for turn, ok in zip(turns, fine, strict=True) if ok]
+            searched = rewrite(rewriter, question, [Turn(t.searched, t.answer) for t in turns])
+            steps["rewrite"] = perf_counter() - start
+        rewritten = searched != question
         graph = build(services.index, scope, services.embed, reranker, model)
         # If this fails, the amount set aside stays: AWS may have billed the call.
-        # Extra spaces shouldn't make it another question for the cache.
-        state = graph.invoke({"question": " ".join(question.split())})
+        state = graph.invoke({"question": searched, "typed": question if rewritten else None})
         result: Result = state["result"]
-        dollars = reranker.cost + model.cost
+        dollars = rewriter.cost + reranker.cost + model.cost
         services.limits.settle(dollars)
-        seconds = {step: round(value, 3) for step, value in state["seconds"].items()}
+        seconds = {step: round(s, 3) for step, s in (steps | state["seconds"]).items()}
         seconds["total"] = round(perf_counter() - start, 3)
         try:
             cited = [chunk.key for chunk in result.sources]
@@ -205,6 +253,17 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
             services.answers.save(user.id, trace_id, saved)
         except Exception as error:  # The answer is still good. It just can't be rated.
             logs.event(log, "answer not saved", logging.ERROR, error=type(error).__name__)
+        seen = {hit.chunk.key: fingerprint(hit.chunk) for hit in state["hits"]}
+        if rewritten:
+            # The rewritten question may hold facts from the earlier answers.
+            seen = {key: text for turn in turns for key, text in turn.seen.items()} | seen
+        try:
+            place = conversation_id or f"c_{token_hex(8)}"
+            services.history.add(user.id, place, SavedTurn(question, searched, result.text, seen))
+            conversation_id = place
+        except Exception as error:  # The next question just can't refer to this one.
+            logs.event(log, "turn not saved", logging.ERROR, error=type(error).__name__)
+        meters = (rewriter, reranker, model)
         logs.event(
             log,
             "answered",
@@ -215,28 +274,60 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
             reranked=any(usable(reply.text) for reply in reranker.replies),
             answer_calls=state["calls"],
             cached=bool(model.replies) and not any(r.input_tokens for r in model.replies),
-            input_tokens=sum(r.input_tokens for m in (reranker, model) for r in m.replies),
-            output_tokens=sum(r.output_tokens for m in (reranker, model) for r in m.replies),
+            follow_up=bool(steps),
+            rewritten=rewritten,
+            input_tokens=sum(r.input_tokens for m in meters for r in m.replies),
+            output_tokens=sum(r.output_tokens for m in meters for r in m.replies),
             usd=float(dollars),
             seconds=seconds,
         )
-        return _answer_out(trace_id, result)
+        return _answer_out(conversation_id, trace_id, result)
 
     @app.post("/chat")
     async def chat(
         request: Request, user: Annotated[User, Depends(signed_in)], body: Question
     ) -> AnswerOut:
         work = asyncio.get_running_loop().run_in_executor(
-            pool, copy_context().run, answer, user, body.question, request.state.trace_id
+            pool,
+            copy_context().run,
+            answer,
+            user,
+            body.question,
+            body.conversation_id,
+            request.state.trace_id,
         )
         try:
             return await asyncio.wait_for(work, seconds)
+        except ApiError:
+            raise
         except AccessError:
             raise ApiError(403, "no_access") from None
         except (LimitError, SpendingError):
             raise ApiError(429, "limit_reached") from None
         except Exception as error:
             raise unavailable(request, error) from None
+
+    @app.get("/conversations/{conversation_id}")
+    def conversation(
+        request: Request, user: Annotated[User, Depends(signed_in)], conversation_id: str
+    ) -> ConversationOut:
+        try:
+            scope = user_scope(user, services.users)
+            turns = earlier(user, conversation_id)
+            fine = still_fine(services.index, scope, turns)
+        except ApiError:
+            raise
+        except AccessError:
+            raise ApiError(403, "no_access") from None
+        except Exception as error:
+            raise unavailable(request, error) from None
+        return ConversationOut(
+            conversation_id=conversation_id,
+            turns=[
+                TurnOut(question=t.question, answer=t.answer if ok else GONE, available=ok)
+                for t, ok in zip(turns, fine, strict=True)
+            ],
+        )
 
     @app.post("/feedback", status_code=204)
     def feedback(request: Request, user: Annotated[User, Depends(signed_in)], body: Rating) -> None:

@@ -17,6 +17,7 @@ from fakes import (
     HashEmbedder,
     LocalLogin,
     MemoryAnswers,
+    MemoryHistory,
     MemoryIndex,
     MemoryLimits,
     ScriptedModel,
@@ -48,7 +49,16 @@ def services(index: MemoryIndex, embedder: HashEmbedder) -> Services:
     model = EverythingModel()
     price = Price(Decimal(1), Decimal(1))
     return Services(
-        LOGIN, USERS, index, embedder.embed, model, model, price, MemoryLimits(), MemoryAnswers()
+        LOGIN,
+        USERS,
+        index,
+        embedder.embed,
+        model,
+        model,
+        price,
+        MemoryLimits(),
+        MemoryAnswers(),
+        MemoryHistory(),
     )
 
 
@@ -180,7 +190,7 @@ def test_every_refusal_looks_the_same(services: Services, embedder: HashEmbedder
     def refusal(changed: Services) -> dict[str, Any]:
         reply = ask(TestClient(create_app(changed)), "sales", "the secret budget cut")
         assert reply.status_code == 200
-        return {k: v for k, v in reply.json().items() if k != "trace_id"}
+        return {k: v for k, v in reply.json().items() if k not in ("trace_id", "conversation_id")}
 
     bad = json.dumps(
         {"answerable": True, "claims": [{"text": "x", "chunk_ids": ["c99"], "conflict": False}]}
@@ -334,7 +344,7 @@ def test_two_users_at_once_never_see_each_others_data(client: TestClient) -> Non
 
 def test_health_and_unknown_pages(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
-    for path in ("/docs", "/openapi.json", "/conversations/c_1"):
+    for path in ("/docs", "/openapi.json", "/conversations"):
         assert client.get(path).json()["error"] == "not_found"
 
 

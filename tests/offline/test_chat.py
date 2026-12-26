@@ -15,6 +15,7 @@ from fakes import (
     HashEmbedder,
     LocalLogin,
     MemoryAnswers,
+    MemoryHistory,
     MemoryIndex,
     MemoryLimits,
 )
@@ -57,6 +58,7 @@ def out(monkeypatch: pytest.MonkeyPatch, index: MemoryIndex, embedder: HashEmbed
                 price,
                 MemoryLimits(),
                 MemoryAnswers(),
+                MemoryHistory(),
             )
         )
     )
@@ -162,3 +164,27 @@ def test_thumbs(monkeypatch: pytest.MonkeyPatch, out: list[str]) -> None:
     page.chat_input[0].set_value("Bluebird pilot pricing").run()
     assert not page.exception
     assert sent[:3] == [(True, 204), (False, 204), (None, 204)]
+
+
+def test_follow_ups_stay_in_one_conversation(
+    monkeypatch: pytest.MonkeyPatch, out: list[str]
+) -> None:
+    sent: list[Any] = []
+    real = httpx.post
+
+    def post(url: str, **options: Any) -> httpx.Response:  # noqa: ANN401
+        reply = real(url, **options)
+        sent.append((options["json"]["conversation_id"], reply.json().get("conversation_id")))
+        return reply
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(streamlit, "user", SignedIn("sales"))
+    page = AppTest.from_file(str(CHAT)).run()
+    page.chat_input[0].set_value("Bluebird pilot pricing").run()
+    page.chat_input[0].set_value("Who set it?").run()
+    next(b for b in page.button if b.label == "New conversation").click().run()
+    assert "Bluebird" not in texts(page)
+    page.chat_input[0].set_value("Router restart").run()
+    assert not page.exception
+    assert sent[0][0] is None and sent[1] == (sent[0][1], sent[0][1])
+    assert sent[2][0] is None and sent[2][1] != sent[0][1]
