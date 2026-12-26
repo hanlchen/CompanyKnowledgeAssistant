@@ -523,6 +523,7 @@ def chat(approve_usd: Approval = None) -> None:
     """Run the API and the chat window on this laptop until Ctrl + C."""
     import logging
     import os
+    import signal
     import subprocess
     import sys
     import tomllib
@@ -581,6 +582,8 @@ def chat(approve_usd: Approval = None) -> None:
             [sys.executable, "-m", "streamlit", "run", str(CHAT)],
             env=safe | {"RAG_API_URL": "http://localhost:8000"},
         )
+        # Any way of stopping must still record the cost.
+        signal.signal(signal.SIGTERM, signal.default_int_handler)
         typer.echo("Open http://localhost:8501. Press Ctrl + C here to stop.")
         try:
             uvicorn.run(create_app(services), host="localhost", port=8000, log_level="warning")
