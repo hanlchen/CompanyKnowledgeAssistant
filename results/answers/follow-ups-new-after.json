@@ -1,0 +1,2681 @@
+{
+ "setup": {
+  "commit": "f3c178f",
+  "models": {
+   "answer": "nvidia.nemotron-super-3-120b",
+   "judge": "deepseek.v3.2",
+   "embedding": "amazon.titan-embed-text-v2:0"
+  },
+  "chunks": 24
+ },
+ "all": {
+  "turns": 38,
+  "errors": 0,
+  "correct": [
+   35,
+   38
+  ],
+  "correct_from_the_right_document": [
+   35,
+   38
+  ],
+  "correct_follow_ups": [
+   22,
+   25
+  ],
+  "follow_ups_from_the_right_document": [
+   22,
+   25
+  ],
+  "follow_ups_rewritten": [
+   24,
+   25
+  ],
+  "standalone_left_as_typed": [
+   3,
+   3
+  ],
+  "document_found_as_typed": [
+   5,
+   24
+  ],
+  "document_found_as_searched": [
+   23,
+   24
+  ],
+  "usd": 0.119961
+ },
+ "answers": [
+  {
+   "question_id": "streaming outage, turn 1",
+   "refused": null,
+   "answer": "Root cause: an unintended change to a per-connection TTL/keepalive config combined with an edge buffer write-stall bug in the streaming proxy, which caused head-of-line stalls and backlog amplification under normal traffic spikes.",
+   "statements": [
+    {
+     "text": "Root cause: an unintended change to a per-connection TTL/keepalive config combined with an edge buffer write-stall bug in the streaming proxy, which caused head-of-line stalls and backlog amplification under normal traffic spikes.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0003",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0004",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0007",
+    "dsid_9fba953437834c4f911212f610b9c0e1#0001",
+    "dsid_9fba953437834c4f911212f610b9c0e1#0002",
+    "dsid_9fba953437834c4f911212f610b9c0e1#0003",
+    "dsid_9fba953437834c4f911212f610b9c0e1#0004",
+    "dsid_9fba953437834c4f911212f610b9c0e1#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0003",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.89,
+    "rerank": 0.45,
+    "read": 0.12,
+    "answer": 0.94,
+    "total": 2.4
+   },
+   "tokens": [
+    10763,
+    80
+   ],
+   "usd": 0.00280395,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What was the root cause of the hosted streaming API outage on 2026-04-25?",
+   "searched": "What was the root cause of the hosted streaming API outage on 2026-04-25?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "streaming outage, turn 2",
+   "refused": null,
+   "answer": "23 enterprise tenants saw visible error rates",
+   "statements": [
+    {
+     "text": "23 enterprise tenants saw visible error rates",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0003",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0001",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0002",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0003",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0004",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0005",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0001",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0002",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0003",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0004",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0005",
+    "dsid_51aeb206f28e4cbc96d192903f0fc612#0006",
+    "dsid_435cad0792724366b528c170af9c5a20#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.4,
+    "read": 0.11,
+    "answer": 0.59,
+    "total": 1.26
+   },
+   "tokens": [
+    10975,
+    40
+   ],
+   "usd": 0.0030191,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "How many enterprise tenants saw errors?",
+   "searched": "How many enterprise tenants saw errors in the hosted streaming API outage on 2026-04-25?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "streaming outage, turn 3",
+   "refused": null,
+   "answer": "01:55 UTC",
+   "statements": [
+    {
+     "text": "01:55 UTC",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_cb832015570543bf87a3c64042017ad4#0001",
+    "dsid_cb832015570543bf87a3c64042017ad4#0002",
+    "dsid_cb832015570543bf87a3c64042017ad4#0003",
+    "dsid_cb832015570543bf87a3c64042017ad4#0004",
+    "dsid_cb832015570543bf87a3c64042017ad4#0005",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0004",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0005",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0007",
+    "dsid_97992c0043184c7b9c10ed2106482ae1#0001",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0001",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0002",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0003",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0004",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0005",
+    "dsid_424b102bb9454ebba61e2c0fd3175835#0006"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.46,
+    "rerank": 0.51,
+    "read": 0.11,
+    "answer": 0.53,
+    "total": 1.61
+   },
+   "tokens": [
+    10840,
+    38
+   ],
+   "usd": 0.0030269,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "When was the config change made that they rolled back?",
+   "searched": "When was the config change made that they rolled back in the hosted streaming API outage on 2026-04-25?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "streaming outage, turn 4",
+   "refused": null,
+   "answer": "~11% of streaming sessions experienced repeated 5xx (502/504) immediately",
+   "statements": [
+    {
+     "text": "~11% of streaming sessions experienced repeated 5xx (502/504) immediately",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0003",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0001",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0002",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0003",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0004",
+    "dsid_caf6901f8b1247239d03b36b261f154b#0005",
+    "dsid_1bd63ef1951a46c4ba0d49506f853bbc#0001",
+    "dsid_1bd63ef1951a46c4ba0d49506f853bbc#0002",
+    "dsid_1bd63ef1951a46c4ba0d49506f853bbc#0003",
+    "dsid_1bd63ef1951a46c4ba0d49506f853bbc#0004",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.29,
+    "rerank": 0.62,
+    "read": 0.1,
+    "answer": 0.81,
+    "total": 1.82
+   },
+   "tokens": [
+    10941,
+    54
+   ],
+   "usd": 0.00309575,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "What share of streaming sessions failed?",
+   "searched": "What share of streaming sessions failed in the hosted streaming API outage on 2026-04-25?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "joint demo, turn 1",
+   "refused": null,
+   "answer": "Kyoto prefers a one-page LOA rather than a full PO for trials.",
+   "statements": [
+    {
+     "text": "Kyoto prefers a one-page LOA rather than a full PO for trials.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_182c34ee62c54118b48c1390e77cd3ba#0002",
+     "title": "Priority handshake: APAC SI co-sell demo backstop and license check",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0001",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0002",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0003",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0004",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0005",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0001",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0002",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0003",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0004",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0005",
+    "dsid_aaa1708a1bd4466d8188a6ab607e93df#0006",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0001",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0003",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0004",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0005",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0006",
+    "dsid_c9de68ad3bc142659debac64d5c8e83d#0007",
+    "dsid_63ea5ce921714a4e9a0b3d684a9aeb3c#0001",
+    "dsid_63ea5ce921714a4e9a0b3d684a9aeb3c#0002",
+    "dsid_63ea5ce921714a4e9a0b3d684a9aeb3c#0003",
+    "dsid_63ea5ce921714a4e9a0b3d684a9aeb3c#0004",
+    "dsid_0309c5e2b60344fe9f0ee77ef5c1cc90#0001",
+    "dsid_0309c5e2b60344fe9f0ee77ef5c1cc90#0002",
+    "dsid_0309c5e2b60344fe9f0ee77ef5c1cc90#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.89,
+    "rerank": 0.69,
+    "read": 0.11,
+    "answer": 0.93,
+    "total": 2.62
+   },
+   "tokens": [
+    10644,
+    47
+   ],
+   "usd": 0.00300205,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "For the co-sell demo with Kyoto Logistics, what does Kyoto prefer for trials instead of a full purchase order?",
+   "searched": "For the co-sell demo with Kyoto Logistics, what does Kyoto prefer for trials instead of a full purchase order?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "joint demo, turn 2",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0001",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0002",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0003",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0004",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0005",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0001",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0002",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0003",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0004",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0005",
+    "dsid_68dba9198f7e4f49b6f0abebfb2bf337#0008",
+    "dsid_b889a4198fa346aaa198fe02cb8652eb#0001",
+    "dsid_b889a4198fa346aaa198fe02cb8652eb#0002",
+    "dsid_4347c3f2af4f4ebfbe657000a59c76bd#0001",
+    "dsid_4347c3f2af4f4ebfbe657000a59c76bd#0002",
+    "dsid_4347c3f2af4f4ebfbe657000a59c76bd#0003",
+    "dsid_d102fdfddf314027b550f977021cf291#0001",
+    "dsid_d102fdfddf314027b550f977021cf291#0002",
+    "dsid_db8e72c0514241e8806e24b7e47d262d#0001",
+    "dsid_4a115cdbc95540e0a04aac2261f62232#0001",
+    "dsid_a3fabe5dd75f4ac090c450715085c0c0#0001",
+    "dsid_6d262813acd240a6bf8e740fcab90e1a#0002",
+    "dsid_8438ef8572b6402b8efcbc6cdcaca8a2#0005",
+    "dsid_cdddefbf93b74d7dad5405a8c31089d7#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.18,
+    "rerank": 1.09,
+    "read": 0.11,
+    "answer": 0.42,
+    "total": 1.8
+   },
+   "tokens": [
+    11831,
+    13
+   ],
+   "usd": 0.0033284,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which date did the partner choose for it?",
+   "searched": "Which date did the partner choose for the one-page LOA for trials with Kyoto Logistics?",
+   "alone": false,
+   "correct": false,
+   "proven": false
+  },
+  {
+   "question_id": "joint demo, turn 3",
+   "refused": null,
+   "answer": "Akira (me) will run the SI portion",
+   "statements": [
+    {
+     "text": "Akira (me) will run the SI portion",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_182c34ee62c54118b48c1390e77cd3ba#0002",
+     "title": "Priority handshake: APAC SI co-sell demo backstop and license check",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0001",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0002",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0003",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0004",
+    "dsid_182c34ee62c54118b48c1390e77cd3ba#0005",
+    "dsid_d102fdfddf314027b550f977021cf291#0001",
+    "dsid_d102fdfddf314027b550f977021cf291#0002",
+    "dsid_b889a4198fa346aaa198fe02cb8652eb#0001",
+    "dsid_b889a4198fa346aaa198fe02cb8652eb#0002",
+    "dsid_4a115cdbc95540e0a04aac2261f62232#0001",
+    "dsid_4a115cdbc95540e0a04aac2261f62232#0002",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0001",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0002",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0003",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0004",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0005",
+    "dsid_81aafa3d90364de38ac47277fad70f04#0006",
+    "dsid_cdddefbf93b74d7dad5405a8c31089d7#0002",
+    "dsid_7c049d5e3aee42e584d412e8e50f5d3b#0002",
+    "dsid_e413165d16fc4097b468639563a420b5#0005",
+    "dsid_68530d464ae049c28eddbe30d6ac168c#0001",
+    "dsid_ab14ca7029e344999d9e832d24939cae#0004",
+    "dsid_ae99ff339c8c493dbcedf851dce5e79a#0005",
+    "dsid_c44b267a535945058395b12bf933510e#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.28,
+    "rerank": 0.77,
+    "read": 0.1,
+    "answer": 0.99,
+    "total": 2.14
+   },
+   "tokens": [
+    11340,
+    42
+   ],
+   "usd": 0.0031221,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Who runs their portion?",
+   "searched": "Who runs their portion for the one-page LOA for trials with Kyoto Logistics?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "precision modes, turn 1",
+   "refused": null,
+   "answer": "The three modes of the precision toggle are: strict (fp32 only), balanced (fp16 with strict validators), and aggressive (fp16/int8 allowed once warmed).",
+   "statements": [
+    {
+     "text": "The three modes of the precision toggle are: strict (fp32 only), balanced (fp16 with strict validators), and aggressive (fp16/int8 allowed once warmed).",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+     "title": "PR 20311: Introduce \"safelock\" fast-path gating + precision toggle and KV-eviction safety for runtime",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_426ca69578a84dd4af512e5a2782086e#0001",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0003",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0004",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0005",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0006",
+    "dsid_1400062839f747889e0b8a2a5f7080ae#0001",
+    "dsid_1400062839f747889e0b8a2a5f7080ae#0002",
+    "dsid_1400062839f747889e0b8a2a5f7080ae#0003",
+    "dsid_1400062839f747889e0b8a2a5f7080ae#0004",
+    "dsid_1400062839f747889e0b8a2a5f7080ae#0005",
+    "dsid_bd3c54c7bf854d56ac114b85908af03d#0001",
+    "dsid_bd3c54c7bf854d56ac114b85908af03d#0002",
+    "dsid_bd3c54c7bf854d56ac114b85908af03d#0003",
+    "dsid_bd3c54c7bf854d56ac114b85908af03d#0004",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0001",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0002",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0003",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0004",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0007",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0008",
+    "dsid_354dd965715341169460fe477713cb97#0001",
+    "dsid_354dd965715341169460fe477713cb97#0002",
+    "dsid_354dd965715341169460fe477713cb97#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.9,
+    "rerank": 0.86,
+    "read": 0.12,
+    "answer": 0.92,
+    "total": 2.8
+   },
+   "tokens": [
+    10745,
+    69
+   ],
+   "usd": 0.00288625,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What are the three modes of the precision toggle that came with safelock?",
+   "searched": "What are the three modes of the precision toggle that came with safelock?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "precision modes, turn 2",
+   "refused": null,
+   "answer": "runtime.enable_safelock",
+   "statements": [
+    {
+     "text": "runtime.enable_safelock",
+     "citations": [
+      1,
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+     "title": "PR 20311: Introduce \"safelock\" fast-path gating + precision toggle and KV-eviction safety for runtime",
+     "source": "github"
+    },
+    {
+     "key": "dsid_426ca69578a84dd4af512e5a2782086e#0006",
+     "title": "PR 20311: Introduce \"safelock\" fast-path gating + precision toggle and KV-eviction safety for runtime",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_426ca69578a84dd4af512e5a2782086e#0001",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0003",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0004",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0005",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0006",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0001",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0002",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0003",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0004",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0005",
+    "dsid_383d007d4500431995b9bff7bd8fb90e#0006",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0001",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0002",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0003",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0004",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0005",
+    "dsid_a0052805fc8c4c4382df79154fbb0659#0006",
+    "dsid_95a8c9d331f2441ca5174f98ea8fcfb1#0001",
+    "dsid_95a8c9d331f2441ca5174f98ea8fcfb1#0002",
+    "dsid_95a8c9d331f2441ca5174f98ea8fcfb1#0003",
+    "dsid_95a8c9d331f2441ca5174f98ea8fcfb1#0004",
+    "dsid_04c5727883c14c2baafa256dac459397#0001",
+    "dsid_04c5727883c14c2baafa256dac459397#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.67,
+    "read": 0.12,
+    "answer": 0.63,
+    "total": 1.57
+   },
+   "tokens": [
+    10618,
+    42
+   ],
+   "usd": 0.0028225499999999996,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which feature flag controls it?",
+   "searched": "Which feature flag controls the precision toggle that came with safelock?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "precision modes, turn 3",
+   "refused": null,
+   "answer": "validator.mismatch_rate",
+   "statements": [
+    {
+     "text": "validator.mismatch_rate",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+     "title": "PR 20311: Introduce \"safelock\" fast-path gating + precision toggle and KV-eviction safety for runtime",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_426ca69578a84dd4af512e5a2782086e#0001",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0002",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0003",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0004",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0005",
+    "dsid_426ca69578a84dd4af512e5a2782086e#0006",
+    "dsid_9286251375b5459c98ec784f897c48c0#0001",
+    "dsid_9286251375b5459c98ec784f897c48c0#0002",
+    "dsid_04c5727883c14c2baafa256dac459397#0001",
+    "dsid_04c5727883c14c2baafa256dac459397#0002",
+    "dsid_04c5727883c14c2baafa256dac459397#0003",
+    "dsid_ba4f7419161b406d9c71acc034c9317b#0001",
+    "dsid_ba4f7419161b406d9c71acc034c9317b#0002",
+    "dsid_ba4f7419161b406d9c71acc034c9317b#0003",
+    "dsid_ba4f7419161b406d9c71acc034c9317b#0004",
+    "dsid_2480ea154acc40448c42006efaf5d729#0001",
+    "dsid_2480ea154acc40448c42006efaf5d729#0002",
+    "dsid_2480ea154acc40448c42006efaf5d729#0003",
+    "dsid_2480ea154acc40448c42006efaf5d729#0004",
+    "dsid_2480ea154acc40448c42006efaf5d729#0006",
+    "dsid_2480ea154acc40448c42006efaf5d729#0009",
+    "dsid_f0f1d1b0d5b2486fafdb9f7de7fe2615#0004",
+    "dsid_3dca6d60ab2d48bbb7427c7ce4967e51#0003",
+    "dsid_5ea263264a204e408bde5eeadf4f1f1a#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.45,
+    "read": 0.11,
+    "answer": 0.69,
+    "total": 1.4
+   },
+   "tokens": [
+    11128,
+    37
+   ],
+   "usd": 0.00300665,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which metric shows the mismatches?",
+   "searched": "Which metric shows the mismatches for the precision toggle that came with safelock?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "call summaries, turn 1",
+   "refused": null,
+   "answer": "aiming 2-3s summary latency after transcription job completes",
+   "statements": [
+    {
+     "text": "aiming 2-3s summary latency after transcription job completes",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+     "title": "Revvy Insights",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0002",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0001",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0002",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0003",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0004",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0006",
+    "dsid_d224dff72ea1408db5386633a110f6e8#0007",
+    "dsid_5d2dd4f2b244446882ac7947213ac11c#0001",
+    "dsid_5d2dd4f2b244446882ac7947213ac11c#0002",
+    "dsid_5d2dd4f2b244446882ac7947213ac11c#0003",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0001",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0002",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0004",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0005",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0007",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0008",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0002",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0003",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0004",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0005",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0007",
+    "dsid_9fcaaeb583f64538a8bbe5747862a05b#0009",
+    "dsid_22cf75c2a0ec4786ad7d32374a05cfaf#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.86,
+    "rerank": 0.76,
+    "read": 0.11,
+    "answer": 0.96,
+    "total": 2.69
+   },
+   "tokens": [
+    11830,
+    45
+   ],
+   "usd": 0.00311225,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What summary latency does Revvy Insights want after transcription?",
+   "searched": "What summary latency does Revvy Insights want after transcription?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "call summaries, turn 2",
+   "refused": null,
+   "answer": "1000 calls/mo",
+   "statements": [
+    {
+     "text": "1000 calls/mo",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+     "title": "Revvy Insights",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0002",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0001",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0003",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0005",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0007",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0010",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0011",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0001",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0007",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0010",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0013",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0014",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0015",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0004",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0005",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0006",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0007",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0008",
+    "dsid_d20aa6f88f1c43ee855ea63f614dd02c#0009",
+    "dsid_d1306b2d3ad84a6389b658ad47a60279#0001",
+    "dsid_d1306b2d3ad84a6389b658ad47a60279#0002",
+    "dsid_d1306b2d3ad84a6389b658ad47a60279#0003",
+    "dsid_d1306b2d3ad84a6389b658ad47a60279#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.2,
+    "rerank": 0.68,
+    "read": 0.11,
+    "answer": 0.74,
+    "total": 1.73
+   },
+   "tokens": [
+    11572,
+    39
+   ],
+   "usd": 0.0032196499999999997,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How many calls do they have a month?",
+   "searched": "How many calls does Revvy Insights have a month?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "call summaries, turn 3",
+   "refused": null,
+   "answer": "Tom Alvarez",
+   "statements": [
+    {
+     "text": "Tom Alvarez",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+     "title": "Revvy Insights",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0002",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0001",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0003",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0007",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0010",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0013",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0015",
+    "dsid_4d2448a1cfd14cada6ceed1c44fa847b#0001",
+    "dsid_4d2448a1cfd14cada6ceed1c44fa847b#0002",
+    "dsid_e08cd8768f4e446fb1c51618c06a5d12#0001",
+    "dsid_e08cd8768f4e446fb1c51618c06a5d12#0002",
+    "dsid_3af840a03b81451cb53a3dee03ecad71#0001",
+    "dsid_3af840a03b81451cb53a3dee03ecad71#0002",
+    "dsid_3af840a03b81451cb53a3dee03ecad71#0003",
+    "dsid_711258ec78fc4fc896cca5b9a53d4b07#0001",
+    "dsid_5350aea7bf664a78bf3d5b355169898b#0001",
+    "dsid_81208556437644a0a4dedf168baf81b5#0001",
+    "dsid_9551f3e8d95a4a37ae02f132697b9563#0003",
+    "dsid_79bd10b8f4cc4e3fab678df1933a0f71#0002",
+    "dsid_6110510e68f542b288d5d71addf47c9c#0001",
+    "dsid_876882611e03422799785d8e1adc630d#0004",
+    "dsid_76a6ed65836744adb04043e68091ff9c#0001",
+    "dsid_8070af69c86043729725be92e3641188#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.18,
+    "rerank": 0.62,
+    "read": 0.11,
+    "answer": 0.96,
+    "total": 1.87
+   },
+   "tokens": [
+    10376,
+    34
+   ],
+   "usd": 0.00268365,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Who is the founder?",
+   "searched": "Who is the founder of Revvy Insights?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "call summaries, turn 4",
+   "refused": null,
+   "answer": "Revvy Insights needs us-east region",
+   "statements": [
+    {
+     "text": "Revvy Insights needs us-east region",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+     "title": "Revvy Insights",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0001",
+    "dsid_4331f37f2b8d4e2cb0f5c5719a033e2f#0002",
+    "dsid_876882611e03422799785d8e1adc630d#0001",
+    "dsid_876882611e03422799785d8e1adc630d#0002",
+    "dsid_876882611e03422799785d8e1adc630d#0004",
+    "dsid_876882611e03422799785d8e1adc630d#0005",
+    "dsid_876882611e03422799785d8e1adc630d#0007",
+    "dsid_876882611e03422799785d8e1adc630d#0009",
+    "dsid_b6076e09f7b94d4688666709a5efea08#0001",
+    "dsid_b6076e09f7b94d4688666709a5efea08#0002",
+    "dsid_b6076e09f7b94d4688666709a5efea08#0003",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0001",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0003",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0004",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0007",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0008",
+    "dsid_6d3e0fd1c48b466e9f5a4a5b0a1127a0#0009",
+    "dsid_0000f71c55b246a198703515a05074bf#0001",
+    "dsid_0000f71c55b246a198703515a05074bf#0003",
+    "dsid_0000f71c55b246a198703515a05074bf#0004",
+    "dsid_0000f71c55b246a198703515a05074bf#0007",
+    "dsid_0000f71c55b246a198703515a05074bf#0009",
+    "dsid_0000f71c55b246a198703515a05074bf#0010",
+    "dsid_e7dc193514a847dca1ba1d0ce6c33424#0008"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.37,
+    "read": 0.11,
+    "answer": 0.53,
+    "total": 1.17
+   },
+   "tokens": [
+    10765,
+    40
+   ],
+   "usd": 0.00301315,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which region do they need?",
+   "searched": "Which region does Revvy Insights need?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "new GPU, turn 1",
+   "refused": null,
+   "answer": "Reservations open 2026-04-06 09:00 UTC. Reservations open 2026-04-07 09:00 UTC.",
+   "statements": [
+    {
+     "text": "Reservations open 2026-04-06 09:00 UTC.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "Reservations open 2026-04-07 09:00 UTC.",
+     "citations": [
+      2
+     ],
+     "conflict": true
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+     "title": "dedicated h200 eu ap launch",
+     "source": "slack"
+    },
+    {
+     "key": "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+     "title": "announce h200 availability",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0002",
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0002",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0001",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0002",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0003",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0004",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0005",
+    "dsid_8ac3c5c4229b4c07a74959f0406891ed#0001",
+    "dsid_8ac3c5c4229b4c07a74959f0406891ed#0002",
+    "dsid_0767a662eacd463aaf0935750dba509e#0001",
+    "dsid_0767a662eacd463aaf0935750dba509e#0002",
+    "dsid_ca7fc7b494e04360a4126e2b40489591#0001",
+    "dsid_d277502862044952a8264f77acd9255d#0001",
+    "dsid_d70507daccd84be5817d8df6f4d7016e#0001",
+    "dsid_e7f4181fa461434ea44cc12817f033be#0001",
+    "dsid_3ab4d00190a1485da19d929f9f71bb5a#0001",
+    "dsid_23ba806c677c4fd0bbeec2bb439add4f#0001",
+    "dsid_d4a7c20f6eff4366b320766b72c98f15#0001",
+    "dsid_73979d5a536c4580810cfe32721eab84#0002",
+    "dsid_b2f579c663834edab3644edc7e5a4a09#0002",
+    "dsid_d5e8429642374263a8ad4001f9ef13a9#0001",
+    "dsid_fea46a1d06ff41afa2125de563dbca24#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.53,
+    "read": 0.11,
+    "answer": 0.86,
+    "total": 1.67
+   },
+   "tokens": [
+    13063,
+    95
+   ],
+   "usd": 0.00358775,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "When do reservations open for dedicated NVIDIA H200 80GB capacity in eu-central-1 and ap-south-1?",
+   "searched": "When do reservations open for dedicated NVIDIA H200 80GB capacity in eu-central-1 and ap-south-1?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "new GPU, turn 2",
+   "refused": null,
+   "answer": "List price set at 1.25x h100; reserved commit discounts apply as usual. pricing is a new SKU \u2014 list price will be 1.25x h100 baseline in the console; discounts apply per reserved commit. initial soft quota: 64 GPUs per org across both regions. For larger needs, escalate to capacity@redwood with expected commit size and duration. We'll enforce by reservation approval queue for first 30 days.",
+   "statements": [
+    {
+     "text": "List price set at 1.25x h100; reserved commit discounts apply as usual.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "pricing is a new SKU \u2014 list price will be 1.25x h100 baseline in the console; discounts apply per reserved commit.",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    },
+    {
+     "text": "initial soft quota: 64 GPUs per org across both regions. For larger needs, escalate to capacity@redwood with expected commit size and duration. We'll enforce by reservation approval queue for first 30 days.",
+     "citations": [
+      3
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+     "title": "announce h200 availability",
+     "source": "slack"
+    },
+    {
+     "key": "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+     "title": "dedicated h200 eu ap launch",
+     "source": "slack"
+    },
+    {
+     "key": "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0002",
+     "title": "dedicated h200 eu ap launch",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0002",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0002",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0002",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0003",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0004",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0005",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0006",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0007",
+    "dsid_e8b9a2b5534a43b4a6614ca36d556bc8#0001",
+    "dsid_e8b9a2b5534a43b4a6614ca36d556bc8#0002",
+    "dsid_d277502862044952a8264f77acd9255d#0001",
+    "dsid_d277502862044952a8264f77acd9255d#0002",
+    "dsid_a17e5c2ae3f84e0a8599304b0ddb172b#0005",
+    "dsid_087e1389cd1c4cc0948cbade50460ca5#0002",
+    "dsid_23ba806c677c4fd0bbeec2bb439add4f#0002",
+    "dsid_9048a5bfaf0744638e1c6e1b4aaf852a#0001",
+    "dsid_d70507daccd84be5817d8df6f4d7016e#0001",
+    "dsid_6056771ad29c4c7ba6741f9779e5fac5#0001",
+    "dsid_451cad750f4548568ebfe6a5d2074f48#0001",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0004",
+    "dsid_768b18d0c9f14415b3a6f15d4e0e3134#0001",
+    "dsid_285a711edfe14f82bd4d216ada2b9237#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.28,
+    "rerank": 0.54,
+    "read": 0.11,
+    "answer": 1.59,
+    "total": 2.52
+   },
+   "tokens": [
+    13248,
+    169
+   ],
+   "usd": 0.0038788,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "How is it priced compared to the h100?",
+   "searched": "How is the NVIDIA H200 80GB priced compared to the H100?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "new GPU, turn 3",
+   "refused": null,
+   "answer": "48 GPUs per org across the two regions for first 30 days",
+   "statements": [
+    {
+     "text": "48 GPUs per org across the two regions for first 30 days",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+     "title": "announce h200 availability",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0002",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0002",
+    "dsid_6db3ebd572824f21ac810b8de4b4a20b#0001",
+    "dsid_6db3ebd572824f21ac810b8de4b4a20b#0002",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0001",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0002",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0004",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0005",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0007",
+    "dsid_28e9b0e9f86f41bab6e6f5db1fe44dd2#0008",
+    "dsid_768b18d0c9f14415b3a6f15d4e0e3134#0001",
+    "dsid_6056771ad29c4c7ba6741f9779e5fac5#0001",
+    "dsid_e7add5050b8f42ab80cac93cb57c74a6#0001",
+    "dsid_8ac3c5c4229b4c07a74959f0406891ed#0001",
+    "dsid_23ba806c677c4fd0bbeec2bb439add4f#0002",
+    "dsid_e7f4181fa461434ea44cc12817f033be#0001",
+    "dsid_451cad750f4548568ebfe6a5d2074f48#0001",
+    "dsid_94507e1361e24ccf832e48fe56ff6f53#0002",
+    "dsid_df579590fa864ee1bd904dff088885e0#0003",
+    "dsid_b361260c657b44b8b66817a44794f07b#0003",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0006",
+    "dsid_b78ff8d6c724490ea8f3b87fd70d495b#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.3,
+    "rerank": 0.72,
+    "read": 0.11,
+    "answer": 0.78,
+    "total": 1.91
+   },
+   "tokens": [
+    13073,
+    48
+   ],
+   "usd": 0.00372375,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How many can one org get at first?",
+   "searched": "How many NVIDIA H200 80GB GPUs can one organization get at first?",
+   "alone": false,
+   "correct": false,
+   "proven": false
+  },
+  {
+   "question_id": "new GPU, turn 4",
+   "refused": null,
+   "answer": "~1.5-1.7x throughput vs our h100 baseline for long-context models ~1.6x throughput vs h100 for long-context transformer workloads",
+   "statements": [
+    {
+     "text": "~1.5-1.7x throughput vs our h100 baseline for long-context models",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    },
+    {
+     "text": "~1.6x throughput vs h100 for long-context transformer workloads",
+     "citations": [
+      2
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+     "title": "announce h200 availability",
+     "source": "slack"
+    },
+    {
+     "key": "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+     "title": "dedicated h200 eu ap launch",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0001",
+    "dsid_42c3e2d70229415d82cac2f9b795bf1d#0002",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0001",
+    "dsid_45e2a8ccc16c4c048894f98c6cd8833c#0002",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0001",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0002",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0003",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0004",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0005",
+    "dsid_cd22e1d3a7324c4fb8987cb2afdc947f#0006",
+    "dsid_e004b848b90348ca95d516c23a960f99#0001",
+    "dsid_e004b848b90348ca95d516c23a960f99#0002",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0001",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0002",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0003",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0004",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0005",
+    "dsid_70cb8d9e75084f1d9ba1b0d44229d7db#0006",
+    "dsid_6c46d1df104d4c8ab9a66d6aaea629f7#0006",
+    "dsid_d277502862044952a8264f77acd9255d#0001",
+    "dsid_087e1389cd1c4cc0948cbade50460ca5#0002",
+    "dsid_33e2890e1bb846e587c4363da79098a8#0001",
+    "dsid_23ba806c677c4fd0bbeec2bb439add4f#0002",
+    "dsid_d70507daccd84be5817d8df6f4d7016e#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.34,
+    "rerank": 0.78,
+    "read": 0.11,
+    "answer": 0.94,
+    "total": 2.17
+   },
+   "tokens": [
+    13651,
+    89
+   ],
+   "usd": 0.0038898,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And how much faster is it?",
+   "searched": "How much faster is the NVIDIA H200 80GB compared to the H100?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "risk index, turn 1",
+   "refused": null,
+   "answer": "The initial weights for the Model Resilience Propensity Index are: telemetry 50, capacity volatility 30, compatibility 20.",
+   "statements": [
+    {
+     "text": "The initial weights for the Model Resilience Propensity Index are: telemetry 50, capacity volatility 30, compatibility 20.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+     "title": "PM-921999: Model Resilience Propensity Index & Field Probe Playbook",
+     "source": "linear"
+    }
+   ],
+   "read": [
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0001",
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0001",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0002",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0003",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0004",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0001",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0002",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0003",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0004",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0006",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0007",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0001",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0002",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0003",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0004",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0005",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0006",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0001",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0002",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0003",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0004",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0006",
+    "dsid_e0d60a27a8b9412fb5411ad1ce710371#0007"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.29,
+    "read": 0.1,
+    "answer": 0.64,
+    "total": 1.18
+   },
+   "tokens": [
+    10818,
+    61
+   ],
+   "usd": 0.0027865,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What are the initial weights of the signals in the Model Resilience Propensity Index?",
+   "searched": "What are the initial weights of the signals in the Model Resilience Propensity Index?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "risk index, turn 2",
+   "refused": null,
+   "answer": "We will recalibrate after 4 weeks of probes.",
+   "statements": [
+    {
+     "text": "We will recalibrate after 4 weeks of probes.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+     "title": "PM-921999: Model Resilience Propensity Index & Field Probe Playbook",
+     "source": "linear"
+    }
+   ],
+   "read": [
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0001",
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0001",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0002",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0003",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0004",
+    "dsid_e9597586097c4b41adb2108a89b6fae5#0001",
+    "dsid_e9597586097c4b41adb2108a89b6fae5#0002",
+    "dsid_e9597586097c4b41adb2108a89b6fae5#0003",
+    "dsid_e9597586097c4b41adb2108a89b6fae5#0004",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0001",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0002",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0003",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0004",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0005",
+    "dsid_7012ff9881064ce09dfe4034055cc662#0006",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0001",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0002",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0003",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0004",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0006",
+    "dsid_d6f10005b6114b26b21adf8fce123034#0007",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0003",
+    "dsid_43857fe42914418e9edec16d84a50d3c#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.18,
+    "rerank": 0.4,
+    "read": 0.1,
+    "answer": 0.84,
+    "total": 1.52
+   },
+   "tokens": [
+    10882,
+    43
+   ],
+   "usd": 0.0029095500000000003,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "When will they be recalibrated?",
+   "searched": "When will the initial weights of the signals in the Model Resilience Propensity Index be recalibrated?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "risk index, turn 3",
+   "refused": null,
+   "answer": "Two synthetic probe workloads",
+   "statements": [
+    {
+     "text": "Two synthetic probe workloads",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0001",
+     "title": "PM-921999: Model Resilience Propensity Index & Field Probe Playbook",
+     "source": "linear"
+    }
+   ],
+   "read": [
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0001",
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+    "dsid_03cae30f9ee547ccb1afc686420ed97a#0001",
+    "dsid_03cae30f9ee547ccb1afc686420ed97a#0002",
+    "dsid_03cae30f9ee547ccb1afc686420ed97a#0003",
+    "dsid_eebd7fedbdf042b984e26457aacda3f3#0001",
+    "dsid_eebd7fedbdf042b984e26457aacda3f3#0002",
+    "dsid_eebd7fedbdf042b984e26457aacda3f3#0003",
+    "dsid_eebd7fedbdf042b984e26457aacda3f3#0004",
+    "dsid_eebd7fedbdf042b984e26457aacda3f3#0005",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0001",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0002",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0003",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0004",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0005",
+    "dsid_d5b98d4050c546abaca8ba22c56e3c2b#0006",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0001",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0002",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0004",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0005",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0006",
+    "dsid_ac78c77b8aa042e9bc0a81b75f41df87#0007",
+    "dsid_e65a2c05808943a09871ad60e475c421#0007",
+    "dsid_249eafb80b8d4312ac96a4edd8b8bdfa#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.19,
+    "rerank": 0.39,
+    "read": 0.11,
+    "answer": 0.74,
+    "total": 1.43
+   },
+   "tokens": [
+    10769,
+    37
+   ],
+   "usd": 0.00278315,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How many synthetic probe workloads does it need?",
+   "searched": "How many synthetic probe workloads does the Model Resilience Propensity Index need?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "risk index, turn 4",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0001",
+    "dsid_8412db85d95a45f7bbfb14dacedb4d8b#0002",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0001",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0002",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0003",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0004",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0006",
+    "dsid_d97a869acd35489c8de7b0fd4c17b5c8#0007",
+    "dsid_e3f181f561804623a8abe74796201064#0001",
+    "dsid_e3f181f561804623a8abe74796201064#0002",
+    "dsid_e3f181f561804623a8abe74796201064#0003",
+    "dsid_e3f181f561804623a8abe74796201064#0004",
+    "dsid_e3f181f561804623a8abe74796201064#0005",
+    "dsid_914b72a08ccd4f12b8a45ba2a8845f79#0001",
+    "dsid_914b72a08ccd4f12b8a45ba2a8845f79#0002",
+    "dsid_914b72a08ccd4f12b8a45ba2a8845f79#0003",
+    "dsid_914b72a08ccd4f12b8a45ba2a8845f79#0004",
+    "dsid_d6be769a362b455bb920f7f41cf35892#0001",
+    "dsid_d6be769a362b455bb920f7f41cf35892#0002",
+    "dsid_d6be769a362b455bb920f7f41cf35892#0003",
+    "dsid_7188ecba1ab0428aaf4f8047f9ceba53#0001",
+    "dsid_948812d59f0440099dbae96a31e6491d#0001",
+    "dsid_9f4697be5e384283a0fa384e9d452b30#0005",
+    "dsid_600c85aa4d4d458ea5b6f660cbef571a#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.48,
+    "read": 0.1,
+    "answer": 0.64,
+    "total": 1.38
+   },
+   "tokens": [
+    10359,
+    13
+   ],
+   "usd": 0.0028575500000000004,
+   "typed": "What colour is its logo?",
+   "searched": "What colour is the Model Resilience Propensity Index's logo?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "synthesizer, then onboarding, turn 1",
+   "refused": null,
+   "answer": "10% traffic -> 50% -> 100%",
+   "statements": [
+    {
+     "text": "10% traffic -> 50% -> 100%",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_aa532b5a3c634229b9a068654b945c6c#0001",
+     "title": "PR 49924: Introduce Batch-Cache Policy Synthesizer for automated batching, cache TTLs, and quant profiles",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0001",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0002",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0003",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0004",
+    "dsid_5493c2c110794925b75faa6b05077a4b#0001",
+    "dsid_5493c2c110794925b75faa6b05077a4b#0002",
+    "dsid_5493c2c110794925b75faa6b05077a4b#0003",
+    "dsid_5493c2c110794925b75faa6b05077a4b#0004",
+    "dsid_592296db66a24b709414a1fd357675a3#0001",
+    "dsid_592296db66a24b709414a1fd357675a3#0002",
+    "dsid_592296db66a24b709414a1fd357675a3#0003",
+    "dsid_30dc643c8b134cceb75ff71150fdaecc#0001",
+    "dsid_30dc643c8b134cceb75ff71150fdaecc#0002",
+    "dsid_30dc643c8b134cceb75ff71150fdaecc#0003",
+    "dsid_aba5a2206b4c4d43bb2534f1d518a97f#0001",
+    "dsid_aba5a2206b4c4d43bb2534f1d518a97f#0002",
+    "dsid_aba5a2206b4c4d43bb2534f1d518a97f#0003",
+    "dsid_aba5a2206b4c4d43bb2534f1d518a97f#0004",
+    "dsid_4cf831ed7f324fb98d855f08eda8b342#0001",
+    "dsid_b103a18bc8f443bea6b1efa91be46487#0002",
+    "dsid_3ef146193dec449e8cee561d7039d340#0001",
+    "dsid_cc164e7b32124b69a7cf7cbb3c80b30a#0004",
+    "dsid_9216682c57f24c8c9d34d83b01bcad47#0003",
+    "dsid_2f6da5084f5246769490a8ae0ac4f2f9#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.2,
+    "rerank": 0.41,
+    "read": 0.1,
+    "answer": 0.58,
+    "total": 1.29
+   },
+   "tokens": [
+    10307,
+    46
+   ],
+   "usd": 0.002772,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "Which traffic steps does the automatic canary rollout of the Batch-Cache Policy Synthesizer use?",
+   "searched": "Which traffic steps does the automatic canary rollout of the Batch-Cache Policy Synthesizer use?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "synthesizer, then onboarding, turn 2",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_b9ea311f3ca846849a235a477a110464#0005",
+    "dsid_b9ea311f3ca846849a235a477a110464#0006",
+    "dsid_b9ea311f3ca846849a235a477a110464#0007",
+    "dsid_b9ea311f3ca846849a235a477a110464#0008",
+    "dsid_b9ea311f3ca846849a235a477a110464#0009",
+    "dsid_b9ea311f3ca846849a235a477a110464#0010",
+    "dsid_e84dca82e517439c8773d80f7977758a#0001",
+    "dsid_e84dca82e517439c8773d80f7977758a#0002",
+    "dsid_e84dca82e517439c8773d80f7977758a#0003",
+    "dsid_e84dca82e517439c8773d80f7977758a#0004",
+    "dsid_e84dca82e517439c8773d80f7977758a#0005",
+    "dsid_e84dca82e517439c8773d80f7977758a#0010",
+    "dsid_452f63f65c2540bebf1b60538d41538a#0001",
+    "dsid_452f63f65c2540bebf1b60538d41538a#0002",
+    "dsid_452f63f65c2540bebf1b60538d41538a#0003",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0001",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0002",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0003",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0005",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0006",
+    "dsid_d283607d98d547588a81a7ba3f76e8e9#0007",
+    "dsid_54b7239adb9242b18f96f7dc9687ac7a#0002",
+    "dsid_54b7239adb9242b18f96f7dc9687ac7a#0003",
+    "dsid_54b7239adb9242b18f96f7dc9687ac7a#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.5,
+    "read": 0.1,
+    "answer": 0.4,
+    "total": 1.15
+   },
+   "tokens": [
+    10871,
+    13
+   ],
+   "usd": 0.00307575,
+   "document_read": false,
+   "found_as_typed": false,
+   "found_as_searched": false,
+   "typed": "How many candidates does the Console drawer show?",
+   "searched": "How many candidates does the Console drawer show?",
+   "alone": false,
+   "correct": false,
+   "proven": false
+  },
+  {
+   "question_id": "synthesizer, then onboarding, turn 3",
+   "refused": null,
+   "answer": "Total on-site loop time 3.5\u20134.5 hours.",
+   "statements": [
+    {
+     "text": "Total on-site loop time 3.5\u20134.5 hours.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+     "title": "HyperOnboard: Role Launch Snapshot and 30-90 Activation Template",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0004",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0005",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0001",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0002",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0003",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0004",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0005",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0006",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0001",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0002",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0003",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0004",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0005",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0001",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0002",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0003",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0004",
+    "dsid_9a963584709c4e1ba6623bb4da3f836d#0005",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0001",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.22,
+    "rerank": 0.26,
+    "read": 0.11,
+    "answer": 0.53,
+    "total": 1.12
+   },
+   "tokens": [
+    10830,
+    46
+   ],
+   "usd": 0.00287565,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "How long is the total on-site interview loop in the HyperOnboard template?",
+   "searched": "How long is the total on-site interview loop in the HyperOnboard template?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "synthesizer, then onboarding, turn 4",
+   "refused": null,
+   "answer": "Recruit screen (30m)",
+   "statements": [
+    {
+     "text": "Recruit screen (30m)",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+     "title": "HyperOnboard: Role Launch Snapshot and 30-90 Activation Template",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0004",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0005",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0001",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0002",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0003",
+    "dsid_aa532b5a3c634229b9a068654b945c6c#0004",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0001",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0002",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0003",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0004",
+    "dsid_16e040a022164fc58524cc6c0ca03f4b#0005",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0001",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0002",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0003",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0004",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0005",
+    "dsid_b2ef8d9dc55844209a7ec366ff41d251#0006",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0001",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0002",
+    "dsid_7905d58aac794f77a8d13ca01fc8c2b1#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.52,
+    "read": 0.1,
+    "answer": 0.51,
+    "total": 1.28
+   },
+   "tokens": [
+    10333,
+    39
+   ],
+   "usd": 0.00291765,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "How long is the recruiter screen in it?",
+   "searched": "How long is the recruiter screen in the HyperOnboard template?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "multilingual search, turn 1",
+   "refused": null,
+   "answer": "Peregrine CrossLingo Search wants p50 < 120ms and p95 < 350ms for retrieval+rerank in EU/NA",
+   "statements": [
+    {
+     "text": "Peregrine CrossLingo Search wants p50 < 120ms and p95 < 350ms for retrieval+rerank in EU/NA",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+     "title": "Peregrine CrossLingo Search",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0002",
+    "dsid_f4dbf057d11647c792c94ba3b031d960#0001",
+    "dsid_f4dbf057d11647c792c94ba3b031d960#0002",
+    "dsid_f4dbf057d11647c792c94ba3b031d960#0003",
+    "dsid_8445104be3a44a06b15de48676bd3e63#0001",
+    "dsid_8445104be3a44a06b15de48676bd3e63#0002",
+    "dsid_5011e3e135964b7e8c48499e5e110651#0001",
+    "dsid_5011e3e135964b7e8c48499e5e110651#0002",
+    "dsid_58b6b3946c704877b2964563ec084b34#0001",
+    "dsid_58b6b3946c704877b2964563ec084b34#0002",
+    "dsid_58b6b3946c704877b2964563ec084b34#0003",
+    "dsid_58b6b3946c704877b2964563ec084b34#0004",
+    "dsid_b0d1dc06e4954e0f8026e23836fae28a#0001",
+    "dsid_1181d73dd5fb490f986aefcc3c4a2c81#0001",
+    "dsid_6deabf3994bc4ed4bc670c2185c4245f#0001",
+    "dsid_c2ccf84f3e12427981844d43a8da4d08#0001",
+    "dsid_74c728bff9c24d77bf66325fe1543c15#0001",
+    "dsid_fc6cfa0b588849d29bf54b58b1c43a79#0001",
+    "dsid_36470768422a46c0b752a7783819ce67#0002",
+    "dsid_bf17a7fe79e346d8a801711b19543393#0001",
+    "dsid_e9f837755d264521931ccd6475b39130#0001",
+    "dsid_daef14c181cd434387f1fd1dcc3073c3#0002",
+    "dsid_eab7556dd1f44e43a80dcdab58e0969f#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.38,
+    "read": 0.11,
+    "answer": 0.66,
+    "total": 1.31
+   },
+   "tokens": [
+    12137,
+    69
+   ],
+   "usd": 0.0033266,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What p50 and p95 latency does Peregrine CrossLingo Search want in the EU and NA?",
+   "searched": "What p50 and p95 latency does Peregrine CrossLingo Search want in the EU and NA?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "multilingual search, turn 2",
+   "refused": null,
+   "answer": "p50 < 120ms, p95 < 350ms for retrieval+rerank in EU/NA; JA/ZH budget for slightly higher tail (~450ms)",
+   "statements": [
+    {
+     "text": "p50 < 120ms, p95 < 350ms for retrieval+rerank in EU/NA; JA/ZH budget for slightly higher tail (~450ms)",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+     "title": "Peregrine CrossLingo Search",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0002",
+    "dsid_58b6b3946c704877b2964563ec084b34#0001",
+    "dsid_58b6b3946c704877b2964563ec084b34#0002",
+    "dsid_58b6b3946c704877b2964563ec084b34#0003",
+    "dsid_58b6b3946c704877b2964563ec084b34#0004",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0001",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0002",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0003",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0004",
+    "dsid_8cb2cdc2e8814f658083c47247921644#0005",
+    "dsid_fc6cfa0b588849d29bf54b58b1c43a79#0001",
+    "dsid_fc6cfa0b588849d29bf54b58b1c43a79#0002",
+    "dsid_6df53943761c43ca88f8380b94d8d3bf#0001",
+    "dsid_6df53943761c43ca88f8380b94d8d3bf#0002",
+    "dsid_6df53943761c43ca88f8380b94d8d3bf#0003",
+    "dsid_daef14c181cd434387f1fd1dcc3073c3#0002",
+    "dsid_d9c61c7b2eee41d8a433fdf9f393af4e#0001",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0007",
+    "dsid_5265c3f1cd24423482d8d0886e9df52c#0002",
+    "dsid_d3023727a4f14a66a67677202a889848#0001",
+    "dsid_483dd69baf954a98ad2d22a20e61dac2#0001",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0002",
+    "dsid_8ecca7e4aee041fd8540d710d54c2fd7#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.21,
+    "rerank": 0.48,
+    "read": 0.11,
+    "answer": 0.79,
+    "total": 1.59
+   },
+   "tokens": [
+    12719,
+    74
+   ],
+   "usd": 0.00347335,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And for Japanese and Chinese?",
+   "searched": "What p50 and p95 latency does Peregrine CrossLingo Search want for Japanese and Chinese?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "multilingual search, turn 3",
+   "refused": null,
+   "answer": "2M-doc pilot",
+   "statements": [
+    {
+     "text": "2M-doc pilot",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e9dd560753924c1e8438cdf9c2afcf68#0002",
+     "title": "Peregrine CrossLingo Search",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0002",
+    "dsid_caaa04a25824484dba376e98e9c2d96e#0001",
+    "dsid_caaa04a25824484dba376e98e9c2d96e#0002",
+    "dsid_caaa04a25824484dba376e98e9c2d96e#0003",
+    "dsid_caaa04a25824484dba376e98e9c2d96e#0004",
+    "dsid_caaa04a25824484dba376e98e9c2d96e#0005",
+    "dsid_8428dcaca4424b70b086f9e71fcda0e7#0001",
+    "dsid_8428dcaca4424b70b086f9e71fcda0e7#0002",
+    "dsid_8428dcaca4424b70b086f9e71fcda0e7#0003",
+    "dsid_8428dcaca4424b70b086f9e71fcda0e7#0004",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0001",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0002",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0003",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0004",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0005",
+    "dsid_f815292a0bea4960ac3bcc0e9eaa5584#0007",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0001",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0002",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0004",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0006",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0007",
+    "dsid_14a0b12841424316a5d3b8f52d62dd79#0011",
+    "dsid_01cf52a910f348db996db9b48cc5f45c#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.64,
+    "read": 0.11,
+    "answer": 0.72,
+    "total": 1.62
+   },
+   "tokens": [
+    12174,
+    36
+   ],
+   "usd": 0.0032747,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How many documents are in their pilot?",
+   "searched": "How many documents are in Peregrine CrossLingo Search's pilot?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "multilingual search, turn 4",
+   "refused": null,
+   "answer": "Cost target: blending embeddings + cross-encoder rerank, aim $0.002 - $0.01 per query (average), willing to trade cost for quality on enterprise routes.",
+   "statements": [
+    {
+     "text": "Cost target: blending embeddings + cross-encoder rerank, aim $0.002 - $0.01 per query (average), willing to trade cost for quality on enterprise routes.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+     "title": "Peregrine CrossLingo Search",
+     "source": "hubspot"
+    }
+   ],
+   "read": [
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0001",
+    "dsid_e9dd560753924c1e8438cdf9c2afcf68#0002",
+    "dsid_4fd50b67c7c7415c903915479382c652#0002",
+    "dsid_4fd50b67c7c7415c903915479382c652#0003",
+    "dsid_4fd50b67c7c7415c903915479382c652#0004",
+    "dsid_4fd50b67c7c7415c903915479382c652#0006",
+    "dsid_4fd50b67c7c7415c903915479382c652#0007",
+    "dsid_4fd50b67c7c7415c903915479382c652#0008",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0001",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0002",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0003",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0005",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0006",
+    "dsid_b3633971d0214c73aed7905081e3a83b#0007",
+    "dsid_01cf52a910f348db996db9b48cc5f45c#0001",
+    "dsid_01cf52a910f348db996db9b48cc5f45c#0002",
+    "dsid_01cf52a910f348db996db9b48cc5f45c#0003",
+    "dsid_dfaa4c0ed27543ebbba2bcc3ba2b5bf4#0001",
+    "dsid_dfaa4c0ed27543ebbba2bcc3ba2b5bf4#0002",
+    "dsid_91727a277ea547e78a8160a1fdfe7628#0001",
+    "dsid_9bf09a549d22494c9672ecdd79896878#0002",
+    "dsid_58b6b3946c704877b2964563ec084b34#0001",
+    "dsid_7eba5da957da4926b313ed231f5431a4#0002",
+    "dsid_0ae1b227c1e047fd9eed1445b53047c0#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.14,
+    "rerank": 0.55,
+    "read": 0.11,
+    "answer": 1.04,
+    "total": 1.84
+   },
+   "tokens": [
+    12785,
+    72
+   ],
+   "usd": 0.0034829,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "What do they want to pay per query?",
+   "searched": "What does Peregrine CrossLingo Search want to pay per query?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "packet loss, then outage, turn 1",
+   "refused": null,
+   "answer": "VIPs: gen-infer-01 and gen-infer-02, both fronted by internal L4 LB",
+   "statements": [
+    {
+     "text": "VIPs: gen-infer-01 and gen-infer-02, both fronted by internal L4 LB",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0001",
+     "title": "tor ecn mtu truncation debug",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0001",
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0002",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0001",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0002",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0003",
+    "dsid_826b680a80e74a1a81273f1dbeb0d3d8#0001",
+    "dsid_826b680a80e74a1a81273f1dbeb0d3d8#0002",
+    "dsid_cca07b5146504d6cab54b6ec537cbf3b#0001",
+    "dsid_cca07b5146504d6cab54b6ec537cbf3b#0002",
+    "dsid_28e71e3540b64238a7d527bf2280b894#0001",
+    "dsid_28e71e3540b64238a7d527bf2280b894#0002",
+    "dsid_28e71e3540b64238a7d527bf2280b894#0003",
+    "dsid_28e71e3540b64238a7d527bf2280b894#0004",
+    "dsid_7c22445b9c7843eb890942a973dd7ed3#0001",
+    "dsid_e43a6cfc3b124b6a84e562b139e9f0dd#0001",
+    "dsid_6fa742a71c7d4f6e98051e6e4947ba7b#0001",
+    "dsid_d7ea9b39f6ec46e3b0361672afdcb13f#0001",
+    "dsid_183b7c9473884c6685da12719a31f309#0001",
+    "dsid_8da9cab7c8e84858a722d697a70fafd9#0001",
+    "dsid_b00f7f67f2fc4ef6aa9727da24aed779#0001",
+    "dsid_41a31c23da934037adffe93aa1d135fc#0001",
+    "dsid_f497eb095caf44b4b5a7009f18029467#0003",
+    "dsid_4f846c86572e473ab2289790d1d78214#0001",
+    "dsid_0e1b809b6275412e81506742327656ea#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.37,
+    "read": 0.1,
+    "answer": 0.65,
+    "total": 1.27
+   },
+   "tokens": [
+    14250,
+    58
+   ],
+   "usd": 0.00393265,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "Which VIPs were affected by the packet loss between rack-4a and rack-4b?",
+   "searched": "Which VIPs were affected by the packet loss between rack-4a and rack-4b?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "packet loss, then outage, turn 2",
+   "refused": null,
+   "answer": "MTU=9216 on hosts",
+   "statements": [
+    {
+     "text": "MTU=9216 on hosts",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0001",
+     "title": "tor ecn mtu truncation debug",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0001",
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0002",
+    "dsid_826b680a80e74a1a81273f1dbeb0d3d8#0001",
+    "dsid_826b680a80e74a1a81273f1dbeb0d3d8#0002",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0001",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0002",
+    "dsid_f608b4d739f240c0b56d4d4b151b8cd3#0003",
+    "dsid_4f846c86572e473ab2289790d1d78214#0001",
+    "dsid_4f846c86572e473ab2289790d1d78214#0002",
+    "dsid_6fa742a71c7d4f6e98051e6e4947ba7b#0001",
+    "dsid_6fa742a71c7d4f6e98051e6e4947ba7b#0002",
+    "dsid_6fa742a71c7d4f6e98051e6e4947ba7b#0003",
+    "dsid_ee6d3566d84a49e19d2d502747697713#0001",
+    "dsid_124ca24dfacd482c9d8b029987e11c6d#0002",
+    "dsid_5a3a35b2b1d04006828f14de47821ab5#0001",
+    "dsid_58785abaa46942cd940f2562fd10b4c8#0001",
+    "dsid_82523e56d3a944fd8ba111e5d3449547#0004",
+    "dsid_2c2a9ab2bd4c4abdb488de04e25a8194#0001",
+    "dsid_ae8366f7c524434a864515151ef5acca#0001",
+    "dsid_a2f06daf591a4af8897e8e6ddc40f487#0001",
+    "dsid_8da9cab7c8e84858a722d697a70fafd9#0001",
+    "dsid_d7ea9b39f6ec46e3b0361672afdcb13f#0001",
+    "dsid_f3e21fa3b63f4e69ad70b8b1ea768a83#0001",
+    "dsid_58a91338bf8e4bab99bb6c1c78feb18b#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.25,
+    "rerank": 0.51,
+    "read": 0.1,
+    "answer": 0.64,
+    "total": 1.5
+   },
+   "tokens": [
+    14133,
+    41
+   ],
+   "usd": 0.00397865,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What MTU did the hosts have?",
+   "searched": "What MTU did the hosts have between rack-4a and rack-4b?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "packet loss, then outage, turn 3",
+   "refused": null,
+   "answer": "18%",
+   "statements": [
+    {
+     "text": "18%",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0003",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0001",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0002",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0003",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0004",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0005",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0006",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0001",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0002",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0003",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0004",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0005",
+    "dsid_47bb78f70e3b47afa35cc3f438426177#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.2,
+    "rerank": 0.58,
+    "read": 0.11,
+    "answer": 0.49,
+    "total": 1.38
+   },
+   "tokens": [
+    10806,
+    34
+   ],
+   "usd": 0.00297875,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What was the peak error rate in the hosted streaming API outage on 2026-04-25?",
+   "searched": "What was the peak error rate in the hosted streaming API outage on 2026-04-25?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "packet loss, then outage, turn 4",
+   "refused": null,
+   "answer": "02:55 UTC",
+   "statements": [
+    {
+     "text": "02:55 UTC",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0001",
+    "dsid_fa2d9f0bda0e4d6b9174ae6b15f7b37e#0002",
+    "dsid_bc3454b393cd4db2a4cbee2cdf86c20f#0001",
+    "dsid_bc3454b393cd4db2a4cbee2cdf86c20f#0002",
+    "dsid_bc3454b393cd4db2a4cbee2cdf86c20f#0003",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0004",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0005",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0007",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0007",
+    "dsid_aba74574bd4b49f0bd87fee4eb0ad42c#0008"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.2,
+    "rerank": 0.36,
+    "read": 0.1,
+    "answer": 0.51,
+    "total": 1.17
+   },
+   "tokens": [
+    11655,
+    38
+   ],
+   "usd": 0.00319915,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "When was the rollback complete?",
+   "searched": "When was the rollback complete for the hosted streaming API outage on 2026-04-25?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "onboarding, outage, onboarding, turn 1",
+   "refused": null,
+   "answer": "ICs (IC2\u2013IC5) across engineering, product, and SRE",
+   "statements": [
+    {
+     "text": "ICs (IC2\u2013IC5) across engineering, product, and SRE",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+     "title": "HyperOnboard: Role Launch Snapshot and 30-90 Activation Template",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0004",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0005",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0001",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0002",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0003",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0004",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0005",
+    "dsid_d0f391dfe04f4e819799241c7af464c5#0006",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0001",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0002",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0004",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0005",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0006",
+    "dsid_c19bd9d5816d49ef931729f81c69921e#0007",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0001",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0002",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0003",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0004",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0006",
+    "dsid_00fad006828541609c6e507efe2fc0eb#0007"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.29,
+    "read": 0.11,
+    "answer": 0.61,
+    "total": 1.17
+   },
+   "tokens": [
+    10807,
+    49
+   ],
+   "usd": 0.00287575,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "Which IC levels is the HyperOnboard template for?",
+   "searched": "Which IC levels is the HyperOnboard template for?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "onboarding, outage, onboarding, turn 2",
+   "refused": null,
+   "answer": "Impact lasted ~43 minutes for customers on affected regions",
+   "statements": [
+    {
+     "text": "Impact lasted ~43 minutes for customers on affected regions",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0001",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0002",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0003",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0004",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0005",
+    "dsid_92bc9136af0b4aee8764d9cab6d59122#0006",
+    "dsid_9a7191d7761642c8b2553184b5664677#0001",
+    "dsid_9a7191d7761642c8b2553184b5664677#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0002",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0004",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0005",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0007",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0001",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0002",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0003",
+    "dsid_1eba87b0b11b4f31a006f0cf164b8509#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.51,
+    "read": 0.11,
+    "answer": 0.58,
+    "total": 1.35
+   },
+   "tokens": [
+    11167,
+    43
+   ],
+   "usd": 0.00309855,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "How long did the hosted streaming API outage on 2026-04-25 last for customers in affected regions?",
+   "searched": "How long did the hosted streaming API outage on 2026-04-25 last for customers in affected regions?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "onboarding, outage, onboarding, turn 3",
+   "refused": null,
+   "answer": "First alert: custom anomaly detector on streaming session error-rate crossed threshold at 02:13 UTC (SRE paging).",
+   "statements": [
+    {
+     "text": "First alert: custom anomaly detector on streaming session error-rate crossed threshold at 02:13 UTC (SRE paging).",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+     "title": "Streaming write-stall + TTL regression \u2014 hosted API outage postmortem (2026-04-25)",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0004",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0005",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_cb832015570543bf87a3c64042017ad4#0001",
+    "dsid_cb832015570543bf87a3c64042017ad4#0002",
+    "dsid_cb832015570543bf87a3c64042017ad4#0003",
+    "dsid_cb832015570543bf87a3c64042017ad4#0004",
+    "dsid_cb832015570543bf87a3c64042017ad4#0005",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0001",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0002",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0003",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0004",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0005",
+    "dsid_377896a72aec43259ac9ca52d1dc22d6#0006",
+    "dsid_3b09c1bd00fb4d6c9cbc1d60713d27e7#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.5,
+    "read": 0.1,
+    "answer": 0.62,
+    "total": 1.37
+   },
+   "tokens": [
+    11053,
+    58
+   ],
+   "usd": 0.0031246,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How was it first detected?",
+   "searched": "How was the hosted streaming API outage on 2026-04-25 first detected?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "onboarding, outage, onboarding, turn 4",
+   "refused": null,
+   "answer": "45m",
+   "statements": [
+    {
+     "text": "45m",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+     "title": "HyperOnboard: Role Launch Snapshot and 30-90 Activation Template",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0001",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0002",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0003",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0004",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0005",
+    "dsid_0b0595a6d39247ada6238d8311b587f8#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0001",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0002",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0004",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0005",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0006",
+    "dsid_5c05d2a74c484906852925d1cf1daa70#0007",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0001",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0002",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0003",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0004",
+    "dsid_62c4e78a035c4ace99db3ea1a48ea944#0005",
+    "dsid_b5a971497897401588e7337435653a05#0001",
+    "dsid_b5a971497897401588e7337435653a05#0002",
+    "dsid_b5a971497897401588e7337435653a05#0003",
+    "dsid_b5a971497897401588e7337435653a05#0004",
+    "dsid_b5a971497897401588e7337435653a05#0005",
+    "dsid_19b52108a7dd4b8b96f75730d9e0694a#0001",
+    "dsid_19b52108a7dd4b8b96f75730d9e0694a#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.14,
+    "rerank": 0.37,
+    "read": 0.11,
+    "answer": 0.53,
+    "total": 1.15
+   },
+   "tokens": [
+    11150,
+    35
+   ],
+   "usd": 0.0030151,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "Back to the onboarding template: how long is the hiring manager interview?",
+   "searched": "How long is the hiring manager interview for the HyperOnboard template?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  }
+ ]
+}

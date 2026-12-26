@@ -1,0 +1,2308 @@
+{
+ "setup": {
+  "commit": "f3c178f",
+  "models": {
+   "answer": "nvidia.nemotron-super-3-120b",
+   "judge": "deepseek.v3.2",
+   "embedding": "amazon.titan-embed-text-v2:0"
+  },
+  "chunks": 24
+ },
+ "all": {
+  "turns": 33,
+  "errors": 0,
+  "correct": [
+   31,
+   33
+  ],
+  "correct_from_the_right_document": [
+   30,
+   33
+  ],
+  "correct_follow_ups": [
+   19,
+   21
+  ],
+  "follow_ups_from_the_right_document": [
+   18,
+   21
+  ],
+  "follow_ups_rewritten": [
+   21,
+   21
+  ],
+  "standalone_left_as_typed": [
+   2,
+   2
+  ],
+  "document_found_as_typed": [
+   1,
+   20
+  ],
+  "document_found_as_searched": [
+   20,
+   20
+  ],
+  "usd": 0.101183
+ },
+ "answers": [
+  {
+   "question_id": "upload limits, turn 1",
+   "refused": null,
+   "answer": "10MiB per file",
+   "statements": [
+    {
+     "text": "10MiB per file",
+     "citations": [
+      1,
+      2,
+      3
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+     "title": "PR 18421: add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+     "source": "github"
+    },
+    {
+     "key": "dsid_ae068ee4aa9640159427cd941bef0238#0002",
+     "title": "PR 18421: add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+     "source": "github"
+    },
+    {
+     "key": "dsid_ae068ee4aa9640159427cd941bef0238#0003",
+     "title": "PR 18421: add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0002",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0003",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0001",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0002",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0001",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0001",
+    "dsid_1473858d383d48c1890e27312f065388#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0001",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0002",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0004",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0001",
+    "dsid_bdfe9742ac4c4a59a0c3b637e4ff5fc1#0003",
+    "dsid_e522d035f5ab4e4aa1812653a0b654aa#0005",
+    "dsid_00980fd15cd442089d44b18b6e5048c0#0001",
+    "dsid_e40775036e6a48769a02a9060aafcf30#0001",
+    "dsid_41938571947d4d7fbdbd4ceda44ff7c8#0002",
+    "dsid_3700e8e3591746ed87b7f71a34b085b1#0003",
+    "dsid_e14dd56b9cea4e9794fe8eb15e48496f#0001",
+    "dsid_bf885431da0f41a39bf892537c904e68#0001",
+    "dsid_fc5e896d8eb4455fa9b186d04e0845f4#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.92,
+    "rerank": 0.87,
+    "read": 0.11,
+    "answer": 0.83,
+    "total": 2.73
+   },
+   "tokens": [
+    10583,
+    46
+   ],
+   "usd": 0.0028008,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What is the default maximum file size for multipart uploads on the OpenAI-compatible endpoints?",
+   "searched": "What is the default maximum file size for multipart uploads on the OpenAI-compatible endpoints?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "upload limits, turn 2",
+   "refused": null,
+   "answer": "50MB aggregate for hosted",
+   "statements": [
+    {
+     "text": "50MB aggregate for hosted",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_87aa38c293314e25ba799ec3f082100f#0002",
+     "title": "PR 20567: add content-disposition/metadata guards and per-tool payload quotas for multipart uploads",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0002",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0003",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0001",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0002",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0001",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0001",
+    "dsid_1473858d383d48c1890e27312f065388#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0001",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0002",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0004",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0001",
+    "dsid_e522d035f5ab4e4aa1812653a0b654aa#0005",
+    "dsid_bdfe9742ac4c4a59a0c3b637e4ff5fc1#0003",
+    "dsid_e14dd56b9cea4e9794fe8eb15e48496f#0001",
+    "dsid_c812003f589244ef83b804cb81d203d9#0003",
+    "dsid_00980fd15cd442089d44b18b6e5048c0#0001",
+    "dsid_e40775036e6a48769a02a9060aafcf30#0001",
+    "dsid_097d5f53247c48cfba3094498cfef014#0001",
+    "dsid_41938571947d4d7fbdbd4ceda44ff7c8#0002",
+    "dsid_3700e8e3591746ed87b7f71a34b085b1#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.19,
+    "rerank": 0.43,
+    "read": 0.16,
+    "answer": 0.78,
+    "total": 1.56
+   },
+   "tokens": [
+    10938,
+    38
+   ],
+   "usd": 0.00296145,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And for the whole request?",
+   "searched": "What is the default maximum file size for the whole request for multipart uploads on the OpenAI-compatible endpoints?",
+   "alone": false,
+   "correct": true,
+   "proven": false
+  },
+  {
+   "question_id": "upload limits, turn 3",
+   "refused": null,
+   "answer": "max_parts_count (default 20)",
+   "statements": [
+    {
+     "text": "max_parts_count (default 20)",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+     "title": "PR 18421: add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_87aa38c293314e25ba799ec3f082100f#0001",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0002",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0002",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0003",
+    "dsid_1473858d383d48c1890e27312f065388#0001",
+    "dsid_1473858d383d48c1890e27312f065388#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0003",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0001",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0002",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0001",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0002",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0001",
+    "dsid_00980fd15cd442089d44b18b6e5048c0#0001",
+    "dsid_935bb91eb3094eae89647d3830c55717#0002",
+    "dsid_e522d035f5ab4e4aa1812653a0b654aa#0001",
+    "dsid_133414ad9a944c079043800cc0d184bb#0001",
+    "dsid_e40775036e6a48769a02a9060aafcf30#0001",
+    "dsid_e14dd56b9cea4e9794fe8eb15e48496f#0002",
+    "dsid_bf885431da0f41a39bf892537c904e68#0001",
+    "dsid_22b84c0578a04556ad6fd5565a14b8d4#0001",
+    "dsid_9badaa2aeec0476eadcbeca541869692#0003",
+    "dsid_d34fa09ee68143d7964e7f39ed44b8de#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.47,
+    "rerank": 0.53,
+    "read": 0.1,
+    "answer": 0.53,
+    "total": 1.63
+   },
+   "tokens": [
+    10498,
+    41
+   ],
+   "usd": 0.00294225,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How many parts can it have?",
+   "searched": "How many parts can the multipart upload have on the OpenAI-compatible endpoints?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "upload limits, turn 4",
+   "refused": null,
+   "answer": "feature.enable_multipart_input",
+   "statements": [
+    {
+     "text": "feature.enable_multipart_input",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+     "title": "PR 18421: add multipart/form-data handling, strict content-type validation, and payload limit enforcement for API tool/file inputs",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_ae068ee4aa9640159427cd941bef0238#0001",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0002",
+    "dsid_ae068ee4aa9640159427cd941bef0238#0003",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0001",
+    "dsid_87aa38c293314e25ba799ec3f082100f#0002",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0001",
+    "dsid_c6c8e872d0a3417d9acaa79aaa0771db#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0001",
+    "dsid_1473858d383d48c1890e27312f065388#0002",
+    "dsid_1473858d383d48c1890e27312f065388#0003",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0001",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0002",
+    "dsid_ea298d9a235949febd7c03cb500817c4#0003",
+    "dsid_310d05bd78dc4bbbbbe793e870284c07#0001",
+    "dsid_928e99c29d934d0a91ca73c74bfb8096#0001",
+    "dsid_31803754bc8b40cfbb191fa4375a1664#0003",
+    "dsid_fd2d2d152cb44c8c98e1636bc41bcba9#0003",
+    "dsid_f093b70e17944191b2d1e1f9f37423ae#0001",
+    "dsid_41938571947d4d7fbdbd4ceda44ff7c8#0002",
+    "dsid_00980fd15cd442089d44b18b6e5048c0#0002",
+    "dsid_bf885431da0f41a39bf892537c904e68#0001",
+    "dsid_a4f0f95758f84e9b868ee6338280e4c4#0003",
+    "dsid_5f0faf87cc614ed8bcf5fc107af9ecfc#0001",
+    "dsid_c812003f589244ef83b804cb81d203d9#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.65,
+    "read": 0.16,
+    "answer": 0.86,
+    "total": 1.82
+   },
+   "tokens": [
+    10109,
+    38
+   ],
+   "usd": 0.00278505,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which feature flag turns this on?",
+   "searched": "Which feature flag turns multipart uploads on the OpenAI-compatible endpoints on?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "missing spans, turn 1",
+   "refused": null,
+   "answer": "The span ingester queue was configured with a low max size and a drop-on-full policy. A parallel deploy increased span volume per request (additional attributes), pushing the queue into frequent drops during peaks.",
+   "statements": [
+    {
+     "text": "The span ingester queue was configured with a low max size and a drop-on-full policy. A parallel deploy increased span volume per request (additional attributes), pushing the queue into frequent drops during peaks.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_f9a81fd865b4442e96b2e1eb53e3cf39#0001",
+    "dsid_f9a81fd865b4442e96b2e1eb53e3cf39#0002",
+    "dsid_f9a81fd865b4442e96b2e1eb53e3cf39#0003",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0001",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0002",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0003",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0004",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0001",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0002",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0003",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0004",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0001",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0003",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0004",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0007",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0009",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0012",
+    "dsid_8e8f8a5113c3438e93575304f34aed91#0001",
+    "dsid_61df9bc44f5049a092df4fccdb8fb682#0001",
+    "dsid_1f72e74e63224f23a0b1bc6817239f40#0008",
+    "dsid_558c4984713c4dfaadb01966bf3c8124#0001",
+    "dsid_6557814d750a449a91797a927aaf40fb#0002",
+    "dsid_f935705698a24c93923ed62cbb64078c#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.91,
+    "rerank": 0.69,
+    "read": 0.1,
+    "answer": 1.1,
+    "total": 2.8
+   },
+   "tokens": [
+    11677,
+    71
+   ],
+   "usd": 0.0031181,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What was the root cause of the Feb 25, 2026 incident where Redwood Console traces had missing spans?",
+   "searched": "What was the root cause of the Feb 25, 2026 incident where Redwood Console traces had missing spans?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "missing spans, turn 2",
+   "refused": null,
+   "answer": "P1",
+   "statements": [
+    {
+     "text": "P1",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0001",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0002",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0003",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0001",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0003",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0004",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0007",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0008",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0009",
+    "dsid_558c4984713c4dfaadb01966bf3c8124#0001",
+    "dsid_558c4984713c4dfaadb01966bf3c8124#0002",
+    "dsid_558c4984713c4dfaadb01966bf3c8124#0003",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0001",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0002",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0003",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0004",
+    "dsid_863d0cda2c984154baad1973513ed3da#0011",
+    "dsid_f9a81fd865b4442e96b2e1eb53e3cf39#0001",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0001",
+    "dsid_c6d9334d1d434ee6a8abad3af580462c#0001",
+    "dsid_f3ba570ee3954e95bfcd0340cf573e72#0003",
+    "dsid_28d95bc9b325487c953ebd8b450f8c8a#0001",
+    "dsid_1f72e74e63224f23a0b1bc6817239f40#0008"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.27,
+    "rerank": 0.41,
+    "read": 0.14,
+    "answer": 0.61,
+    "total": 1.43
+   },
+   "tokens": [
+    11631,
+    34
+   ],
+   "usd": 0.0031471,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How severe was it?",
+   "searched": "How severe was the Feb 25, 2026 incident where Redwood Console traces had missing spans?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "missing spans, turn 3",
+   "refused": null,
+   "answer": "Add alert on span drop rate (drop_rate > 0.5% for 5 minutes) and page SRE",
+   "statements": [
+    {
+     "text": "Add alert on span drop rate (drop_rate > 0.5% for 5 minutes) and page SRE",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0001",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0002",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0003",
+    "dsid_db342ff4ce3b439086ce989c74fbf059#0004",
+    "dsid_b33c0dca706f4fa7946ec7797d672afb#0001",
+    "dsid_b33c0dca706f4fa7946ec7797d672afb#0002",
+    "dsid_b33c0dca706f4fa7946ec7797d672afb#0003",
+    "dsid_b33c0dca706f4fa7946ec7797d672afb#0004",
+    "dsid_0eba0717ee044630af6afd0d633a8261#0001",
+    "dsid_0eba0717ee044630af6afd0d633a8261#0002",
+    "dsid_0eba0717ee044630af6afd0d633a8261#0003",
+    "dsid_e9f22ba025e34bb6b7b8c61d26a38a19#0001",
+    "dsid_e9f22ba025e34bb6b7b8c61d26a38a19#0002",
+    "dsid_e9f22ba025e34bb6b7b8c61d26a38a19#0003",
+    "dsid_e9f22ba025e34bb6b7b8c61d26a38a19#0004",
+    "dsid_c75af69ff8bd47c9bed8ae889fa8e94e#0002",
+    "dsid_a9a73cc44d2645ea95e23e584e082436#0002",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0001",
+    "dsid_e6b9b69f3d40403f8a6460ac936eef10#0001",
+    "dsid_6a5975869e8e4c7fb072188eb6735047#0001",
+    "dsid_558c4984713c4dfaadb01966bf3c8124#0001",
+    "dsid_f9a81fd865b4442e96b2e1eb53e3cf39#0001",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.51,
+    "read": 0.12,
+    "answer": 0.63,
+    "total": 1.43
+   },
+   "tokens": [
+    11460,
+    56
+   ],
+   "usd": 0.0032413,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which alert did they decide to add afterwards?",
+   "searched": "Which alert did they decide to add afterwards for the Feb 25, 2026 incident where Redwood Console traces had missing spans?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "missing spans, turn 4",
+   "refused": null,
+   "answer": "Eng SRE",
+   "statements": [
+    {
+     "text": "Eng SRE",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_7534f7ad84784a77b16719011a7b6f8a#0001",
+    "dsid_7534f7ad84784a77b16719011a7b6f8a#0002",
+    "dsid_245c7108f8884e138aaae0352c90df41#0001",
+    "dsid_245c7108f8884e138aaae0352c90df41#0002",
+    "dsid_245c7108f8884e138aaae0352c90df41#0003",
+    "dsid_245c7108f8884e138aaae0352c90df41#0006",
+    "dsid_245c7108f8884e138aaae0352c90df41#0007",
+    "dsid_245c7108f8884e138aaae0352c90df41#0008",
+    "dsid_9ffc1d1f14c1463bb380bdec36c0dc0c#0001",
+    "dsid_9ffc1d1f14c1463bb380bdec36c0dc0c#0002",
+    "dsid_2a3f477a4cd14250b0aa054e817331eb#0001",
+    "dsid_2a3f477a4cd14250b0aa054e817331eb#0002",
+    "dsid_2a3f477a4cd14250b0aa054e817331eb#0003",
+    "dsid_06c0b970dd164217b45d0ab14823d4c6#0002",
+    "dsid_3cda590bf7554a6798d471199d832f9a#0002",
+    "dsid_9c07e3571ce546368f6d667af433e8db#0001",
+    "dsid_6258d935f1714b339654002609a504cc#0003",
+    "dsid_4dada386c1ac4470ae857b33127571e4#0001",
+    "dsid_ff8d57a3cca948eebf150a5e30e14e0d#0003",
+    "dsid_1f72e74e63224f23a0b1bc6817239f40#0010",
+    "dsid_f92d515f7be04f1bb51f5fd0ce6a68a3#0002",
+    "dsid_e65a2c05808943a09871ad60e475c421#0002",
+    "dsid_d8a256da1b984eefa6d6867cac74c4bc#0012"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.19,
+    "rerank": 0.44,
+    "read": 0.11,
+    "answer": 0.99,
+    "total": 1.73
+   },
+   "tokens": [
+    12069,
+    35
+   ],
+   "usd": 0.0034032,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Who owns that one?",
+   "searched": "Who owns the alert on span drop rate (drop_rate > 0.5% for 5 minutes) and page SRE that was decided to add afterwards for the Feb 25, 2026 incident where Redwood Console traces had missing spans?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "SDK handshake, turn 1",
+   "refused": null,
+   "answer": "CLIENT_HELLO -> AUTH_OK -> SERVER_READY",
+   "statements": [
+    {
+     "text": "CLIENT_HELLO -> AUTH_OK -> SERVER_READY",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+     "title": "PR 95312: Cross-SDK: unify streaming handshake, consumer ergonomics, and auth/retry semantics (Python/TS/Go)",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0001",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0002",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0003",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0002",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0003",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0001",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0001",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0003",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0004",
+    "dsid_3b186cd2b7aa4d69ba3a78842d0ebc07#0001",
+    "dsid_3b186cd2b7aa4d69ba3a78842d0ebc07#0002",
+    "dsid_3b186cd2b7aa4d69ba3a78842d0ebc07#0003",
+    "dsid_cc6747e10e8c40699f5adcffaf3a667e#0002",
+    "dsid_b6c5b16e37b5454c8adeffff490911e9#0001",
+    "dsid_8eba6bedeff34d3198d945b8ecbc9e8f#0001",
+    "dsid_928e99c29d934d0a91ca73c74bfb8096#0002",
+    "dsid_87fd5087a63444fda38fcdc8dbd90ee0#0001",
+    "dsid_cb3d36ddeba848c0a313f4a14de17453#0001",
+    "dsid_d4e006b48bc044cfa19868ac674383b4#0003",
+    "dsid_7f9e5e1c40184e0b8ae1040e9ea3692d#0002",
+    "dsid_f90285a539bd4982aad6e61429a2720b#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.91,
+    "rerank": 0.61,
+    "read": 0.11,
+    "answer": 0.99,
+    "total": 2.62
+   },
+   "tokens": [
+    10256,
+    45
+   ],
+   "usd": 0.00279895,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What is the three-step message sequence of the new streaming handshake in the SDKs?",
+   "searched": "What is the three-step message sequence of the new streaming handshake in the SDKs?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "SDK handshake, turn 2",
+   "refused": null,
+   "answer": "python 0.12.0",
+   "statements": [
+    {
+     "text": "python 0.12.0",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+     "title": "PR 95312: Cross-SDK: unify streaming handshake, consumer ergonomics, and auth/retry semantics (Python/TS/Go)",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0002",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0003",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0001",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0002",
+    "dsid_d849fc50d6694f32b6cd04adaff35fec#0001",
+    "dsid_d849fc50d6694f32b6cd04adaff35fec#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0001",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0003",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0004",
+    "dsid_a5d2640bc242430dbdbbf2a5171a908c#0001",
+    "dsid_a5d2640bc242430dbdbbf2a5171a908c#0002",
+    "dsid_a5d2640bc242430dbdbbf2a5171a908c#0003",
+    "dsid_06bf1344fa6b45f287b8369f432cd366#0001",
+    "dsid_3c7722081e204c4ab912be2eeb0ab313#0001",
+    "dsid_8664e3950b3e4b4ba0919920cc6fe6e0#0001",
+    "dsid_94904bbd02c043e7b6c2a02e83f1470c#0001",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0003",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0001",
+    "dsid_e055edcfa00d4c7298759d1d0efb9607#0001",
+    "dsid_b4028bdeeecd4c5098886c4e9138c672#0001",
+    "dsid_11a6f5bca1a440aaa853449754617429#0004",
+    "dsid_c42a8068c9284b2bb13d32f19c5ae03b#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.57,
+    "read": 0.15,
+    "answer": 0.6,
+    "total": 1.48
+   },
+   "tokens": [
+    10598,
+    40
+   ],
+   "usd": 0.0029475,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which Python version did it come with?",
+   "searched": "Which Python version did the new streaming handshake in the SDKs come with?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "SDK handshake, turn 3",
+   "refused": null,
+   "answer": "go 0.8.3",
+   "statements": [
+    {
+     "text": "go 0.8.3",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+     "title": "PR 95312: Cross-SDK: unify streaming handshake, consumer ergonomics, and auth/retry semantics (Python/TS/Go)",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0001",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0002",
+    "dsid_88b39d13bd584ef8b1422d76994808c7#0003",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0001",
+    "dsid_b777b0c6d20a47a698ab7c3c2b92be94#0002",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0001",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0002",
+    "dsid_61a05cead0284428800b98d2f00dbd9b#0003",
+    "dsid_d849fc50d6694f32b6cd04adaff35fec#0001",
+    "dsid_d849fc50d6694f32b6cd04adaff35fec#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0001",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0002",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0003",
+    "dsid_738b8d171cb1423c86b6c4904531d045#0004",
+    "dsid_11a6f5bca1a440aaa853449754617429#0004",
+    "dsid_a5d2640bc242430dbdbbf2a5171a908c#0001",
+    "dsid_c42a8068c9284b2bb13d32f19c5ae03b#0001",
+    "dsid_b4028bdeeecd4c5098886c4e9138c672#0001",
+    "dsid_94904bbd02c043e7b6c2a02e83f1470c#0001",
+    "dsid_4ae303c05fc0491a86a653e425e94297#0001",
+    "dsid_8664e3950b3e4b4ba0919920cc6fe6e0#0001",
+    "dsid_ccdd3a3acf944a2580444aa6bdce4b60#0001",
+    "dsid_af90435969d446b4a1b52b212b969e8c#0003",
+    "dsid_9187b5cd567441aabaabca1a7d7153a4#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.18,
+    "rerank": 0.46,
+    "read": 0.11,
+    "answer": 0.89,
+    "total": 1.64
+   },
+   "tokens": [
+    10326,
+    39
+   ],
+   "usd": 0.0028749,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And the Go one?",
+   "searched": "Which Go version did the new streaming handshake in the SDKs come with?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "payments rollback, turn 1",
+   "refused": null,
+   "answer": "v2.4.1",
+   "statements": [
+    {
+     "text": "v2.4.1",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4b6a0f839f514ca794314398409fc883#0001",
+     "title": "hotpatch overlay sigterm handling chart lock",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0001",
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0002",
+    "dsid_2de36823962a488dba9bef7a6cf3befc#0001",
+    "dsid_2de36823962a488dba9bef7a6cf3befc#0002",
+    "dsid_430f4665784c48ef9c14184ce995892b#0001",
+    "dsid_430f4665784c48ef9c14184ce995892b#0002",
+    "dsid_32d3cbf4bef540b995bb1192900f320d#0001",
+    "dsid_32d3cbf4bef540b995bb1192900f320d#0002",
+    "dsid_d9d6931d91714b7aa8cc1025ed689263#0001",
+    "dsid_d9d6931d91714b7aa8cc1025ed689263#0002",
+    "dsid_1b2336d983274775aa99ae44248a700d#0001",
+    "dsid_3dc59c4e613c4f49a400888ea0a01f81#0001",
+    "dsid_4b6a0f839f514ca794314398409fc883#0001",
+    "dsid_3101a04dbcfc4b32b3654affa309389c#0001",
+    "dsid_cfda206a91814b71a0a3abdc0b49863a#0001",
+    "dsid_1ca15d9083c4422290ce947bfa818fb7#0001",
+    "dsid_6dbb3cbddaf5433eb7f25bced92f18f0#0001",
+    "dsid_bc5ce64abe5343a1976cb24da8622e71#0001",
+    "dsid_b2a85703f402498696d2649013052fae#0002",
+    "dsid_f36a28b68bba452fad1b0b5601a4c059#0002",
+    "dsid_0c1a8a33aef0497ea1faf63eea751ce8#0002",
+    "dsid_984503ec08a64d42a60599e63cca42c9#0001",
+    "dsid_016f7e60426a48c0a85feeda8d95a74e#0001",
+    "dsid_ba6b69e695fe40c185aaae5818cd8a43#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.91,
+    "rerank": 0.57,
+    "read": 0.11,
+    "answer": 0.72,
+    "total": 2.31
+   },
+   "tokens": [
+    12958,
+    39
+   ],
+   "usd": 0.0036125,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "In the late March 2026 payments canary in eu-west1, which chart version did the team decide to pin?",
+   "searched": "In the late March 2026 payments canary in eu-west1, which chart version did the team decide to pin?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "payments rollback, turn 2",
+   "refused": null,
+   "answer": "The hotpatch overlay changed lifecycleHook timing and introduced a blocking step in the preStop handler, causing pods to be killed by kubelet before cleanup and resulting in a restart loop.",
+   "statements": [
+    {
+     "text": "The hotpatch overlay changed lifecycleHook timing and introduced a blocking step in the preStop handler, causing pods to be killed by kubelet before cleanup and resulting in a restart loop.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4b6a0f839f514ca794314398409fc883#0001",
+     "title": "hotpatch overlay sigterm handling chart lock",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_4b6a0f839f514ca794314398409fc883#0001",
+    "dsid_4b6a0f839f514ca794314398409fc883#0002",
+    "dsid_4b6a0f839f514ca794314398409fc883#0003",
+    "dsid_2de36823962a488dba9bef7a6cf3befc#0001",
+    "dsid_2de36823962a488dba9bef7a6cf3befc#0002",
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0001",
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0002",
+    "dsid_32d3cbf4bef540b995bb1192900f320d#0001",
+    "dsid_32d3cbf4bef540b995bb1192900f320d#0002",
+    "dsid_d9d6931d91714b7aa8cc1025ed689263#0001",
+    "dsid_d9d6931d91714b7aa8cc1025ed689263#0002",
+    "dsid_430f4665784c48ef9c14184ce995892b#0001",
+    "dsid_349f6d2418484c1486f4e551a07825e8#0001",
+    "dsid_3101a04dbcfc4b32b3654affa309389c#0001",
+    "dsid_3dc59c4e613c4f49a400888ea0a01f81#0001",
+    "dsid_a1e17d5c0037408bae2a5db407cfa6ba#0001",
+    "dsid_1b2336d983274775aa99ae44248a700d#0001",
+    "dsid_203e3f48d4b04185b3f6cc55fd56055f#0001",
+    "dsid_6dbb3cbddaf5433eb7f25bced92f18f0#0001",
+    "dsid_b2a85703f402498696d2649013052fae#0002",
+    "dsid_c2c2933d94224ed59b040c166e7aefc9#0002",
+    "dsid_aa03090dafdd493389eb12bea3153965#0001",
+    "dsid_ec42f3b792084bc7a36ea37ffe0ea5dc#0001",
+    "dsid_374a6beb842d446985f7dfabfaa11e56#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.27,
+    "rerank": 0.55,
+    "read": 0.16,
+    "answer": 0.75,
+    "total": 1.73
+   },
+   "tokens": [
+    12936,
+    68
+   ],
+   "usd": 0.00370765,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "What was wrong with the new one?",
+   "searched": "What was wrong with the new chart version in the late March 2026 payments canary in eu-west1?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "payments rollback, turn 3",
+   "refused": null,
+   "answer": "10%",
+   "statements": [
+    {
+     "text": "10%",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_4b6a0f839f514ca794314398409fc883#0001",
+     "title": "hotpatch overlay sigterm handling chart lock",
+     "source": "slack"
+    }
+   ],
+   "read": [
+    "dsid_4b6a0f839f514ca794314398409fc883#0001",
+    "dsid_4b6a0f839f514ca794314398409fc883#0002",
+    "dsid_4b6a0f839f514ca794314398409fc883#0003",
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0001",
+    "dsid_c4a30ee51d3f48c48dada5d85c0d711f#0002",
+    "dsid_1b2336d983274775aa99ae44248a700d#0001",
+    "dsid_1b2336d983274775aa99ae44248a700d#0002",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0001",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0002",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0003",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0004",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0005",
+    "dsid_fab7a32ee02e4463be9e83ffec564e6d#0006",
+    "dsid_b94c6b6dfc554e8b8b114537406eac7b#0001",
+    "dsid_b94c6b6dfc554e8b8b114537406eac7b#0002",
+    "dsid_61ea2f04f80b4595976d330769ea134d#0002",
+    "dsid_3dc59c4e613c4f49a400888ea0a01f81#0001",
+    "dsid_9af62931aff9453f8298fa983715e21d#0001",
+    "dsid_6804032101954ab3b58aa7fbb3d65477#0001",
+    "dsid_ac97305b4a504f50851b701a3113de5c#0001",
+    "dsid_abf2f654c7f749fd92eeca5ad7a23ba8#0001",
+    "dsid_b382fc8c8b0f4cbfb447196a40b68b11#0001",
+    "dsid_6dbb3cbddaf5433eb7f25bced92f18f0#0002",
+    "dsid_9bfef03330194e9d87e87cbde27753d3#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.21,
+    "rerank": 0.58,
+    "read": 0.1,
+    "answer": 0.61,
+    "total": 1.5
+   },
+   "tokens": [
+    12697,
+    34
+   ],
+   "usd": 0.00359835,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "How big should the debug canary be?",
+   "searched": "How big should the debug canary be for the late March 2026 payments canary in eu-west1?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "vendor renewal, turn 1",
+   "refused": null,
+   "answer": "14% net discount",
+   "statements": [
+    {
+     "text": "14% net discount",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0002",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0003",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0004",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0005",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0006",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0007",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0001",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0002",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0003",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0004",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0005",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0006",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0002",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0003",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0004",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0005",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0006",
+    "dsid_0eca2377f7754211b5ece7a616cadfb0#0007"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.38,
+    "read": 0.11,
+    "answer": 0.52,
+    "total": 1.18
+   },
+   "tokens": [
+    10261,
+    37
+   ],
+   "usd": 0.0029653,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What net discount did LaunchDarkly offer Redwood for a 24-month commitment?",
+   "searched": "What net discount did LaunchDarkly offer Redwood for a 24-month commitment?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "vendor renewal, turn 2",
+   "refused": null,
+   "answer": "8% net discount",
+   "statements": [
+    {
+     "text": "8% net discount",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0002",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0003",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0004",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0005",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0006",
+    "dsid_7d925287f5224f72b641acbd515beb2a#0007",
+    "dsid_86f033ed92b84f3a8b381d09b0b95357#0001",
+    "dsid_86f033ed92b84f3a8b381d09b0b95357#0002",
+    "dsid_86f033ed92b84f3a8b381d09b0b95357#0003",
+    "dsid_86f033ed92b84f3a8b381d09b0b95357#0004",
+    "dsid_8f570866570b41cbb622a1af270d539c#0001",
+    "dsid_8f570866570b41cbb622a1af270d539c#0003",
+    "dsid_8f570866570b41cbb622a1af270d539c#0005",
+    "dsid_8f570866570b41cbb622a1af270d539c#0006",
+    "dsid_8f570866570b41cbb622a1af270d539c#0007",
+    "dsid_8f570866570b41cbb622a1af270d539c#0008",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0001",
+    "dsid_7270eafd36014a1cb9c001db9c34f4b8#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.19,
+    "rerank": 0.38,
+    "read": 0.12,
+    "answer": 0.7,
+    "total": 1.39
+   },
+   "tokens": [
+    10549,
+    36
+   ],
+   "usd": 0.00306935,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And for 12 months?",
+   "searched": "What net discount did LaunchDarkly offer Redwood for a 12-month commitment?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "vendor renewal, turn 3",
+   "refused": null,
+   "answer": "2026-05-31",
+   "statements": [
+    {
+     "text": "2026-05-31",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_99be6223e9f44e8a9f120a9d35ff0a37#0001",
+    "dsid_99be6223e9f44e8a9f120a9d35ff0a37#0002",
+    "dsid_99be6223e9f44e8a9f120a9d35ff0a37#0003",
+    "dsid_41c65d9413934c62948763aad394a527#0001",
+    "dsid_41c65d9413934c62948763aad394a527#0002",
+    "dsid_41c65d9413934c62948763aad394a527#0003",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0001",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0003",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0004",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0005",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0006",
+    "dsid_49699b383efa45a1b9ed5c2072cf79bb#0007",
+    "dsid_f341841034cf4b65ba421642da74430a#0001",
+    "dsid_f341841034cf4b65ba421642da74430a#0002",
+    "dsid_f341841034cf4b65ba421642da74430a#0003",
+    "dsid_f341841034cf4b65ba421642da74430a#0005",
+    "dsid_f341841034cf4b65ba421642da74430a#0006",
+    "dsid_f341841034cf4b65ba421642da74430a#0007"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.53,
+    "read": 0.16,
+    "answer": 0.81,
+    "total": 1.65
+   },
+   "tokens": [
+    10155,
+    42
+   ],
+   "usd": 0.0029851,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "When is the current subscription up for renewal?",
+   "searched": "When is the current subscription for Redwood up for renewal?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "change of subject, turn 1",
+   "refused": null,
+   "answer": "The default grace period is 10ms.",
+   "statements": [
+    {
+     "text": "The default grace period is 10ms.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0001",
+     "title": "PR 176421: Coalescing Invoker: grace-period batching, deterministic injection, and structured-output streaming compatibility",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0001",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0002",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0003",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0004",
+    "dsid_7d2d9040e66540e59490d2966f3fc56d#0001",
+    "dsid_7d2d9040e66540e59490d2966f3fc56d#0002",
+    "dsid_7d2d9040e66540e59490d2966f3fc56d#0003",
+    "dsid_335cd1b78e5449838769e3330dacfefc#0001",
+    "dsid_335cd1b78e5449838769e3330dacfefc#0002",
+    "dsid_335cd1b78e5449838769e3330dacfefc#0003",
+    "dsid_8f5b238aa5254f3bbe430f7562ab98f1#0001",
+    "dsid_8f5b238aa5254f3bbe430f7562ab98f1#0002",
+    "dsid_8f5b238aa5254f3bbe430f7562ab98f1#0003",
+    "dsid_0936210558194343b843a1004be56cb3#0001",
+    "dsid_0936210558194343b843a1004be56cb3#0002",
+    "dsid_0936210558194343b843a1004be56cb3#0003",
+    "dsid_ca6978b227f441f69e1ae28e4ef0f911#0003",
+    "dsid_cb03654d7ced4b47a335b788d17fe80b#0001",
+    "dsid_6e1a8cbfe8e84c1c95f4844e5166d48c#0002",
+    "dsid_fb751cf33a5745dc9db070daf54c96cc#0001",
+    "dsid_f021b2964eab4228900d0a7b0d94d75b#0001",
+    "dsid_4eafe1c9d64f4492a209894d55ce6315#0001",
+    "dsid_b50f89a6c9c44cb987779ebae3d389ba#0001",
+    "dsid_071b31d7e671446ab2030547d7cc3a8c#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.44,
+    "read": 0.14,
+    "answer": 0.55,
+    "total": 1.29
+   },
+   "tokens": [
+    10871,
+    41
+   ],
+   "usd": 0.0028566,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What is the default grace period of the coalescing invoker that batches tool calls?",
+   "searched": "What is the default grace period of the coalescing invoker that batches tool calls?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "change of subject, turn 2",
+   "refused": null,
+   "answer": "api/invoker/coalescer.py",
+   "statements": [
+    {
+     "text": "api/invoker/coalescer.py",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0001",
+     "title": "PR 176421: Coalescing Invoker: grace-period batching, deterministic injection, and structured-output streaming compatibility",
+     "source": "github"
+    }
+   ],
+   "read": [
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0001",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0002",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0003",
+    "dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054#0004",
+    "dsid_fd94694dc1734ea99feb600f7090b351#0001",
+    "dsid_fd94694dc1734ea99feb600f7090b351#0002",
+    "dsid_4eafe1c9d64f4492a209894d55ce6315#0001",
+    "dsid_4eafe1c9d64f4492a209894d55ce6315#0002",
+    "dsid_b50f89a6c9c44cb987779ebae3d389ba#0001",
+    "dsid_b50f89a6c9c44cb987779ebae3d389ba#0002",
+    "dsid_2ac26aad9de2416a983e296327e9919d#0001",
+    "dsid_2ac26aad9de2416a983e296327e9919d#0002",
+    "dsid_2ac26aad9de2416a983e296327e9919d#0003",
+    "dsid_f849d1d61d414355960c5f25313a4640#0004",
+    "dsid_220dc047db504748ab5924e4dc8c4a90#0001",
+    "dsid_fb751cf33a5745dc9db070daf54c96cc#0001",
+    "dsid_f8a8d8e60b01406d9a90cc5a24048564#0003",
+    "dsid_35f37fa8da594716adc4f7cbacd04b62#0002",
+    "dsid_d597d003e96942259c4ff17366f04ca9#0003",
+    "dsid_dfe778c7034642a6a47b5962bcca75ea#0002",
+    "dsid_6207438efc0c4c2699abf4efec8fb4ca#0003",
+    "dsid_0e94725e890343b7bb64e7f0b4723f13#0002",
+    "dsid_d5ca171475164416845b027c087187f0#0003",
+    "dsid_9116f5119d2d41e5bcfa36c479889e4e#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.43,
+    "read": 0.11,
+    "answer": 0.52,
+    "total": 1.23
+   },
+   "tokens": [
+    10690,
+    41
+   ],
+   "usd": 0.0029453,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which file is its coalescer in?",
+   "searched": "Which file is the coalescing invoker's coalescer in?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "change of subject, turn 3",
+   "refused": null,
+   "answer": "Budget ceiling per month for inference is $45k.",
+   "statements": [
+    {
+     "text": "Budget ceiling per month for inference is $45k.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+     "title": "Unit cost investigation - Zephyrus Labs",
+     "source": "fireflies"
+    }
+   ],
+   "read": [
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0001",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0003",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0006",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0009",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0010",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0002",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0003",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0004",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0005",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0006",
+    "dsid_df4c168df4df4d66a3715bec772d8632#0008",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0001",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0002",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0001",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0002",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0003",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0004",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0005",
+    "dsid_5874fb06824f43f0b0ee027183150d36#0006",
+    "dsid_cc3b3f2984694969abc9125871a59c35#0001",
+    "dsid_cc3b3f2984694969abc9125871a59c35#0002",
+    "dsid_cc3b3f2984694969abc9125871a59c35#0004",
+    "dsid_cc3b3f2984694969abc9125871a59c35#0008"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.69,
+    "read": 0.1,
+    "answer": 0.9,
+    "total": 1.85
+   },
+   "tokens": [
+    12297,
+    43
+   ],
+   "usd": 0.0034516,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What monthly inference budget ceiling did Zephyrus Labs mention?",
+   "searched": "What monthly inference budget ceiling did Zephyrus Labs mention?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "token tiers, turn 1",
+   "refused": null,
+   "answer": "10M included tokens",
+   "statements": [
+    {
+     "text": "10M included tokens",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_d85fcb5f989b44f8a51723a07be79e45#0002",
+     "title": "Nano-tiering experiments scratchpad",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0001",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0002",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0003",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0004",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0001",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0002",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0003",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0004",
+    "dsid_4191676de5e7483d8f8d2316102877f7#0001",
+    "dsid_4191676de5e7483d8f8d2316102877f7#0002",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0001",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0002",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0003",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0004",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0005",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0006",
+    "dsid_de82a5f7140142f89781f2bf2d56cdca#0001",
+    "dsid_de82a5f7140142f89781f2bf2d56cdca#0002",
+    "dsid_de82a5f7140142f89781f2bf2d56cdca#0003",
+    "dsid_de82a5f7140142f89781f2bf2d56cdca#0004",
+    "dsid_de82a5f7140142f89781f2bf2d56cdca#0005",
+    "dsid_0c48fddca5334dce80c001019d9fe5b4#0004",
+    "dsid_0d6d9f6a68ef43e68d02ebc286acc3ca#0001",
+    "dsid_e413165d16fc4097b468639563a420b5#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.24,
+    "rerank": 0.62,
+    "read": 0.1,
+    "answer": 0.62,
+    "total": 1.58
+   },
+   "tokens": [
+    12560,
+    37
+   ],
+   "usd": 0.0032305,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "In the nano-tiering experiments scratchpad, how many tokens a month does the $25 Builder tier include?",
+   "searched": "In the nano-tiering experiments scratchpad, how many tokens a month does the $25 Builder tier include?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "token tiers, turn 2",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0001",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0002",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0003",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0004",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0001",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0002",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0003",
+    "dsid_dcefff46ba8f4fce8a32ba6ce87c07aa#0004",
+    "dsid_4191676de5e7483d8f8d2316102877f7#0001",
+    "dsid_4191676de5e7483d8f8d2316102877f7#0002",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0002",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0003",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0004",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0005",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0006",
+    "dsid_8a0141bc11334a80ae84694f9d187fef#0007",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0001",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0002",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0003",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0004",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0005",
+    "dsid_754bfa3363a14ce993c8166e64f1be73#0006",
+    "dsid_d4ca04bea7114ad3beecbc5b2c6328ba#0004",
+    "dsid_5d4af1264df94da5a8d9bcc6c4dc96d4#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.61,
+    "read": 0.1,
+    "answer": 0.52,
+    "total": 1.39
+   },
+   "tokens": [
+    11625,
+    13
+   ],
+   "usd": 0.00312345,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "What about the $5 one?",
+   "searched": "In the nano-tiering experiments scratchpad, how many tokens a month does the $5 Builder tier include?",
+   "alone": false,
+   "correct": false,
+   "proven": false
+  },
+  {
+   "question_id": "token tiers, turn 3",
+   "refused": null,
+   "answer": "Overage: $3 /M tokens",
+   "statements": [
+    {
+     "text": "Overage: $3 /M tokens",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_d85fcb5f989b44f8a51723a07be79e45#0002",
+     "title": "Nano-tiering experiments scratchpad",
+     "source": "google_drive"
+    }
+   ],
+   "read": [
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0001",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0002",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0003",
+    "dsid_d85fcb5f989b44f8a51723a07be79e45#0004",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0001",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0002",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0003",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0004",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0005",
+    "dsid_3b1c14ab4cc647369b783b7abdfc32f3#0006",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0001",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0002",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0003",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0004",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0005",
+    "dsid_3575f20d40a9438e82a4cc9fc8e51c55#0006",
+    "dsid_b5309b4f686849d480f2c27459af5903#0001",
+    "dsid_b5309b4f686849d480f2c27459af5903#0002",
+    "dsid_b5309b4f686849d480f2c27459af5903#0003",
+    "dsid_b5309b4f686849d480f2c27459af5903#0004",
+    "dsid_b5309b4f686849d480f2c27459af5903#0005",
+    "dsid_9cf61d3039da4416a7cdd263386014e1#0001",
+    "dsid_9cf61d3039da4416a7cdd263386014e1#0002",
+    "dsid_fa4fb078b6544f0690705c2e0987e5ec#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.2,
+    "rerank": 0.54,
+    "read": 0.12,
+    "answer": 0.76,
+    "total": 1.62
+   },
+   "tokens": [
+    10565,
+    40
+   ],
+   "usd": 0.0030194,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "And what does extra usage cost on that tier?",
+   "searched": "And what does extra usage cost on the $5 Builder tier?",
+   "alone": false,
+   "correct": false,
+   "proven": false
+  },
+  {
+   "question_id": "customer call, turn 1",
+   "refused": null,
+   "answer": "Zephyrus Labs wants sub-400ms latency for short assistant flows.",
+   "statements": [
+    {
+     "text": "Zephyrus Labs wants sub-400ms latency for short assistant flows.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e37e7b7723e34b8087ef051804bfe85e#0001",
+     "title": "Unit cost investigation - Zephyrus Labs",
+     "source": "fireflies"
+    }
+   ],
+   "read": [
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0001",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0007",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0008",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0009",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0010",
+    "dsid_e39dab0b5edc4dcd827d3271ca4b5c25#0001",
+    "dsid_e39dab0b5edc4dcd827d3271ca4b5c25#0002",
+    "dsid_3da66a78366742339253a452b660aea4#0001",
+    "dsid_3da66a78366742339253a452b660aea4#0002",
+    "dsid_11279679cf514673b356a29c79b8dfa9#0001",
+    "dsid_11279679cf514673b356a29c79b8dfa9#0002",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0001",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0002",
+    "dsid_2ba4282c738b45a7b857bb005d502870#0002",
+    "dsid_e7951f5da4a64e5289e07bb260f3bae3#0001",
+    "dsid_4f882545698f448ab6013da14f26f58f#0001",
+    "dsid_b8c11505c6a748809b5c4909e17d357c#0004",
+    "dsid_3bff1fc176f84e64adee1d26d2e8c138#0009",
+    "dsid_6eb7309b85b24fc38090e56f568f6d89#0001",
+    "dsid_98dea0af27b14fca92559e98226db157#0005",
+    "dsid_3e852fde5d884146b4ec5c73c3eb411a#0002",
+    "dsid_f35994e914844b02a7f46dd209bafe36#0004",
+    "dsid_813481d75a3e4143bdcc373477a4f855#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.23,
+    "rerank": 0.74,
+    "read": 0.1,
+    "answer": 0.6,
+    "total": 1.67
+   },
+   "tokens": [
+    10967,
+    48
+   ],
+   "usd": 0.00300365,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What latency does Zephyrus Labs want for short assistant flows?",
+   "searched": "What latency does Zephyrus Labs want for short assistant flows?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "customer call, turn 2",
+   "refused": null,
+   "answer": "Zephyrus Labs' peak qps is around 8.",
+   "statements": [
+    {
+     "text": "Zephyrus Labs' peak qps is around 8.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+     "title": "Unit cost investigation - Zephyrus Labs",
+     "source": "fireflies"
+    }
+   ],
+   "read": [
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0001",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0007",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0008",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0009",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0010",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0001",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0002",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0004",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0005",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0006",
+    "dsid_ed960359e80441f1be4e6ecc018483ea#0007",
+    "dsid_b1dfafc3617445f9860c58dfb7d779a8#0001",
+    "dsid_b1dfafc3617445f9860c58dfb7d779a8#0002",
+    "dsid_b1dfafc3617445f9860c58dfb7d779a8#0003",
+    "dsid_6a630baeea054ac298e1584e2001094c#0001",
+    "dsid_6a630baeea054ac298e1584e2001094c#0002",
+    "dsid_6a630baeea054ac298e1584e2001094c#0003",
+    "dsid_6a630baeea054ac298e1584e2001094c#0004",
+    "dsid_6a630baeea054ac298e1584e2001094c#0005",
+    "dsid_a990e708840f481795741cfd3fb55691#0001",
+    "dsid_a990e708840f481795741cfd3fb55691#0002",
+    "dsid_a990e708840f481795741cfd3fb55691#0003",
+    "dsid_a990e708840f481795741cfd3fb55691#0004"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.21,
+    "rerank": 0.42,
+    "read": 0.11,
+    "answer": 0.56,
+    "total": 1.3
+   },
+   "tokens": [
+    11657,
+    44
+   ],
+   "usd": 0.00298495,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "What is their peak traffic?",
+   "searched": "What is Zephyrus Labs' peak traffic?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "customer call, turn 3",
+   "refused": null,
+   "answer": "Amara Singh",
+   "statements": [
+    {
+     "text": "Amara Singh",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+     "title": "Unit cost investigation - Zephyrus Labs",
+     "source": "fireflies"
+    }
+   ],
+   "read": [
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0001",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0002",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0007",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0008",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0009",
+    "dsid_e37e7b7723e34b8087ef051804bfe85e#0010",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0001",
+    "dsid_31a72d525dfb4cc79205eb891957b48b#0002",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0002",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0003",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0005",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0006",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0007",
+    "dsid_c048c1cf27f8411e94703a9b6fde3139#0008",
+    "dsid_72b462bcaf7a4c099f8fb0df491d1ae0#0001",
+    "dsid_f9163d317f834e2d873edcd0aadf7b58#0001",
+    "dsid_f9163d317f834e2d873edcd0aadf7b58#0002",
+    "dsid_ed442ff4f43846819ba484c9216aaa21#0002",
+    "dsid_bb219ed5664b4bc9b5b79b2a87a86178#0001",
+    "dsid_a40a2b2db7034f948ea4af0aaaa02125#0004",
+    "dsid_b1615b0abd654826be5199a7f1371259#0001",
+    "dsid_3e9d1abb3e9041c297f6e392d7252265#0001",
+    "dsid_0a63ea18c89d4b108676525a9b2c8395#0001",
+    "dsid_3f6c87b614d8499c9dca05ca7dc35a55#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.16,
+    "rerank": 0.65,
+    "read": 0.11,
+    "answer": 0.74,
+    "total": 1.66
+   },
+   "tokens": [
+    11434,
+    35
+   ],
+   "usd": 0.0029179,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Who is their CTO?",
+   "searched": "Who is Zephyrus Labs' CTO?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "not in the documents, turn 1",
+   "refused": null,
+   "answer": "Reduce mean-time-to-first-success (MTTFS) for new SDK adopters by 30%",
+   "statements": [
+    {
+     "text": "Reduce mean-time-to-first-success (MTTFS) for new SDK adopters by 30%",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0001",
+     "title": "Developer Onramp: Localization, Docs-site Ops, and Canonical Fixes Playbook",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0001",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0002",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0003",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0004",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0006",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0007",
+    "dsid_b9623353ca1c4d0c96fb8cc71fb75ad3#0001",
+    "dsid_b9623353ca1c4d0c96fb8cc71fb75ad3#0002",
+    "dsid_b9623353ca1c4d0c96fb8cc71fb75ad3#0003",
+    "dsid_b9623353ca1c4d0c96fb8cc71fb75ad3#0004",
+    "dsid_b9623353ca1c4d0c96fb8cc71fb75ad3#0005",
+    "dsid_94956d046deb4eda8e990722425cb90a#0001",
+    "dsid_94956d046deb4eda8e990722425cb90a#0002",
+    "dsid_94956d046deb4eda8e990722425cb90a#0003",
+    "dsid_94956d046deb4eda8e990722425cb90a#0004",
+    "dsid_94956d046deb4eda8e990722425cb90a#0005",
+    "dsid_94956d046deb4eda8e990722425cb90a#0006",
+    "dsid_f35f7e1ee0e249bd85752b6be89077a6#0001",
+    "dsid_f35f7e1ee0e249bd85752b6be89077a6#0002",
+    "dsid_f35f7e1ee0e249bd85752b6be89077a6#0003",
+    "dsid_f35f7e1ee0e249bd85752b6be89077a6#0004",
+    "dsid_f35f7e1ee0e249bd85752b6be89077a6#0005",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0001",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0002"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.19,
+    "rerank": 0.37,
+    "read": 0.15,
+    "answer": 0.63,
+    "total": 1.34
+   },
+   "tokens": [
+    11509,
+    52
+   ],
+   "usd": 0.0029116,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "By how much does the Developer Onramp playbook want to reduce the mean time to first success for new SDK adopters?",
+   "searched": "By how much does the Developer Onramp playbook want to reduce the mean time to first success for new SDK adopters?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "not in the documents, turn 2",
+   "refused": null,
+   "answer": "redwood/devx-examples",
+   "statements": [
+    {
+     "text": "redwood/devx-examples",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0002",
+     "title": "Developer Onramp: Localization, Docs-site Ops, and Canonical Fixes Playbook",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0001",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0002",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0003",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0004",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0006",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0007",
+    "dsid_1ceabcd62dd34b86bedbbe0635445fc4#0001",
+    "dsid_1ceabcd62dd34b86bedbbe0635445fc4#0002",
+    "dsid_1ceabcd62dd34b86bedbbe0635445fc4#0003",
+    "dsid_1ceabcd62dd34b86bedbbe0635445fc4#0004",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0001",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0002",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0003",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0004",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0005",
+    "dsid_c97c3ba11a4c437397c1aee9c4aad00e#0001",
+    "dsid_c97c3ba11a4c437397c1aee9c4aad00e#0002",
+    "dsid_c97c3ba11a4c437397c1aee9c4aad00e#0003",
+    "dsid_c97c3ba11a4c437397c1aee9c4aad00e#0004",
+    "dsid_c97c3ba11a4c437397c1aee9c4aad00e#0005",
+    "dsid_49d827677d844620aef6ec60b335101d#0001",
+    "dsid_49d827677d844620aef6ec60b335101d#0002",
+    "dsid_49d827677d844620aef6ec60b335101d#0003",
+    "dsid_c85280df552d4b0fb1eaf465cb8f5d60#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.21,
+    "rerank": 0.49,
+    "read": 0.11,
+    "answer": 0.51,
+    "total": 1.32
+   },
+   "tokens": [
+    10918,
+    38
+   ],
+   "usd": 0.0029635,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Which repo has the examples for it?",
+   "searched": "Which repo has the examples for the Developer Onramp playbook?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "not in the documents, turn 3",
+   "refused": "not in the documents",
+   "answer": "I couldn't find this in the documents you can access.",
+   "statements": [],
+   "sources": [],
+   "read": [
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0001",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0002",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0003",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0004",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0006",
+    "dsid_5af1ed23fd2a4bb3984ec368d0e3b23e#0007",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0001",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0002",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0003",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0004",
+    "dsid_dfc58f32ee3a4b5c9e9bdf3b204f557e#0005",
+    "dsid_94956d046deb4eda8e990722425cb90a#0001",
+    "dsid_94956d046deb4eda8e990722425cb90a#0002",
+    "dsid_94956d046deb4eda8e990722425cb90a#0003",
+    "dsid_94956d046deb4eda8e990722425cb90a#0004",
+    "dsid_94956d046deb4eda8e990722425cb90a#0005",
+    "dsid_94956d046deb4eda8e990722425cb90a#0006",
+    "dsid_7aa31ad971d347c2b5a492a51f186323#0001",
+    "dsid_7aa31ad971d347c2b5a492a51f186323#0002",
+    "dsid_7aa31ad971d347c2b5a492a51f186323#0003",
+    "dsid_7aa31ad971d347c2b5a492a51f186323#0004",
+    "dsid_4303df690b4440a5908a9c5c444cf0d8#0001",
+    "dsid_4303df690b4440a5908a9c5c444cf0d8#0002",
+    "dsid_4303df690b4440a5908a9c5c444cf0d8#0003"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.52,
+    "read": 0.11,
+    "answer": 0.44,
+    "total": 1.24
+   },
+   "tokens": [
+    11413,
+    13
+   ],
+   "usd": 0.0031073,
+   "typed": "What did its author have for lunch on the day it was published?",
+   "searched": "What did the author of the Developer Onramp playbook have for lunch on the day it was published?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "two subjects, turn 1",
+   "refused": null,
+   "answer": "Sam Jenkins sent the LaunchDarkly renewal overview to Redwood.",
+   "statements": [
+    {
+     "text": "Sam Jenkins sent the LaunchDarkly renewal overview to Redwood.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0001",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0002",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0003",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0005",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0006",
+    "dsid_37c3590c8f884e90bf75b6cab3629dd8#0007",
+    "dsid_7bf2ef831e9040afab5faf680869c592#0001",
+    "dsid_7bf2ef831e9040afab5faf680869c592#0002",
+    "dsid_7bf2ef831e9040afab5faf680869c592#0003",
+    "dsid_c57e587f164f421495a69a58058e5a30#0001",
+    "dsid_c57e587f164f421495a69a58058e5a30#0002",
+    "dsid_c57e587f164f421495a69a58058e5a30#0003",
+    "dsid_c57e587f164f421495a69a58058e5a30#0005",
+    "dsid_c57e587f164f421495a69a58058e5a30#0006",
+    "dsid_c57e587f164f421495a69a58058e5a30#0008",
+    "dsid_5aee71fc3e304daab64be45cea384e20#0001",
+    "dsid_5aee71fc3e304daab64be45cea384e20#0002",
+    "dsid_a5646b96187c4c6db01319035f56dc3d#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.38,
+    "read": 0.11,
+    "answer": 0.55,
+    "total": 1.19
+   },
+   "tokens": [
+    10382,
+    44
+   ],
+   "usd": 0.00287265,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "Who sent Redwood the LaunchDarkly renewal overview?",
+   "searched": "Who sent Redwood the LaunchDarkly renewal overview?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "two subjects, turn 2",
+   "refused": null,
+   "answer": "P1",
+   "statements": [
+    {
+     "text": "P1",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_863d0cda2c984154baad1973513ed3da#0002",
+    "dsid_863d0cda2c984154baad1973513ed3da#0004",
+    "dsid_863d0cda2c984154baad1973513ed3da#0005",
+    "dsid_863d0cda2c984154baad1973513ed3da#0008",
+    "dsid_863d0cda2c984154baad1973513ed3da#0011",
+    "dsid_863d0cda2c984154baad1973513ed3da#0013",
+    "dsid_245c7108f8884e138aaae0352c90df41#0001",
+    "dsid_245c7108f8884e138aaae0352c90df41#0002",
+    "dsid_245c7108f8884e138aaae0352c90df41#0003",
+    "dsid_245c7108f8884e138aaae0352c90df41#0004",
+    "dsid_245c7108f8884e138aaae0352c90df41#0007",
+    "dsid_245c7108f8884e138aaae0352c90df41#0008",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0001",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0002",
+    "dsid_85b51a6bfad3490ba2a10220efe554c5#0003",
+    "dsid_024c9ad7a81344f5ae8ea681c9281eb3#0001",
+    "dsid_024c9ad7a81344f5ae8ea681c9281eb3#0002",
+    "dsid_024c9ad7a81344f5ae8ea681c9281eb3#0003",
+    "dsid_ff8efa0fe7f741b983ec09e6a0f3682e#0003",
+    "dsid_d2efa770fa9b4120a9eeffd6cb8bebf3#0001",
+    "dsid_c02a1a25486449e2b555c9488397b8c3#0001",
+    "dsid_1f72e74e63224f23a0b1bc6817239f40#0008",
+    "dsid_74a1492daa864785af92a14385c8670a#0001"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.18,
+    "rerank": 0.56,
+    "read": 0.11,
+    "answer": 0.52,
+    "total": 1.37
+   },
+   "tokens": [
+    10853,
+    34
+   ],
+   "usd": 0.0029288499999999998,
+   "document_read": true,
+   "found_as_typed": true,
+   "found_as_searched": true,
+   "typed": "What is the severity of the incident where the metrics pipeline dropped tracing spans?",
+   "searched": "What is the severity of the incident where the metrics pipeline dropped tracing spans?",
+   "alone": true,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "two subjects, turn 3",
+   "refused": null,
+   "answer": "No direct serving impact; data plane SLOs were met.",
+   "statements": [
+    {
+     "text": "No direct serving impact; data plane SLOs were met.",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+     "title": "P1 Incident Postmortem: Metrics pipeline dropped tracing spans",
+     "source": "confluence"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0003",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_ecd9951befb3468194952527d059c3a6#0001",
+    "dsid_ecd9951befb3468194952527d059c3a6#0002",
+    "dsid_ecd9951befb3468194952527d059c3a6#0003",
+    "dsid_ecd9951befb3468194952527d059c3a6#0004",
+    "dsid_ecd9951befb3468194952527d059c3a6#0005",
+    "dsid_ecd9951befb3468194952527d059c3a6#0006",
+    "dsid_1fc8a25d99d04feeb76697e0da03d86c#0001",
+    "dsid_1fc8a25d99d04feeb76697e0da03d86c#0002",
+    "dsid_1fc8a25d99d04feeb76697e0da03d86c#0003",
+    "dsid_1fc8a25d99d04feeb76697e0da03d86c#0004",
+    "dsid_1fc8a25d99d04feeb76697e0da03d86c#0005",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0001",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0002",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0003",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0004",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0005",
+    "dsid_64c6f9af11a441ee8044454a48300af7#0006"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.15,
+    "rerank": 0.56,
+    "read": 0.11,
+    "answer": 0.76,
+    "total": 1.58
+   },
+   "tokens": [
+    10696,
+    44
+   ],
+   "usd": 0.00298345,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Were customers affected by that?",
+   "searched": "Were customers affected by the incident where the metrics pipeline dropped tracing spans?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  },
+  {
+   "question_id": "two subjects, turn 4",
+   "refused": null,
+   "answer": "12-month and 24-month",
+   "statements": [
+    {
+     "text": "12-month and 24-month",
+     "citations": [
+      1
+     ],
+     "conflict": false
+    }
+   ],
+   "sources": [
+    {
+     "key": "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+     "title": "Feature flag licensing review & stakeholder sync \u2014 LaunchDarkly renewal",
+     "source": "gmail"
+    }
+   ],
+   "read": [
+    "dsid_3638bd02227d4882ad0605f1e8b767c0#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0001",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0002",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0004",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0005",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0006",
+    "dsid_a8f0c8524573431c9b789291d63b716a#0007",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0002",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0003",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0004",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0006",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0007",
+    "dsid_e729411682fc4ee0b856acd82105ea6c#0009",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0001",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0002",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0003",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0004",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0005",
+    "dsid_a75c1e21e9a14aec9d65798b712d3696#0006",
+    "dsid_a44ee154c99c4b29ab46f572bbb986fc#0001",
+    "dsid_a44ee154c99c4b29ab46f572bbb986fc#0002",
+    "dsid_a44ee154c99c4b29ab46f572bbb986fc#0003",
+    "dsid_a44ee154c99c4b29ab46f572bbb986fc#0004",
+    "dsid_a44ee154c99c4b29ab46f572bbb986fc#0005"
+   ],
+   "answer_calls": 1,
+   "reranked": true,
+   "seconds": {
+    "search": 0.17,
+    "rerank": 0.57,
+    "read": 0.11,
+    "answer": 0.57,
+    "total": 1.42
+   },
+   "tokens": [
+    10676,
+    40
+   ],
+   "usd": 0.00292305,
+   "document_read": true,
+   "found_as_typed": false,
+   "found_as_searched": true,
+   "typed": "Back to the renewal: which two contract lengths did they offer?",
+   "searched": "Back to the LaunchDarkly renewal: which two contract lengths did they offer?",
+   "alone": false,
+   "correct": true,
+   "proven": true
+  }
+ ]
+}

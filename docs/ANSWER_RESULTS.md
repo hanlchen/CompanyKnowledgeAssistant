@@ -24,6 +24,22 @@ Results are in `results/answers`: `dev-1`, `dev-36` and `dev-keyword`.
 - **Runs differ:** between the two runs, 10 questions changed between correct and incorrect. A difference of 2 points means little.
 - The search settings were chosen with these questions, so the 400 held-back questions give the fair score.
 
+## Follow-up questions
+Two sets of 10 conversations. The first was used to improve the rewriting. The second was written afterwards, so it is the fairer one. Code marks the answers, by exact names and numbers.
+
+| | First set | **Second set** |
+|---|---|---|
+| Correct, all questions | 27 of 33 | **35 of 38** |
+| Correct, and citing the expected document | 25 of 33 | **35 of 38** |
+| Right document found, searched as typed | 1 of 20 | 5 of 24 |
+| Right document found, after rewriting | 20 of 20 | **23 of 24** |
+
+- **Main weakness:** the right document is read, but the answer comes from a similar one.
+- **Before better rewrite rules**, the first set gave 25 of 33.
+- **Tried and undone:** reading the documents behind the earlier answers first. The first set went from 27 to 31, but 2 of those 4 are in a conversation whose first question, which the change does not touch, happened to come out right this time. The second set stayed at 35 of 38. The rule set beforehand was to keep it only if the second set improved.
+
+Results are in `results/answers`: `follow-ups-first`, `follow-ups`, `follow-ups-new-before`, and with the undone change `follow-ups-after` and `follow-ups-new-after`.
+
 ## 20 starter questions (Stage 5)
 20 starter questions, answered by Nemotron 3 Super and judged by DeepSeek v3.2, over 25,722 documents.
 

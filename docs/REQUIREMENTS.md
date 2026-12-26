@@ -200,3 +200,4 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-26 | One API server handles 30 questions at once, and the per-minute limit is in the database. In Stage 8 the API scales from 1 to 2 tasks, with users kept on one chat task | Han approved. Needed for about 200 users |
 | 2026-12-26 | Free work in the approved plan goes on without asking. Paid runs are grouped into one list with a total limit. Han still runs Terraform and merges each stage | Han agreed, to finish faster |
 | 2026-12-26 | Follow-up tests are marked by code, on exact names and numbers, not by the judge | Free, and it can't be too kind |
+| 2026-12-26 | Follow-ups don't read the documents of earlier answers first. Han approved a test, and it was undone | 35 of 38 on new conversations with and without it |
