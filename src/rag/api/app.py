@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints
 from starlette.exceptions import HTTPException
 
 from rag import logs
-from rag.answer.followup import TURNS, Turn, last_cited, rewrite
+from rag.answer.followup import TURNS, Turn, rewrite
 from rag.answer.graph import REFUSAL, Result, build
 from rag.api.answers import Answers, Saved
 from rag.api.history import History, SavedTurn, still_fine
@@ -233,18 +233,15 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
         # Extra spaces shouldn't make it another question for the cache.
         question = searched = " ".join(typed.split())
         steps: dict[str, float] = {}
-        before: list[Turn] = []
         if turns:
             fine = still_fine(services.index, scope, turns)
             turns = [turn for turn, ok in zip(turns, fine, strict=True) if ok]
-            before = [Turn(t.searched, t.answer, t.cited) for t in turns]
-            searched = rewrite(rewriter, question, before)
+            searched = rewrite(rewriter, question, [Turn(t.searched, t.answer) for t in turns])
             steps["rewrite"] = perf_counter() - start
         rewritten = searched != question
         graph = build(services.index, scope, services.embed, reranker, model)
         # If this fails, the amount set aside stays: AWS may have billed the call.
-        more = {"typed": question, "earlier": last_cited(before)} if rewritten else {}
-        state = graph.invoke({"question": searched} | more)
+        state = graph.invoke({"question": searched, "typed": question if rewritten else None})
         result: Result = state["result"]
         dollars = rewriter.cost + reranker.cost + model.cost
         services.limits.settle(dollars)
@@ -262,9 +259,7 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
             seen = {key: text for turn in turns for key, text in turn.seen.items()} | seen
         try:
             place = conversation_id or f"c_{token_hex(8)}"
-            documents = list(dict.fromkeys(chunk.doc_id for chunk in result.sources))
-            turn = SavedTurn(question, searched, result.text, documents, seen)
-            services.history.add(user.id, place, turn)
+            services.history.add(user.id, place, SavedTurn(question, searched, result.text, seen))
             conversation_id = place
         except Exception as error:  # The next question just can't refer to this one.
             logs.event(log, "turn not saved", logging.ERROR, error=type(error).__name__)

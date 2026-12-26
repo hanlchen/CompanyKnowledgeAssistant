@@ -25,8 +25,6 @@ class SavedTurn:
     searched: str
     """The same, or rewritten with the help of earlier turns."""
     answer: str
-    cited: Sequence[str]
-    """The documents behind the answer."""
     seen: Mapping[str, str]
     """Fingerprint by key of every chunk the model saw, and of those behind the turns it used."""
 
@@ -51,7 +49,6 @@ class TableHistory:
             "question": {"S": turn.question},
             "searched": {"S": turn.searched},
             "answer": {"S": turn.answer},
-            "cited": {"L": [{"S": doc_id} for doc_id in turn.cited]},
             "seen": {"M": {key: {"S": text} for key, text in turn.seen.items()}},
             "expires_at": {"N": str(int((now + KEEP).timestamp()))},
         }
@@ -76,7 +73,6 @@ class TableHistory:
                 item["question"]["S"],
                 item["searched"]["S"],
                 item["answer"]["S"],
-                [doc_id["S"] for doc_id in item["cited"]["L"]],
                 {key: text["S"] for key, text in item["seen"]["M"].items()},
             )
             for item in reversed(page["Items"])

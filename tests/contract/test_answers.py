@@ -44,9 +44,7 @@ def test_the_cache_forgets_after_its_time(aws: boto3.Session) -> None:
 def test_a_conversation_belongs_to_one_user(aws: boto3.Session) -> None:
     client, user = aws.client("dynamodb"), f"test-{uuid4()}"
     history = TableHistory(client, "rag")
-    turns = [
-        SavedTurn(f"q{n}", f"s{n}", "a", ["d"], {"d#0001": "f"} if n else {}) for n in range(3)
-    ]
+    turns = [SavedTurn(f"q{n}", f"s{n}", "a", {"d#0001": "f"} if n else {}) for n in range(3)]
     for turn in turns:
         history.add(user, "c_1", turn)
     history.add(user, "c_12", turns[0])

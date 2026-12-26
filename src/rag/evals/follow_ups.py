@@ -4,7 +4,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from rag.answer.followup import Turn, last_cited, rewrite
+from rag.answer.followup import Turn, rewrite
 from rag.models.interface import ChatModel
 from rag.models.meter import Meter
 from rag.models.spending import Price
@@ -46,7 +46,6 @@ def hold(
             "question_id": f"{conversation['name']}, turn {number}",
             "question": searched,
             "typed": typed if rewritten else None,
-            "earlier": last_cited(history) if rewritten else (),
         }
         row = answer(question)
         if right := turn.get("document"):
@@ -74,7 +73,7 @@ def hold(
             | {"usd": row["usd"] + float(meter.cost)}
         )
         if "error" not in row:
-            history.append(Turn(searched, row["answer"], sorted(cited)))
+            history.append(Turn(searched, row["answer"]))
     return rows
 
 

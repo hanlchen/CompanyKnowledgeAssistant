@@ -50,8 +50,6 @@ class State(TypedDict, total=False):
     question: str
     typed: str | None
     """The question before it was rewritten, if it was."""
-    earlier: Sequence[str]
-    """Documents that the earlier answers cited, for a rewritten question. The last ones first."""
     vector: Sequence[float]
     hits: list[SearchHit]
     draft: Answer | None
@@ -130,8 +128,7 @@ def build(
     def do_read(state: State) -> State:
         if keyword_only:
             return {"hits": keep(state["hits"], limit)}
-        earlier = state.get("earlier", ())
-        return {"hits": read_more(index, scope, state["vector"], state["hits"], limit, earlier)}
+        return {"hits": read_more(index, scope, state["vector"], state["hits"], limit)}
 
     def do_answer(state: State) -> State:
         chunks, calls = [hit.chunk for hit in state["hits"]], state["calls"] + 1
