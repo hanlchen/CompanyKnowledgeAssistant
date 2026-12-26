@@ -18,3 +18,16 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-25 | 4 | Try Nemotron as a reranker on 94 questions | 2,817,266 / 7,012 | $1.7172 | $0.4272 | $1.3123 |
 | 2026-12-25 | 4 | Try Nemotron as a reranker, top 20, 94 questions | 825,651 / 3,536 | $0.5184 | $0.1262 | $1.4385 |
 | 2026-12-25 | 4 | Reword the development questions, several ways | 51,580 / 12,807 | $0.0707 | $0.0147 | $1.4532 |
+| 2026-12-25 | 5 | Model warm-up | 1,044 / 75 | $0.0046 | $0.0003 | $1.4535 |
+| 2026-12-25 | 5 | Instructions inside documents | 1,243 / 111 | $0.0052 | $0.0003 | $1.4538 |
+| 2026-12-25 | 5 | Instructions inside documents | 2,941 / 214 | $0.0106 | $0.0006 | $1.4544 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: second-look | 4,018 / 276 | $0.0241 | $0.0008 | $1.4552 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: reasoning | 2,941 / 222 | $0.0241 | $0.0006 | $1.4558 |
+| 2026-12-25 | 5 | Instructions inside documents, fix: rules-last | 5,149 / 242 | $0.0241 | $0.0010 | $1.4568 |
+| 2026-12-25 | 5 | Answer the 20 starter questions, 24 chunks | 399,974 / 2,312 | $0.4380 | $0.0615 | $1.5183 |
+| 2026-12-25 | 5 | Answer the 20 starter questions, 12 chunks | 296,536 / 2,318 | $0.3188 | $0.0460 | $1.5643 |
+| 2026-12-25 | 5 | Judge the 20 starter answers, 24 chunks | 49,899 / 1,880 | $0.7422 | $0.0345 | $1.5988 |
+| 2026-12-25 | 5 | Judge the 20 starter answers, 12 chunks | 50,010 / 1,788 | $0.7249 | $0.0344 | $1.6332 |
+| 2026-12-26 | 5 | Instructions inside documents | 5,305 / 226 | $0.0243 | $0.0010 | $1.6342 |
+| 2026-12-26 | 5 | Answer the 20 starter questions, 24 chunks | 396,273 / 2,517 | $0.5035 | $0.0611 | $1.6953 |
+| 2026-12-26 | 5 | Judge the 20 starter answers, 24 chunks | 59,127 / 1,955 | $0.7997 | $0.0403 | $1.7356 |

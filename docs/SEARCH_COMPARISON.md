@@ -35,7 +35,7 @@ The Nemotron column was measured in one paid run. Its picks were then replayed t
 - With 94 questions, a few points may be chance. Compared with the hybrid before this change, the true change in the top 10 is probably between 2 points worse and 9 points better. The rise in first results is much larger.
 - About 90 setups were tried on these same questions, so the best one probably looks better than it is. The 400 held-back questions give the fair score in Stage 9.
 - Six questions still miss their only right document. It isn't among the 20 that Nemotron sees: `qst_0204`, `qst_0207`, `qst_0214`, `qst_0234`, `qst_0247` and `qst_0297`. Most describe things in words the document doesn't use.
-- More text can distract the answer model. Stage 5 compares answers with 12 and 24 chunks.
+- These figures count the right document, not the passage with the answer. Stage 5 found that the passage was often missing, and changed what the chatbot reads. See [the answer results](ANSWER_RESULTS.md).
 
 ## Three wins and three losses
 The place of the first right document:

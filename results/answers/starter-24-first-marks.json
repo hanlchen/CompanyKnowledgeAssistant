@@ -1,0 +1,95 @@
+{
+ "about": "Marks by Claude, the agent that built the chatbot, for starter-24.json. Written before the judge ran.",
+ "marked": "2026-12-25",
+ "marks": [
+  {
+   "question_id": "qst_0068",
+   "correct": false,
+   "why": "refused, but the answer is in the documents"
+  },
+  {
+   "question_id": "qst_0058",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0146",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0140",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0075",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0450",
+   "correct": false,
+   "why": "describes one call instead of counting 8"
+  },
+  {
+   "question_id": "qst_0418",
+   "correct": false,
+   "why": "the previous thresholds are missing"
+  },
+  {
+   "question_id": "qst_0389",
+   "correct": false,
+   "why": "the cause is vague and the hotfix is missing"
+  },
+  {
+   "question_id": "qst_0391",
+   "correct": false,
+   "why": "borderline: right trigger, but only one of three mitigations"
+  },
+  {
+   "question_id": "qst_0493",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0485",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0338",
+   "correct": false,
+   "why": "wrong owner and wrong channel"
+  },
+  {
+   "question_id": "qst_0313",
+   "correct": false,
+   "why": "wrong metric name"
+  },
+  {
+   "question_id": "qst_0460",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0374",
+   "correct": false,
+   "why": "borderline: right mode and timeouts, but most rollback conditions are missing or different"
+  },
+  {
+   "question_id": "qst_0372",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0289",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0188",
+   "correct": true
+  },
+  {
+   "question_id": "qst_0204",
+   "correct": false,
+   "why": "wrong company"
+  },
+  {
+   "question_id": "qst_0209",
+   "correct": true
+  }
+ ]
+}

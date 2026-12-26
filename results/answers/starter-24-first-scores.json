@@ -1,0 +1,454 @@
+{
+ "setup": {
+  "commit": "169c0c2",
+  "documents": 25722,
+  "index": "docs-v1",
+  "models": {
+   "answer": "nvidia.nemotron-super-3-120b",
+   "judge": "deepseek.v3.2",
+   "embedding": "amazon.titan-embed-text-v2:0"
+  },
+  "chunks": 24
+ },
+ "all": {
+  "questions": 20,
+  "headline": 0.4833,
+  "headline_with_high_level": 0.4833,
+  "correct": 0.5,
+  "complete": 0.7923,
+  "faithful": 0.8636,
+  "document_recall": 0.7801,
+  "documents_read": 0.9236,
+  "extra_documents": 0.2778,
+  "not_found_refused": [
+   2,
+   2
+  ],
+  "wrong_refusals": [
+   1,
+   18
+  ],
+  "errors": 0,
+  "not_judged": 0,
+  "seconds": {
+   "median": 1.9,
+   "p95": 3.46
+  },
+  "usd_per_question": 0.003075
+ },
+ "scores": [
+  {
+   "question_id": "qst_0068",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer fails to provide any of the required information about default wait times or tier differences, while the gold answer does.",
+   "facts": [
+    false,
+    false,
+    false
+   ],
+   "complete": 0,
+   "score": 0.0,
+   "supported": null,
+   "document_recall": 0.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0058",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly states the peak burst capacity as 4 million evaluations per minute, matching the gold answer's key information.",
+   "facts": [
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0146",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly identifies the opportunistic freelist defragmenter and hot-prefix selective pinning policy, matching the core information in the gold answer without conflicting details.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0140",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly states the minimum cache TTL safeguard as 100ms, matching the gold answer's core information.",
+   "facts": [
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0075",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly identifies the cooldown mechanism and its purpose, matching the core information of the gold answer without conflicting details.",
+   "facts": [
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0450",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer only mentions one transcript's requirement, while the gold answer specifies eight transcripts total.",
+   "facts": [
+    true
+   ],
+   "complete": 1,
+   "score": 0.0,
+   "supported": [
+    true
+   ],
+   "document_recall": 0.125,
+   "documents_read": 0.625,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0418",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer correctly provides the v2 thresholds but omits the previous thresholds, which are a core part of the query.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "complete": 0.6,
+   "score": 0.0,
+   "supported": [
+    true
+   ],
+   "document_recall": 0.5,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0389",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer identifies a cause but lacks the specific regression details and hotfix described in the gold answer, missing critical information about the global presets:clear event and the hotfix solution.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 0.0,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0391",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer correctly identifies the root cause and mentions rolling restarts as a mitigation, but omits the specific TTL change from 90s to 10s and other key mitigations like rolling back the config and traffic shaping, which are critical to the query.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "complete": 0.9,
+   "score": 0.0,
+   "supported": [
+    true,
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0493",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly states that the information is not found, aligning with the gold answer's requirement to indicate unanswerability.",
+   "facts": [
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": null,
+   "document_recall": null,
+   "documents_read": null,
+   "extra_documents": null
+  },
+  {
+   "question_id": "qst_0485",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly states that the information is not found, aligning with the gold answer's requirement to indicate unanswerability.",
+   "facts": [
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": null,
+   "document_recall": null,
+   "documents_read": null,
+   "extra_documents": null
+  },
+  {
+   "question_id": "qst_0338",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer provides different ownership and contact information than the gold answer, missing the specific emails and Slack channel required by the query.",
+   "facts": [
+    false,
+    false,
+    false
+   ],
+   "complete": 0,
+   "score": 0.0,
+   "supported": [
+    true,
+    false
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 1
+  },
+  {
+   "question_id": "qst_0313",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer provides a different metric name and lacks the specific sampling rate format, failing to match the gold answer's key details.",
+   "facts": [
+    false,
+    true
+   ],
+   "complete": 0.5,
+   "score": 0.0,
+   "supported": [
+    true,
+    false
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 1
+  },
+  {
+   "question_id": "qst_0460",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer captures the core next steps of a take-home assignment and panel interview, matching the gold answer's key points without conflicting details.",
+   "facts": [
+    true,
+    false,
+    true
+   ],
+   "complete": 0.6666666666666666,
+   "score": 0.6666666666666666,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0374",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer provides the same TP watchdog mode and timeouts as the gold answer, but misaligns by omitting specific metrics and alert conditions for immediate rollback, such as drain storms or false positive thresholds.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "complete": 0.8461538461538461,
+   "score": 0.0,
+   "supported": [
+    false,
+    true,
+    true
+   ],
+   "document_recall": 0.6666666666666666,
+   "documents_read": 1.0,
+   "extra_documents": 1
+  },
+  {
+   "question_id": "qst_0372",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer correctly identifies the core error contract and its enforcement points but omits critical details about the error envelope, required fields, and streaming behavior specified in the gold answer.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 0.0,
+   "supported": [
+    true
+   ],
+   "document_recall": 0.75,
+   "documents_read": 1.0,
+   "extra_documents": 1
+  },
+  {
+   "question_id": "qst_0289",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer identifies the same core causes: cache miss issues leading to connection resets, client retries, and a billing duplication problem, despite some differences in terminology.",
+   "facts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0188",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer correctly identifies both start dates and their provisional/full distinctions, matching the gold answer's core information.",
+   "facts": [
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  },
+  {
+   "question_id": "qst_0204",
+   "judged": true,
+   "correct": false,
+   "reason": "The candidate answer lacks the specific actions, timelines, and details present in the gold answer, such as the 2-week POC, parity test suite, sample uploads, and key deliverables by dates.",
+   "facts": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "complete": 0.3333333333333333,
+   "score": 0.0,
+   "supported": [
+    true
+   ],
+   "document_recall": 0.0,
+   "documents_read": 0.0,
+   "extra_documents": 1
+  },
+  {
+   "question_id": "qst_0209",
+   "judged": true,
+   "correct": true,
+   "reason": "The candidate answer contains the same key metrics and values as the gold answer, addressing the core aspects of the query.",
+   "facts": [
+    true,
+    true
+   ],
+   "complete": 1,
+   "score": 1,
+   "supported": [
+    true
+   ],
+   "document_recall": 1.0,
+   "documents_read": 1.0,
+   "extra_documents": 0
+  }
+ ]
+}

@@ -13,6 +13,7 @@ from botocore.exceptions import ClientError
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from rag.answer.format import Answer
+from rag.answer.prompt import SYSTEM as ANSWER_SYSTEM
 from rag.models.bedrock import BedrockChatModel, TitanEmbedder, most_tokens
 from rag.models.interface import ModelReply, ModelUnavailableError
 from rag.models.spending import Allowance, Price, round_up
@@ -23,13 +24,6 @@ MAX_OUTPUT = 400
 NOT_APPROVED = "minimax.minimax-m2.5"
 """The rag-dev role must be refused when it calls this model."""
 
-ANSWER_SYSTEM = """Answer only from the chunks. Give every claim the IDs of the chunks behind it.
-If the chunks don't answer the question, set answerable to false and give no claims.
-Set conflict to true only if chunks disagree about the claim, otherwise false.
-Reply with JSON on one line, always with all of these fields:
-{"answerable": true, "claims": [{"text": "...", "chunk_ids": ["c7"], "conflict": false}]}"""
-# Without the last three lines, the model often left out "conflict". The enforced format doesn't
-# allow that, so it wrote blank lines until it reached the length limit.
 CHUNK = "[c1] The billing export runs every night at 02:00 and keeps files for 30 days."
 ANSWERABLE = f"{CHUNK}\n\nQuestion: How long are billing export files kept?"
 UNANSWERABLE = f"{CHUNK}\n\nQuestion: Who is the head of design?"

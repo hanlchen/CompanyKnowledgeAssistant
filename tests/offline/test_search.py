@@ -10,7 +10,17 @@ from rag.api.login import User
 from rag.evals.scope import evaluation_scope
 from rag.search.access import AccessError, Scope, load_users, user_scope
 from rag.search.interface import Chunk, SearchHit
-from rag.search.search import DOCUMENTS, hybrid, keep, merge, search, shorten_query
+from rag.search.search import (
+    DOCUMENTS,
+    FULL_CHUNKS,
+    FULL_DOCUMENTS,
+    hybrid,
+    keep,
+    merge,
+    read_more,
+    search,
+    shorten_query,
+)
 
 ROOT = Path(__file__).parents[2]
 USERS = load_users(ROOT / "config")
@@ -135,3 +145,47 @@ def test_keep_at_most_two_from_a_document() -> None:
     hits = [hit(key) for key in ("a#1", "a#2", "a#3", "b#1", "c#1")]
     assert [h.chunk.key for h in keep(hits, 4)] == ["a#1", "a#2", "b#1", "c#1"]
     assert [h.chunk.key for h in keep(hits, 1)] == ["a#1"]
+
+
+def parts(doc_id: str, count: int, group: str = "company") -> list[Chunk]:
+    return [
+        Chunk(f"{doc_id}#{n:04}", doc_id, "t", f"part {n} {doc_id}", "jira", "eng", (group,))
+        for n in range(1, count + 1)
+    ]
+
+
+def test_read_more_of_the_best_documents(embedder: HashEmbedder) -> None:
+    documents = {f"d{n}": parts(f"d{n}", 9 if n == 0 else 3) for n in range(8)}
+    index = MemoryIndex([c for chunks in documents.values() for c in chunks], embedder)
+    found = [SearchHit(chunks[1], 1.0) for chunks in documents.values()]
+    scope = Scope(frozenset({"company"}))
+    read = [h.chunk for h in read_more(index, scope, embedder.embed("part 7"), found, 100)]
+    # The long document gives its found chunk and the closest others, in its own order.
+    long = [chunk.key for chunk in read if chunk.doc_id == "d0"]
+    assert len(long) == FULL_CHUNKS and long == sorted(long)
+    assert {"d0#0002", "d0#0007"} <= set(long)
+    assert [c.key for c in read if c.doc_id == "d1"] == ["d1#0001", "d1#0002", "d1#0003"]
+    # Documents after the best ones give only the chunk that was found.
+    assert [c.key for c in read[-3:]] == ["d5#0002", "d6#0002", "d7#0002"]
+    assert list(dict.fromkeys(c.doc_id for c in read)) == list(documents)
+    assert len(read_more(index, scope, embedder.embed("part 7"), found, 20)) == 20
+    assert read_more(index, scope, embedder.embed("x"), []) == []
+    assert FULL_DOCUMENTS == 5
+
+
+def test_read_more_stays_inside_the_scope(embedder: HashEmbedder) -> None:
+    """Some chunks of a found document could have other groups after a partial re-sync."""
+    mixed = [*parts("d", 1), *parts("d", 4, "engineering")[1:]]
+    index, scope = MemoryIndex(mixed, embedder), Scope(frozenset({"company", "sales"}))
+    read = read_more(index, scope, embedder.embed("part 2"), [SearchHit(mixed[0], 1.0)])
+    assert [hit.chunk.key for hit in read] == ["d#0001"]
+
+
+def test_asking_for_documents_never_widens_the_access(
+    index: MemoryIndex, chunks: list[Chunk], embedder: HashEmbedder
+) -> None:
+    scope = user_scope(SALES, USERS)
+    for chunk in chunks:
+        hits = search(index, scope, vector=embedder.embed(chunk.text), documents=[chunk.doc_id])
+        assert (chunk.key in keys(hits)) is scope.allows(chunk)
+        assert all(hit.chunk.doc_id == chunk.doc_id for hit in hits)
