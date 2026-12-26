@@ -22,17 +22,19 @@ from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.models.meter import Meter
 from rag.models.spending import Price, round_up
 from rag.search.access import Scope
-from rag.search.interface import SearchHit, SearchIndex
+from rag.search.interface import Chunk, SearchHit, SearchIndex
 from rag.search.rerank import most_cost
 
 AT_ONCE = 4
 Row = dict[str, Any]
 
 
-def most_answer_cost(question: str, hits: Sequence[SearchHit], limit: int, price: Price) -> Decimal:
-    """The highest possible cost of one question. The reranker decides which chunks are kept, so
-    this counts the longest ones."""
-    longest = sorted((hit.chunk for hit in hits), key=lambda c: -len(c.text.encode()))[:limit]
+def most_answer_cost(
+    question: str, hits: Sequence[SearchHit], longest_chunk: Chunk, limit: int, price: Price
+) -> Decimal:
+    """The highest possible cost of one question. The reranker decides which chunks are read, so
+    this counts every one as the longest chunk there is."""
+    longest = [longest_chunk] * limit
     text = SYSTEM + write_prompt(question, longest) + json.dumps(Answer.model_json_schema())
     # 100 more for the block marks and the note on a second try.
     one = price.cost(most_tokens(text) + 100 * (len(longest) + 1), MAX_OUTPUT)

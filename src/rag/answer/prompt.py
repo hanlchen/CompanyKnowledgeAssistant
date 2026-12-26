@@ -9,7 +9,8 @@ from rag.search.interface import Chunk
 
 MAX_OUTPUT = 1200
 SYSTEM = """You answer questions from a company's documents.
-You get numbered chunks of documents, most relevant first, and then a question.
+You get numbered chunks of documents, and then a question. The chunks of one document are together.
+The documents most likely to help come first.
 
 Rules:
 - Use only the chunks. Never use your own knowledge, and never guess.

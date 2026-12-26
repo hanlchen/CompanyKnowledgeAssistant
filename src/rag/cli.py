@@ -408,18 +408,21 @@ Chunks = Annotated[int, typer.Option(min=1, max=40, help="Chunks the answer mode
 def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
     """Answer the 20 starter questions, and write a sheet to mark. Gives no scores."""
     from rag.evals.answer_run import answer_all, answer_one, most_answer_cost, save, sheet
-    from rag.evals.chunk_test import commit
+    from rag.evals.chunk_test import checked_chunks, commit
     from rag.models.spending import round_up
     from rag.search.rerank import TIMEOUT
     from rag.search.search import hybrid
 
     settings, session, index, scope, questions, store = _search_setup(STARTER)
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
+    place = settings["search"]
+    everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    longest = max(everything, key=lambda chunk: len(chunk.text.encode()))
     total = Decimal(0)
     for question in questions:
         text = question["question"]
         hits = hybrid(index, scope, text, store.get(text))
-        total += most_answer_cost(text, hits, chunks, price)
+        total += most_answer_cost(text, hits, longest, chunks, price)
 
     def job(allowance: Allowance) -> bool:
         reranker = _answer_model(settings, session, allowance, TIMEOUT)

@@ -35,6 +35,10 @@ def matches(where: Filter, fields: Mapping[str, Any]) -> bool:
             raise ValueError("$or needs at least one condition")
         # Check every condition, so a bad one is never hidden by an earlier match.
         return any([matches(part, fields) for part in condition])
+    if name == "$and":
+        if not condition:
+            raise ValueError("$and needs at least one condition")
+        return all([matches(part, fields) for part in condition])
     if name.startswith("$") or not isinstance(condition, Mapping) or list(condition) != ["$eq"]:
         raise ValueError(f"Unsupported filter: {where}")
     value = fields.get(name)

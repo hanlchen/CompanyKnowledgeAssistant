@@ -1,0 +1,17 @@
+{
+ "about": "Does the passage that best states each expected fact reach the answer model? Real index, reranking replayed from pick-94-top20.json. The best passage is found by shared words, so it is an estimate.",
+ "questions": 94,
+ "answer_passage": {
+  "two_chunks_per_document": 0.634,
+  "read_more": 0.87
+ },
+ "right_documents": {
+  "two_chunks_per_document": 0.926,
+  "read_more": 0.886
+ },
+ "estimated_tokens": {
+  "two_chunks_per_document": 9949,
+  "read_more": 9496
+ },
+ "read_seconds_median": 0.112
+}

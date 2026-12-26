@@ -111,9 +111,10 @@ def test_a_failed_question_is_an_error_not_an_answer(
 def test_estimates_cover_the_actual_cost(index: MemoryIndex, embedder: HashEmbedder) -> None:
     question = QUESTION["question"]
     hits = hybrid(index, SCOPE, question, embedder.embed(question))
+    longest = max((hit.chunk for hit in hits), key=lambda chunk: len(chunk.text))
     row = answered(index, embedder, "bad", ANSWER)
     assert row["answer_calls"] == 2
-    assert Decimal(str(row["usd"])) < most_answer_cost(question, hits, 12, PRICE)
+    assert Decimal(str(row["usd"])) < most_answer_cost(question, hits, longest, 12, PRICE)
     assert most_judge_cost([QUESTION], [row], {"eng-01#0001": "x"}, PRICE) > 0
 
 

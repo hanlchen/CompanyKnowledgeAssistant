@@ -1,4 +1,4 @@
-"""The steps from a question to a checked answer: search, rerank, answer, check the citations."""
+"""The steps from a question to a checked answer: search, rerank, read, answer, check citations."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -14,7 +14,7 @@ from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
 from rag.search.rerank import rerank
-from rag.search.search import KEPT, hybrid, keep
+from rag.search.search import KEPT, hybrid, read_more
 
 CALLS = 2
 """The most answer calls for one question."""
@@ -48,6 +48,7 @@ def _add(old: dict[str, float], new: dict[str, float]) -> dict[str, float]:
 
 class State(TypedDict, total=False):
     question: str
+    vector: Sequence[float]
     hits: list[SearchHit]
     draft: Answer | None
     calls: int
@@ -107,11 +108,14 @@ def build(
         return run
 
     def do_search(state: State) -> State:
-        question = state["question"]
-        return {"hits": hybrid(index, scope, question, embed(question)), "calls": 0}
+        question, vector = state["question"], embed(state["question"])
+        return {"hits": hybrid(index, scope, question, vector), "vector": vector, "calls": 0}
 
     def do_rerank(state: State) -> State:
-        return {"hits": keep(rerank(reranker, state["question"], state["hits"]), limit)}
+        return {"hits": rerank(reranker, state["question"], state["hits"])}
+
+    def do_read(state: State) -> State:
+        return {"hits": read_more(index, scope, state["vector"], state["hits"], limit)}
 
     def do_answer(state: State) -> State:
         chunks, calls = [hit.chunk for hit in state["hits"]], state["calls"] + 1
@@ -152,12 +156,14 @@ def build(
     graph.add_node("search", timed("search", do_search))
     graph.add_node("nothing", lambda _: {"result": Result(refused="nothing found")})
     graph.add_node("rerank", timed("rerank", do_rerank))
+    graph.add_node("read", timed("read", do_read))
     graph.add_node("answer", timed("answer", do_answer))
     graph.add_node("check", do_check)
     graph.add_edge(START, "search")
     graph.add_conditional_edges("search", lambda state: "rerank" if state["hits"] else "nothing")
     graph.add_edge("nothing", END)
-    graph.add_edge("rerank", "answer")
+    graph.add_edge("rerank", "read")
+    graph.add_edge("read", "answer")
     graph.add_edge("answer", "check")
     graph.add_conditional_edges("check", lambda state: END if "result" in state else "answer")
     return graph.compile()

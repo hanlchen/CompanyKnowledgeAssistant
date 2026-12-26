@@ -40,7 +40,7 @@ def test_an_answer_with_its_source(index: MemoryIndex, embedder: HashEmbedder) -
     assert result.statements[0].citations == (1,)
     assert [chunk.doc_id for chunk in result.sources] == ["eng-01"]
     assert len(model.prompts) == 1
-    assert set(state["seconds"]) == {"search", "rerank", "answer"}
+    assert set(state["seconds"]) == {"search", "rerank", "read", "answer"}
 
 
 def test_sources_are_numbered_in_the_order_they_are_cited(

@@ -20,6 +20,9 @@ DEPTH = 100
 DOCUMENTS = 20
 KEPT = 24
 PER_DOCUMENT = 2
+"""Only for comparing searches. The chatbot uses `read_more`."""
+FULL_DOCUMENTS = 5
+FULL_CHUNKS = 6
 
 
 def shorten_query(text: str) -> str:
@@ -36,9 +39,11 @@ def search(
     text: str | None = None,
     vector: Sequence[float] | None = None,
     limit: int = 50,
+    documents: Sequence[str] = (),
 ) -> list[SearchHit]:
+    """`documents` searches only inside those, still with the access filter."""
     hits = index.query(
-        where=scope.filter(),
+        where=scope.filter(documents),
         text=None if text is None else shorten_query(text),
         vector=vector,
         limit=limit,
@@ -95,3 +100,32 @@ def keep(hits: Sequence[SearchHit], limit: int = KEPT) -> list[SearchHit]:
             used[hit.chunk.doc_id] += 1
             result.append(hit)
     return result
+
+
+def read_more(
+    index: SearchIndex,
+    scope: Scope,
+    vector: Sequence[float],
+    hits: Sequence[SearchHit],
+    limit: int = KEPT,
+) -> list[SearchHit]:
+    """The chunks the answer model reads: most of the best documents, then the best chunk of others.
+
+    The right document is often found by a chunk that doesn't hold the answer. A long document gives
+    the chunks closest to the question. The chunks of a document stay together, in its own order.
+    """
+    first: dict[str, SearchHit] = {}
+    for hit in hits:
+        first.setdefault(hit.chunk.doc_id, hit)
+    best = list(first)[:FULL_DOCUMENTS]
+    if not best:
+        return []
+    inside: dict[str, list[SearchHit]] = {doc_id: [first[doc_id]] for doc_id in best}
+    for hit in search(index, scope, vector=vector, limit=DEPTH, documents=best):
+        chosen = inside[hit.chunk.doc_id]
+        if len(chosen) < FULL_CHUNKS and hit.chunk.key != chosen[0].chunk.key:
+            chosen.append(hit)
+    result = [
+        hit for chosen in inside.values() for hit in sorted(chosen, key=lambda hit: hit.chunk.key)
+    ]
+    return [*result, *(hit for doc_id, hit in first.items() if doc_id not in inside)][:limit]
