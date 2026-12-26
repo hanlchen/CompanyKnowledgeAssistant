@@ -10,8 +10,8 @@
 | 4 Hybrid search and reranking | Approved | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | 2026-12-25 |
 | 5 Answers and evaluation (20 questions) | Approved | [#7](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/7) | 2026-12-25 |
 | 6 Access, API and chat | Approved | [#8](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/8) | 2026-12-25 |
-| 7 Scale to 100 questions, follow-ups, re-sync | Waiting for Han | [#9](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/9) | |
-| 8 AWS app stack and rehearsal | Not started | | |
+| 7 Scale to 100 questions, follow-ups, re-sync | Approved | [#9](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/9) | 2026-12-26 |
+| 8 AWS app stack and rehearsal | Waiting for Han | [#10](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/10) | |
 | 9 Final score, demo and teardown | Not started | | |
 
 ## Notes for the next session
@@ -34,5 +34,7 @@
 - Stage 7: `rag.answer.followup` rewrites follow-ups and `rag.api.history` keeps conversations. `uv run rag paid follow-ups` holds the 10 conversations in `tests/fixtures/conversations.yaml`.
 - Stage 7: after new data, run `uv run rag sync` (free, removals only), then `uv run rag paid sync`. Reading the index takes about 20 seconds.
 - Stage 7: nobody has used follow-ups, thumbs or the cache in a browser yet. The role comparison and the 10-minute break attempt of Stage 6 are open too. Do all of them before the app goes on AWS.
+- Stage 8: `rag.api.serve` starts the API on the laptop and in the container. `docs/DEPLOY.md` has every command for Han. `tests/offline/test_infra.py` holds the AWS rules.
+- Stage 8: the load test: start `tests/load/server.py` inside the image, then `uv run python tests/load/run.py <token file>`.
 - Stage 8: before scaling, check Nemotron's limit on tokens a minute.
 - Stage 7: a run's limit is now about twice its likely cost. `uv run rag stats` shows the chat's speed, cost, failures and ratings from `data/logs/chat.jsonl`, with warnings. Log through `rag.logs.event`, and never log text.

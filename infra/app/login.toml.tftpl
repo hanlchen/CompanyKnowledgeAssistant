@@ -1,0 +1,13 @@
+[auth]
+redirect_uri = "${callback}"
+cookie_secret = "${cookie_secret}"
+client_id = "${client_id}"
+client_secret = "${client_secret}"
+server_metadata_url = "${issuer}/.well-known/openid-configuration"
+expose_tokens = "id"
+client_kwargs = { scope = "openid profile", prompt = "login" }
+
+[auth.logout_params]
+logout_uri = "{post_logout_redirect_uri}"
+post_logout_redirect_uri = ""
+id_token_hint = ""

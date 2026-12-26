@@ -1,0 +1,9 @@
+# Only what the image needs. Data, secrets and Terraform files never get in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!config
+!.streamlit/config.toml
+**/__pycache__

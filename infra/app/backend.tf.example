@@ -1,0 +1,10 @@
+# Copy this to backend.tf. See docs/DEPLOY.md.
+terraform {
+  backend "s3" {
+    key          = "app.tfstate"
+    region       = "us-east-2"
+    profile      = "rag-admin"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
