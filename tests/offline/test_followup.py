@@ -244,6 +244,8 @@ def test_the_test_conversations_are_complete() -> None:
         ("Version 10.8.3", [["0.8.3"]], False),
         ("Version 1.0.8.3", [["0.8.3"]], False),
         ("50MB", [["50 MB"]], True),
+        ("Pin v2.4.1.", [["2.4.1"]], True),
+        ("Pin v12.4.1.", [["2.4.1"]], False),
         ("Set feature.enable_x", [["enable_x"]], True),
         ("It costs $5 per million.", [["$5"]], True),
         ("It costs $5.50.", [["$5"]], False),
