@@ -17,6 +17,8 @@ ITEMS = {
 }
 KINDS = ["text", "vector", "hybrid"]
 
+pytestmark = pytest.mark.usefixtures("one_session_at_a_time")
+
 
 def vector(position: int) -> dict[str, list[float]]:
     """All items are close to each other, so a vector search finds every one of them."""

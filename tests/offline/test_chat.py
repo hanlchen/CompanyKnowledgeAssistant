@@ -1,0 +1,121 @@
+"""The chat window, with a made-up signed-in user and the real API behind it."""
+
+import re
+import time
+from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import httpx
+import pytest
+import streamlit
+from fakes import EverythingModel, HashEmbedder, LocalLogin, MemoryIndex, MemoryLimits
+from fastapi.testclient import TestClient
+from streamlit.testing.v1 import AppTest
+
+from rag.api.app import Services, create_app
+from rag.models.spending import Price
+from rag.search.access import load_users
+
+ROOT = Path(__file__).parents[2]
+CHAT = ROOT / "src" / "rag" / "chat" / "app.py"
+LOGIN = LocalLogin()
+
+
+class SignedIn(dict[str, Any]):
+    """Like st.user after signing in."""
+
+    is_logged_in = True
+
+    def __init__(self, role: str, seconds: int = 3600) -> None:
+        ends = int(time.time()) + seconds
+        super().__init__({"sub": f"id-{role}", "cognito:username": role, "exp": ends})
+        self.tokens = {"id": LOGIN.issue(role, [role], exp=ends)}
+
+
+@pytest.fixture
+def out(monkeypatch: pytest.MonkeyPatch, index: MemoryIndex, embedder: HashEmbedder) -> list[str]:
+    model, price = EverythingModel(), Price(Decimal(1), Decimal(1))
+    users = load_users(ROOT / "config")
+    api = TestClient(
+        create_app(
+            Services(LOGIN, users, index, embedder.embed, model, model, price, MemoryLimits())
+        )
+    )
+
+    def post(url: str, **options: Any) -> httpx.Response:  # noqa: ANN401
+        options.pop("timeout")
+        return api.post(url.removeprefix("http://localhost:8000"), **options)
+
+    signed_out: list[str] = []
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(streamlit, "logout", lambda: signed_out.append("out"))
+    return signed_out
+
+
+def texts(page: AppTest) -> str:
+    return "\n".join(str(element.value) for element in page.text)
+
+
+def test_a_stranger_sees_only_the_sign_in_button(
+    monkeypatch: pytest.MonkeyPatch, out: list[str]
+) -> None:
+    monkeypatch.setattr(streamlit, "user", SimpleNamespace(is_logged_in=False))
+    page = AppTest.from_file(str(CHAT)).run()
+    assert not page.exception
+    assert [button.label for button in page.button] == ["Sign in"]
+    assert not page.chat_input
+
+
+def test_ask_a_question(monkeypatch: pytest.MonkeyPatch, out: list[str]) -> None:
+    monkeypatch.setattr(streamlit, "user", SignedIn("sales"))
+    page = AppTest.from_file(str(CHAT)).run()
+    page.chat_input[0].set_value("Bluebird pilot pricing").run()
+    assert not page.exception and not page.error
+    assert "Pilot pricing" in texts(page)
+    assert "Router restart incident" not in texts(page)
+    assert LOGIN.issue("sales", ["sales"])[:30] not in texts(page)
+    page.run()
+    assert "Pilot pricing" in texts(page)  # Earlier turns stay on the screen.
+
+
+def test_two_people_in_one_browser_never_share_turns(
+    monkeypatch: pytest.MonkeyPatch, out: list[str]
+) -> None:
+    monkeypatch.setattr(streamlit, "user", SignedIn("sales"))
+    page = AppTest.from_file(str(CHAT)).run()
+    page.chat_input[0].set_value("Bluebird pilot pricing").run()
+    other = AppTest.from_file(str(CHAT)).run()
+    assert "Bluebird" not in texts(other)
+    monkeypatch.setattr(streamlit, "user", SignedIn("engineer"))
+    page.run()
+    assert "Bluebird" not in texts(page)
+
+
+def test_an_expired_token_signs_the_user_out(
+    monkeypatch: pytest.MonkeyPatch, out: list[str]
+) -> None:
+    monkeypatch.setattr(streamlit, "user", SignedIn("sales", seconds=-60))
+    page = AppTest.from_file(str(CHAT)).run()
+    assert out == ["out"] and not page.chat_input
+
+
+def test_a_token_the_api_refuses_signs_the_user_out(
+    monkeypatch: pytest.MonkeyPatch, out: list[str]
+) -> None:
+    user = SignedIn("sales")
+    user.tokens = {"id": LocalLogin().issue("sales", ["sales"])}
+    monkeypatch.setattr(streamlit, "user", user)
+    page = AppTest.from_file(str(CHAT)).run()
+    page.chat_input[0].set_value("Bluebird").run()
+    assert out == ["out"] and "turns" not in page.session_state
+
+
+def test_the_chat_can_only_reach_the_api() -> None:
+    code = CHAT.read_text()
+    assert not re.search(r"cache_data|cache_resource", code), "Shared between users"
+    assert not re.search(r"boto|^from rag|^import rag", code, re.MULTILINE), "Only the API may"
+    assert not re.search(r"st\.(markdown|write|html)|unsafe", code), "Would show a document's code"
+    config = (ROOT / ".streamlit" / "config.toml").read_text()
+    assert 'showErrorDetails = "none"' in config and "gatherUsageStats = false" in config

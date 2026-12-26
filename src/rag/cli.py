@@ -26,6 +26,10 @@ from rag.models.spending import (
 DOCUMENTS = Path("data/documents.jsonl")
 CONFIG = Path("config")
 COSTS = Path("docs/COSTS.md")
+LOGIN = Path(".streamlit/secrets.toml")
+CHAT = Path("src/rag/chat/app.py")
+CHAT_SESSION = Decimal("0.50")
+"""The most one local chat session may cost."""
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 data = typer.Typer(no_args_is_help=True, help="Select, label and look at documents.")
@@ -512,3 +516,80 @@ def injection_check(approve_usd: Approval = None) -> None:
         return check(_answer_model(settings, session, allowance, 120), typer.echo)
 
     _run_paid("Instructions inside documents", round_up(most), approve_usd, job)
+
+
+@paid.command("chat")
+def chat(approve_usd: Approval = None) -> None:
+    """Run the API and the chat window on this laptop until Ctrl + C."""
+    import logging
+    import os
+    import subprocess
+    import sys
+    import tomllib
+
+    import boto3
+    import uvicorn
+    from botocore.config import Config
+
+    from rag.api.app import Services, create_app
+    from rag.api.limits import TableLimits
+    from rag.api.login import cognito
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+    from rag.models.warmup import warm_chat
+    from rag.search.access import load_users
+    from rag.search.rerank import TIMEOUT
+    from rag.search.s3_vectors import S3VectorsIndex
+
+    if not LOGIN.exists():
+        typer.echo("Run infra/base/write_login_file.sh first. See docs/AWS_SETUP.md.", err=True)
+        raise typer.Exit(1)
+    login = tomllib.loads(LOGIN.read_text())["auth"]
+    issuer = login["server_metadata_url"].removesuffix("/.well-known/openid-configuration")
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    models, place = settings["models"], settings["search"]
+    prices = load_prices(CONFIG / "prices.yaml")
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        typer.echo("Warming up the model. This can take a minute or two.")
+        warm_chat(_answer_model(settings, session, allowance, 120))
+        quick = Config(connect_timeout=5, read_timeout=5, retries={"total_max_attempts": 3})
+        embedding = models["embedding"]
+        embedder = TitanEmbedder(
+            embedding,
+            client=bedrock_client(session, 5),
+            price=prices[embedding],
+            allowance=allowance,
+        )
+        services = Services(
+            login=cognito(issuer, login["client_id"]),
+            users=load_users(CONFIG),
+            index=S3VectorsIndex(
+                session.client("s3vectors", config=quick), place["bucket"], place["index"]
+            ),
+            embed=embedder.embed,
+            reranker=_answer_model(settings, session, allowance, TIMEOUT),
+            model=_answer_model(settings, session, allowance, 20),
+            price=prices[models["answer"]],
+            limits=TableLimits(session.client("dynamodb", config=quick), settings["table"]),
+        )
+        logging.basicConfig(format="%(message)s")
+        logging.getLogger("rag").setLevel(logging.INFO)
+        # The chat gets nothing that could reach AWS, as on AWS itself.
+        safe = {name: value for name, value in os.environ.items() if not name.startswith("AWS_")}
+        window = subprocess.Popen(  # noqa: S603
+            [sys.executable, "-m", "streamlit", "run", str(CHAT)],
+            env=safe | {"RAG_API_URL": "http://localhost:8000"},
+        )
+        typer.echo("Open http://localhost:8501. Press Ctrl + C here to stop.")
+        try:
+            uvicorn.run(create_app(services), host="localhost", port=8000, log_level="warning")
+        except KeyboardInterrupt:
+            pass
+        finally:
+            window.terminate()
+            window.wait()
+        return True
+
+    estimate = min(approve_usd or CHAT_SESSION, CHAT_SESSION)
+    _run_paid("Local chat session", estimate, approve_usd, job)

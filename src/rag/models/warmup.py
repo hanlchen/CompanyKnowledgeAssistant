@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from rag.answer.format import Answer
 from rag.answer.prompt import SYSTEM as ANSWER_SYSTEM
 from rag.models.bedrock import BedrockChatModel, TitanEmbedder, most_tokens
-from rag.models.interface import ModelReply, ModelUnavailableError
+from rag.models.interface import ChatModel, ModelReply, ModelUnavailableError
 from rag.models.spending import Allowance, Price, round_up
 from rag.search.rerank import SYSTEM as RERANK_SYSTEM
 from rag.search.rerank import Picks
@@ -57,6 +57,20 @@ def estimate(models: dict[str, str], prices: dict[str, Price], times: int) -> De
     total += prices[models["embedding"]].cost(most_tokens(EMBED), 0)
     total += prices[NOT_APPROVED].cost(most_tokens(JUDGE_SYSTEM + JUDGE_RIGHT + schema), 1)
     return round_up(total)
+
+
+def warm_chat(model: ChatModel) -> None:
+    """Load the two formats the chat uses. Raises ModelUnavailableError."""
+    for system, prompt, kind in (
+        (ANSWER_SYSTEM, ANSWERABLE, Answer),
+        (RERANK_SYSTEM, RERANK, Picks),
+    ):
+        model.complete(
+            system=system,
+            prompt=prompt,
+            schema=kind.model_json_schema(),
+            max_output_tokens=MAX_OUTPUT,
+        )
 
 
 def warm_up(
