@@ -10,12 +10,14 @@ import re
 import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from decimal import Decimal
 from typing import Any
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from rag.api.answers import Saved
 from rag.api.limits import LimitError
 from rag.api.login import SignedTokens, User
 from rag.models.interface import ModelReply
@@ -193,3 +195,17 @@ class MemoryLimits:
 
     def settle(self, dollars: Decimal) -> None:
         self.spent.append(dollars)
+
+
+class MemoryAnswers:
+    def __init__(self) -> None:
+        self.saved: dict[tuple[str, str], dict[str, Any]] = {}
+
+    def save(self, user_id: str, trace_id: str, answer: Saved) -> None:
+        self.saved[user_id, trace_id] = asdict(answer)
+
+    def rate(self, user_id: str, trace_id: str, helpful: bool | None) -> bool:
+        if (user_id, trace_id) not in self.saved:
+            return False
+        self.saved[user_id, trace_id]["helpful"] = helpful
+        return True

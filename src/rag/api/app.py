@@ -13,10 +13,12 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints
 from starlette.exceptions import HTTPException
 
+from rag import logs
 from rag.answer.graph import REFUSAL, Result, build
+from rag.api.answers import Answers, Saved
 from rag.api.limits import LimitError, Limits, MinuteLimit
 from rag.api.login import InvalidTokenError, NoRoleError, TokenVerifier, User
 from rag.models.interface import ChatModel
@@ -24,6 +26,7 @@ from rag.models.meter import Meter
 from rag.models.spending import Price, SpendingError
 from rag.search.access import AccessError, user_scope
 from rag.search.interface import Chunk, SearchIndex
+from rag.search.rerank import usable
 
 log = logging.getLogger("rag.api")
 LONGEST_QUESTION = 1000
@@ -44,6 +47,7 @@ class Services:
     model: ChatModel
     price: Price
     limits: Limits
+    answers: Answers
 
 
 class Question(BaseModel):
@@ -53,6 +57,14 @@ class Question(BaseModel):
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=LONGEST_QUESTION),
     ]
+
+
+class Rating(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    trace_id: Annotated[str, StringConstraints(pattern=r"^t_[0-9a-f]{16}$")]
+    helpful: StrictBool | None
+    """None takes the rating back."""
 
 
 class StatementOut(BaseModel):
@@ -123,13 +135,15 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         request.state.trace_id = f"t_{token_hex(8)}"
+        logs.trace.set(request.state.trace_id)
         size = request.headers.get("content-length", "")
         if request.method == "POST" and not (size.isdigit() and int(size) <= LONGEST_BODY):
             return failed(request, 422, "invalid_request")
         return await call_next(request)
 
     def failed(request: Request, status: int, code: str) -> JSONResponse:
-        log.info("trace=%s status=%s %s", request.state.trace_id, status, code)
+        logs.trace.set(request.state.trace_id)
+        logs.event(log, "request refused", status=status, code=code)
         return JSONResponse({"error": code, "trace_id": request.state.trace_id}, status)
 
     @app.exception_handler(ApiError)
@@ -162,7 +176,8 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
 
     def unavailable(request: Request, error: BaseException) -> ApiError:
         # Only the type: a message could hold document text, a question or a token.
-        log.error("trace=%s failed with %s", request.state.trace_id, type(error).__name__)
+        logs.trace.set(request.state.trace_id)
+        logs.event(log, "request failed", logging.ERROR, error=type(error).__name__)
         return ApiError(503, "try_again")
 
     def answer(user: User, question: str, trace_id: str) -> AnswerOut:
@@ -173,12 +188,31 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
         reranker, model = (Meter(m, services.price) for m in (services.reranker, services.model))
         graph = build(services.index, scope, services.embed, reranker, model)
         # If this fails, the amount set aside stays: AWS may have billed the call.
-        result: Result = graph.invoke({"question": question})["result"]
+        state = graph.invoke({"question": question})
+        result: Result = state["result"]
         dollars = reranker.cost + model.cost
         services.limits.settle(dollars)
-        log.info(
-            "trace=%s user=%s status=200 refused=%s usd=%.6f seconds=%.1f",
-            *(trace_id, user.id, result.refused, dollars, perf_counter() - start),
+        seconds = {step: round(value, 3) for step, value in state["seconds"].items()}
+        seconds["total"] = round(perf_counter() - start, 3)
+        try:
+            cited = [chunk.key for chunk in result.sources]
+            saved = Saved(result.refused, cited, dollars, seconds["total"])
+            services.answers.save(user.id, trace_id, saved)
+        except Exception as error:  # The answer is still good. It just can't be rated.
+            logs.event(log, "answer not saved", logging.ERROR, error=type(error).__name__)
+        logs.event(
+            log,
+            "answered",
+            user=user.id,
+            role=user.role,
+            refused=result.refused,
+            sources=len(result.sources),
+            reranked=any(usable(reply.text) for reply in reranker.replies),
+            answer_calls=state["calls"],
+            input_tokens=sum(r.input_tokens for m in (reranker, model) for r in m.replies),
+            output_tokens=sum(r.output_tokens for m in (reranker, model) for r in m.replies),
+            usd=float(dollars),
+            seconds=seconds,
         )
         return _answer_out(trace_id, result)
 
@@ -195,6 +229,16 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
             raise ApiError(429, "limit_reached") from None
         except Exception as error:
             raise unavailable(request, error) from None
+
+    @app.post("/feedback", status_code=204)
+    def feedback(request: Request, user: Annotated[User, Depends(signed_in)], body: Rating) -> None:
+        try:
+            found = services.answers.rate(user.id, body.trace_id, body.helpful)
+        except Exception as error:
+            raise unavailable(request, error) from None
+        if not found:
+            raise ApiError(404, "not_found")
+        logs.event(log, "rated", answer=body.trace_id, helpful=body.helpful, role=user.role)
 
     @app.get("/health")
     def health() -> dict[str, str]:

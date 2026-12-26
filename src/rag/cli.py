@@ -28,6 +28,7 @@ CONFIG = Path("config")
 COSTS = Path("docs/COSTS.md")
 LOGIN = Path(".streamlit/secrets.toml")
 CHAT = Path("src/rag/chat/app.py")
+CHAT_LOG = Path("data/logs/chat.jsonl")
 CHAT_SESSION = Decimal("0.50")
 """The most one local chat session may cost."""
 
@@ -52,6 +53,17 @@ def main(
     ] = False,
 ) -> None:
     """Company knowledge assistant. Commands are added stage by stage."""
+
+
+@app.command()
+def stats() -> None:
+    """Show the speed, cost, failures and ratings of the chat on this laptop. Free."""
+    from rag.stats import read_log, show, summary
+
+    if not CHAT_LOG.exists():
+        typer.echo("Nobody has used the chat yet.")
+        return
+    typer.echo(show(summary(read_log(CHAT_LOG.read_text().splitlines()))))
 
 
 @data.command()
@@ -534,7 +546,6 @@ def injection_check(approve_usd: Approval = None) -> None:
 @paid.command("chat")
 def chat(approve_usd: Approval = None) -> None:
     """Run the API and the chat window on this laptop until Ctrl + C."""
-    import logging
     import os
     import signal
     import subprocess
@@ -545,9 +556,11 @@ def chat(approve_usd: Approval = None) -> None:
     import uvicorn
     from botocore.config import Config
 
+    from rag.api.answers import TableAnswers
     from rag.api.app import Services, create_app
     from rag.api.limits import TableLimits
     from rag.api.login import cognito
+    from rag.logs import start_logging
     from rag.models.bedrock import TitanEmbedder, bedrock_client
     from rag.models.warmup import warm_chat
     from rag.search.access import load_users
@@ -575,6 +588,7 @@ def chat(approve_usd: Approval = None) -> None:
             price=prices[embedding],
             allowance=allowance,
         )
+        table = session.client("dynamodb", config=quick)
         services = Services(
             login=cognito(issuer, login["client_id"]),
             users=load_users(CONFIG),
@@ -585,10 +599,10 @@ def chat(approve_usd: Approval = None) -> None:
             reranker=_answer_model(settings, session, allowance, TIMEOUT),
             model=_answer_model(settings, session, allowance, 20),
             price=prices[models["answer"]],
-            limits=TableLimits(session.client("dynamodb", config=quick), settings["table"]),
+            limits=TableLimits(table, settings["table"]),
+            answers=TableAnswers(table, settings["table"]),
         )
-        logging.basicConfig(format="%(message)s")
-        logging.getLogger("rag").setLevel(logging.INFO)
+        start_logging(CHAT_LOG)
         # The chat gets nothing that could reach AWS, as on AWS itself.
         safe = {name: value for name, value in os.environ.items() if not name.startswith("AWS_")}
         window = subprocess.Popen(  # noqa: S603

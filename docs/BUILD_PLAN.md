@@ -237,6 +237,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 ## Stage 8: AWS app stack and rehearsal
 **Build**
 - Terraform `infra/app`: two Fargate tasks (the chat has no AWS permissions; the API can only query the vector index and read chunks by key, call its two models and use the table), an automatic stop time, private load balancer, CloudFront, the deployed Cognito client, IAM and logs. Every resource tagged with the project.
+- A small CloudWatch dashboard and alarms from the JSON logs: speed of each step, failures, refusals, cost, ratings and security alerts. The limits are the ones in `src/rag/stats.py`. Check the price first.
 - A runbook with exact commands for deploy, smoke test and teardown.
 - Docker is needed from this stage, to build the images.
 - ARM container images, scanned for vulnerabilities and tested in Docker on the laptop before anything is deployed.

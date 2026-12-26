@@ -16,17 +16,27 @@ MESSAGES = {
 TRY_AGAIN = "Something went wrong. Please try again."
 
 
-def ask(token: str, question: str) -> tuple[int, dict[str, Any]]:
+def call(path: str, token: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     try:
         reply = httpx.post(
-            f"{API}/chat",
-            json={"question": question},
+            f"{API}/{path}",
+            json=body,
             headers={"Authorization": f"Bearer {token}"},
             timeout=70,
         )
-        return reply.status_code, reply.json()
+        return reply.status_code, reply.json() if reply.content else {}
     except (httpx.HTTPError, ValueError):
         return 503, {}
+
+
+def rate(trace_id: str) -> None:
+    """Thumbs down is 0, thumbs up is 1, and None takes the rating back."""
+    thumb = st.session_state.get(f"rating-{trace_id}")
+    helpful = None if thumb is None else thumb == 1
+    body = {"trace_id": trace_id, "helpful": helpful}
+    status, _ = call("feedback", st.user.tokens["id"], body)
+    if status != 204:
+        st.toast("Your rating wasn't saved. Please try again.")
 
 
 def show(answer: dict[str, Any]) -> None:
@@ -44,6 +54,8 @@ def show(answer: dict[str, Any]) -> None:
                 st.text(f"{source['source']} / {source['container']}{day}")
                 st.text(source["excerpt"])
                 st.divider()
+    trace_id = answer["trace_id"]
+    st.feedback("thumbs", key=f"rating-{trace_id}", on_change=rate, args=(trace_id,))
 
 
 def main() -> None:
@@ -80,10 +92,10 @@ def main() -> None:
     st.chat_message("user").text(question)
     with st.chat_message("assistant"):
         with st.spinner("Searching and checking the sources…"):
-            status, reply = ask(st.user.tokens["id"], question)
+            status, reply = call("chat", st.user.tokens["id"], {"question": question})
         if status == 200:
-            show(reply)
             st.session_state["turns"].append((question, reply))
+            st.rerun()
         elif status == 401:
             st.session_state.clear()
             st.logout()

@@ -16,6 +16,7 @@ from fakes import (
     EverythingModel,
     HashEmbedder,
     LocalLogin,
+    MemoryAnswers,
     MemoryIndex,
     MemoryLimits,
     ScriptedModel,
@@ -27,10 +28,11 @@ from rag.api.app import Services, create_app
 from rag.api.limits import LimitError, MinuteLimit
 from rag.api.login import User, cognito
 from rag.evals.scope import evaluation_scope
+from rag.logs import JsonLines, trace
 from rag.models.interface import ModelUnavailableError
 from rag.models.spending import Price, SpendingError
 from rag.search.access import load_users, user_scope
-from rag.search.interface import Chunk
+from rag.search.interface import Chunk, SearchHit
 
 USERS = load_users(Path(__file__).parents[2] / "config")
 ROLES = ("engineer", "sales")
@@ -46,7 +48,9 @@ LOGIN = LocalLogin()
 def services(index: MemoryIndex, embedder: HashEmbedder) -> Services:
     model = EverythingModel()
     price = Price(Decimal(1), Decimal(1))
-    return Services(LOGIN, USERS, index, embedder.embed, model, model, price, MemoryLimits())
+    return Services(
+        LOGIN, USERS, index, embedder.embed, model, model, price, MemoryLimits(), MemoryAnswers()
+    )
 
 
 @pytest.fixture
@@ -239,15 +243,94 @@ def test_a_slow_question_is_stopped(services: Services) -> None:
     assert ask(TestClient(app), "sales", "x").status_code == 503
 
 
+def lines(caplog: pytest.LogCaptureFixture) -> list[dict[str, Any]]:
+    return [json.loads(JsonLines().format(r)) for r in caplog.records if r.name.startswith("rag")]
+
+
 def test_logs_hold_no_questions_answers_or_titles(
     client: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
     with caplog.at_level(logging.DEBUG, "rag"):
-        reply = ask(client, "sales", "Bluebird pilot pricing").json()
-    ours = "\n".join(r.getMessage() for r in caplog.records if r.name.startswith("rag"))
-    assert reply["trace_id"] in ours
+        ask(client, "sales", "Bluebird pilot pricing")
+    ours = json.dumps(lines(caplog))
     for text in ("Bluebird", "Pilot pricing", LOGIN.issue("sales", ["sales"])[:20]):
         assert text not in ours
+
+
+def test_an_answer_is_logged_with_its_speed_and_cost(
+    services: Services, caplog: pytest.LogCaptureFixture
+) -> None:
+    app = create_app(services)
+    with caplog.at_level(logging.INFO, "rag"):
+        reply = ask(TestClient(app), "sales", "Bluebird pilot pricing").json()
+    line = next(line for line in lines(caplog) if line["event"] == "answered")
+    assert set(line["seconds"]) == {"search", "rerank", "read", "answer", "total"}
+    assert line["usd"] > 0 and line["input_tokens"] == 200 and line["answer_calls"] == 1
+    saved = services.answers.saved["id-sales", reply["trace_id"]]  # type: ignore[attr-defined]
+    assert saved["cited"] and saved["usd"] > 0 and saved["seconds"] > 0
+    assert "Bluebird" not in str(saved)
+
+
+def test_every_line_about_a_question_has_its_trace_id(
+    services: Services, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Also those written by the two search threads and by the reranker."""
+
+    class Broken:
+        def query(self, **_: Any) -> list[SearchHit]:  # noqa: ANN401
+            return [SearchHit(chunk, 1.0) for chunk in CHUNKS]
+
+    app = create_app(replace(services, index=Broken()))
+    with caplog.at_level(logging.INFO, "rag"):
+        # As in a server, where the formatter runs in the thread that logs.
+        stamp = logging.Filter()
+        stamp.filter = lambda r: setattr(r, "seen", trace.get()) or True  # type: ignore[method-assign]
+        caplog.handler.addFilter(stamp)
+        reply = ask(TestClient(app), "sales", "x").json()
+        caplog.handler.removeFilter(stamp)
+    ours = [r for r in caplog.records if r.name.startswith("rag")]
+    names = {r.name for r in ours}
+    assert {"rag.search.search", "rag.search.rerank", "rag.api"} <= names
+    assert {r.seen for r in ours} == {reply["trace_id"]}  # type: ignore[attr-defined]
+
+
+def rate(client: TestClient, role: str, trace_id: Any, helpful: Any) -> int:  # noqa: ANN401
+    token = LOGIN.issue(role, [role])
+    body = {"trace_id": trace_id, "helpful": helpful}
+    headers = {"Authorization": f"Bearer {token}"}
+    return client.post("/feedback", json=body, headers=headers).status_code
+
+
+def test_rating_an_answer(services: Services, caplog: pytest.LogCaptureFixture) -> None:
+    client = TestClient(create_app(services))
+    trace_id = ask(client, "sales", "Bluebird").json()["trace_id"]
+    saved = services.answers.saved["id-sales", trace_id]  # type: ignore[attr-defined]
+    with caplog.at_level(logging.INFO, "rag"):
+        for helpful in (True, False, None):
+            assert rate(client, "sales", trace_id, helpful) == 204
+            assert saved["helpful"] is helpful
+    rated = [line for line in lines(caplog) if line["event"] == "rated"]
+    assert [line["helpful"] for line in rated] == [True, False, None]
+    assert {line["answer"] for line in rated} == {trace_id}
+
+
+def test_nobody_can_rate_another_users_answer(client: TestClient) -> None:
+    trace_id = ask(client, "sales", "Bluebird").json()["trace_id"]
+    assert rate(client, "engineer", trace_id, True) == 404
+    assert rate(client, "sales", "t_" + "0" * 16, True) == 404
+    assert client.post("/feedback", json={"trace_id": trace_id, "helpful": True}).status_code == 401
+    for bad in ("x", None, "t_" + "0" * 16 + "#"):
+        assert rate(client, "sales", bad, True) == 422
+    assert rate(client, "sales", trace_id, "yes") == 422
+
+
+def test_an_answer_is_shown_even_if_it_cannot_be_saved(services: Services) -> None:
+    class Down(MemoryAnswers):
+        def save(self, *_: Any) -> None:  # noqa: ANN401
+            raise RuntimeError
+
+    app = create_app(replace(services, answers=Down()))
+    assert ask(TestClient(app), "sales", "Bluebird").status_code == 200
 
 
 def test_two_users_at_once_never_see_each_others_data(client: TestClient) -> None:

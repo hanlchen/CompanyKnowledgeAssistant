@@ -135,6 +135,7 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 | Item | Key | Holds | Deleted after |
 |---|---|---|---|
 | Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question, search question, answer, tokens, cost, and the key and content hash of every chunk the model saw | 7 days |
+| Answer | `USER#<sub>` / `ANSWER#<trace ID>` | Refusal reason, cited chunk keys, cost, seconds and the rating. No text | 7 days |
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
 | App budget | `APP` / `SPEND#<date>` | Dollars reserved and spent | 30 days |
 
@@ -175,6 +176,7 @@ A refusal has `answerable: false`, no sources, and always the same text: "I coul
 | Call | Purpose |
 |---|---|
 | `GET /conversations/{id}` | The owner's history, access rechecked. Anyone else gets 404 |
+| `POST /feedback` | Thumbs up, thumbs down or taken back, for one of the user's own answers. Anyone else's gets 404 |
 | `GET /health` | Status only. Calls no paid service |
 
 | Error | When | Body |
@@ -334,7 +336,7 @@ Filtered queries need [both `QueryVectors` and `GetVectors`](https://docs.aws.am
 | Another user's conversation | The key includes the user ID from the token |
 | Runaway spending | `rag paid`, per-user limits, daily app budget, short hosting |
 | Leaked keys | Short-lived credentials and task roles only |
-| Questions or documents in logs | Logs hold IDs, scores, timings and cost. LangSmith tracing and Streamlit statistics are off |
+| Questions or documents in logs | Logs are JSON lines with IDs, counts, timings and cost. A test checks that no question or title gets in. LangSmith tracing and Streamlit statistics are off |
 | Load balancer reached directly | Private. Port 80 accepts only [CloudFront's managed address list](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.md) |
 | Unsafe packages or images | Locked versions, image scan before deployment |
 

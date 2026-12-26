@@ -195,3 +195,4 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-25 | In Stage 7 a separate Claude agent marks 20 of the 80 new answers. Han looks at disagreements | Han approved, as in Stage 5 |
 | 2026-12-25 | A run's spending limit is about twice its expected cost, not its theoretical worst case. Every call still sets aside its worst case first | The old limit for the final 400 questions was higher than the money left. A run that reaches its limit stops and reports what is missing |
 | 2026-12-25 | Stay at 24 chunks, not 36 | Han approved the test. With 36, 82 of 100 were correct instead of 84, and 13% were confidently wrong instead of 9%. More text brought more wrong guesses |
+| 2026-12-26 | JSON logs with a trace ID, step times, retries and cost. Thumbs up and down for each answer. `rag stats` shows them with warnings. A CloudWatch dashboard and alarms come in Stage 8 | Han's request. Plain text logs missed the requirement above |

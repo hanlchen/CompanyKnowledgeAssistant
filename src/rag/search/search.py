@@ -4,6 +4,7 @@ import logging
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
 from rag.search.access import Scope
 from rag.search.interface import SearchHit, SearchIndex
@@ -60,9 +61,10 @@ def hybrid(
     index: SearchIndex, scope: Scope, text: str, vector: Sequence[float], limit: int = DEPTH
 ) -> list[SearchHit]:
     """Search by keyword and by meaning at the same time, and merge the two lists by document."""
+    # The copied context carries the trace ID into the two threads, for their log lines.
     with ThreadPoolExecutor(2) as pool:
-        keyword = pool.submit(search, index, scope, text=text, limit=limit)
-        meaning = pool.submit(search, index, scope, vector=vector, limit=limit)
+        keyword = pool.submit(copy_context().run, search, index, scope, text=text, limit=limit)
+        meaning = pool.submit(copy_context().run, search, index, scope, vector=vector, limit=limit)
         return merge(keyword.result(), meaning.result())
 
 

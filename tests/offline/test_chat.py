@@ -10,7 +10,14 @@ from typing import Any
 import httpx
 import pytest
 import streamlit
-from fakes import EverythingModel, HashEmbedder, LocalLogin, MemoryIndex, MemoryLimits
+from fakes import (
+    EverythingModel,
+    HashEmbedder,
+    LocalLogin,
+    MemoryAnswers,
+    MemoryIndex,
+    MemoryLimits,
+)
 from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
@@ -40,7 +47,17 @@ def out(monkeypatch: pytest.MonkeyPatch, index: MemoryIndex, embedder: HashEmbed
     users = load_users(ROOT / "config")
     api = TestClient(
         create_app(
-            Services(LOGIN, users, index, embedder.embed, model, model, price, MemoryLimits())
+            Services(
+                LOGIN,
+                users,
+                index,
+                embedder.embed,
+                model,
+                model,
+                price,
+                MemoryLimits(),
+                MemoryAnswers(),
+            )
         )
     )
 
@@ -119,3 +136,29 @@ def test_the_chat_can_only_reach_the_api() -> None:
     assert not re.search(r"st\.(markdown|write|html)|unsafe", code), "Would show a document's code"
     config = (ROOT / ".streamlit" / "config.toml").read_text()
     assert 'showErrorDetails = "none"' in config and "gatherUsageStats = false" in config
+
+
+def test_thumbs(monkeypatch: pytest.MonkeyPatch, out: list[str]) -> None:
+    """Click the thumbs the way Streamlit does: set the value, then call back."""
+    sent: list[Any] = []
+    real = httpx.post
+
+    def post(url: str, **options: Any) -> httpx.Response:  # noqa: ANN401
+        reply = real(url, **options)
+        if url.endswith("/feedback"):
+            sent.append((options["json"]["helpful"], reply.status_code))
+        return reply
+
+    def thumbs(kind: str, *, key: str, on_change: Any, args: Any) -> None:  # noqa: ANN401
+        assert kind == "thumbs"
+        for value in (1, 0, None):
+            streamlit.session_state[key] = value
+            on_change(*args)
+
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(streamlit, "feedback", thumbs)
+    monkeypatch.setattr(streamlit, "user", SignedIn("sales"))
+    page = AppTest.from_file(str(CHAT)).run()
+    page.chat_input[0].set_value("Bluebird pilot pricing").run()
+    assert not page.exception
+    assert sent[:3] == [(True, 204), (False, 204), (None, 204)]
