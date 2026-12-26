@@ -75,6 +75,14 @@ def test_on_any_doubt_the_question_stays_as_typed(bad: str | Exception) -> None:
     assert rewrite(ScriptedModel([bad]), "Who approved it?", [TURN]) == "Who approved it?"
 
 
+def test_a_number_may_get_a_hyphen() -> None:
+    turn = Turn("What is the discount for 24 months?", "14%.")
+    new = "What is the discount for a 12-month contract?"
+    assert rewrite(ScriptedModel([reply(new)]), "And for 12 months?", [turn]) == new
+    wrong = "What is the discount for a 36-month contract?"
+    assert rewrite(ScriptedModel([reply(wrong)]), "And for 12?", [turn]) == "And for 12?"
+
+
 def test_an_apostrophe_is_not_a_quote() -> None:
     new = "What is the team's plan and the user's role in ENG-4824?"
     assert rewrite(ScriptedModel([reply(new)]), "And the plan?", [TURN]) == new
@@ -234,6 +242,9 @@ def test_the_test_conversations_are_complete() -> None:
         ("The limit is 150 MiB.", [["50 MiB"]], False),
         ("Version 0.8.3 for Go", [["0.8.3"]], True),
         ("Version 10.8.3", [["0.8.3"]], False),
+        ("Version 1.0.8.3", [["0.8.3"]], False),
+        ("50MB", [["50 MB"]], True),
+        ("Set feature.enable_x", [["enable_x"]], True),
         ("It costs $5 per million.", [["$5"]], True),
         ("It costs $5.50.", [["$5"]], False),
         ("Between 12 and 24 months", [["12"], ["24"]], True),

@@ -13,12 +13,17 @@ Row = dict[str, Any]
 
 
 def has_facts(answer: str, facts: Sequence[Sequence[str]]) -> bool:
-    """Every fact, in one of its spellings, not as a part of a longer word or number."""
+    """Every fact, in one of its spellings, not as a part of a longer word or number.
+
+    A space in a spelling is optional: 50 MB is 50MB.
+    """
+
+    def pattern(spelling: str) -> str:
+        words = r"\s?".join(map(re.escape, spelling.split()))
+        return rf"(?<!\w)(?<!\d\.){words}(?!\w|\.\d)"
+
     return all(
-        any(
-            re.search(rf"(?<![\w.]){re.escape(spelling)}(?!\w|\.\d)", answer, re.IGNORECASE)
-            for spelling in fact
-        )
+        any(re.search(pattern(spelling), answer, re.IGNORECASE) for spelling in fact)
         for fact in facts
     )
 
