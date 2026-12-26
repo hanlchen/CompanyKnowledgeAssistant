@@ -40,3 +40,8 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-26 | 7 | Answer 100 questions: dev-keyword | 1,172,058 / 10,405 | $0.7817 | $0.1826 | $3.0714 |
 | 2026-12-26 | 7 | Judge 100 answers: dev-keyword | 324,966 / 10,063 | $0.7965 | $0.2201 | $3.2915 |
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups | 664,050 / 2,904 | $0.2748 | $0.1014 | $3.3929 |
+| 2026-12-26 | 7 | Hold 10 conversations: follow-ups | 662,793 / 2,896 | $0.2748 | $0.1013 | $3.4942 |
+| 2026-12-26 | 7 | Local chat session | 644 / 50 | $0.50 | $0.0002 | $3.4944 |
+| 2026-12-26 | 7 | Hold 10 conversations: follow-ups-new-before | 784,684 / 3,664 | $0.3164 | $0.1200 | $3.6144 |
+| 2026-12-26 | 7 | Hold 10 conversations: follow-ups-after | 662,013 / 2,897 | $0.2748 | $0.1012 | $3.7156 |
+| 2026-12-26 | 7 | Hold 10 conversations: follow-ups-new-after | 784,110 / 3,634 | $0.3164 | $0.1200 | $3.8356 |
