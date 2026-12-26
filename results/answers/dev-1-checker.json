@@ -1,0 +1,106 @@
+{
+ "about": "Marks for 20 answers in dev-1.json by a fresh Claude subagent. It saw only the questions, expected answers and chatbot answers.",
+ "marked": "2026-12-25",
+ "marks": [
+  {
+   "question_id": "qst_0207",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0354",
+   "correct": false,
+   "borderline": true
+  },
+  {
+   "question_id": "qst_0432",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0297",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0234",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0342",
+   "correct": false,
+   "borderline": true
+  },
+  {
+   "question_id": "qst_0347",
+   "correct": true,
+   "borderline": true
+  },
+  {
+   "question_id": "qst_0177",
+   "correct": true,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0214",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0314",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0048",
+   "correct": true,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0305",
+   "correct": true,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0077",
+   "correct": true,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0343",
+   "correct": true,
+   "borderline": true
+  },
+  {
+   "question_id": "qst_0049",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0247",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0131",
+   "correct": true,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0139",
+   "correct": false,
+   "borderline": false
+  },
+  {
+   "question_id": "qst_0390",
+   "correct": false,
+   "borderline": true
+  },
+  {
+   "question_id": "qst_0236",
+   "correct": true,
+   "borderline": false
+  }
+ ]
+}
