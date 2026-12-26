@@ -23,7 +23,7 @@ from rag.models.meter import Meter
 from rag.models.spending import Price, round_up
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
-from rag.search.rerank import most_cost
+from rag.search.rerank import most_cost, usable
 
 AT_ONCE = 4
 Row = dict[str, Any]
@@ -71,7 +71,7 @@ def answer_one(
         "sources": [{"key": c.key, "title": c.title, "source": c.source} for c in result.sources],
         "read": [hit.chunk.key for hit in state.get("hits", [])],
         "answer_calls": state.get("calls", 0),
-        "reranked": bool(ranking.replies),
+        "reranked": any(usable(reply.text) for reply in ranking.replies),
         "seconds": seconds | {"total": round(sum(seconds.values()), 2)},
         "tokens": [
             sum(reply.input_tokens for reply in answering.replies),

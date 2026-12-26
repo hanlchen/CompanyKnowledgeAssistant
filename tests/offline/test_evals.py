@@ -85,6 +85,12 @@ def test_answer_then_score(index: MemoryIndex, embedder: HashEmbedder) -> None:
     assert "Judge" in sheet([QUESTION], [row], [score])
 
 
+def test_a_broken_reranking_is_recorded(index: MemoryIndex, embedder: HashEmbedder) -> None:
+    ranking, model = ScriptedModel(['{"best": [1, 2']), ScriptedModel([ANSWER])
+    row = answer_one(QUESTION, index, SCOPE, embedder.embed, ranking, model, PRICE, 12)
+    assert row["reranked"] is False and row["answer"]
+
+
 def test_a_wrong_answer_scores_zero(index: MemoryIndex, embedder: HashEmbedder) -> None:
     row = answered(index, embedder, ANSWER)
     replies = [RIGHT.replace("yes", "no"), YES, YES, SUPPORTED]

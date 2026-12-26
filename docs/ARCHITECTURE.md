@@ -44,7 +44,7 @@ flowchart TB
   K --> N{Any chunks left?}
   N -->|no| X[Refuse]
   N -->|yes| R[Nemotron puts its 10 best documents first]
-  R --> T[Keep 24 chunks, max 2 per document]
+  R --> T[Read up to 6 chunks of each of the top 5 documents, then the best chunk of others: 24 in all]
   T --> A[Model returns answerable, claims, chunk IDs]
   A -->|not answerable| X
   A --> C{Every claim cites a chunk in the prompt?}
@@ -261,7 +261,8 @@ State: `question`, `scope`, `history`, `search_question`, `chunks`, `draft`, `at
 | `search` | Keyword and vector search at the same time, 100 chunks each | 5 s, 2 retries | 503. Never answers without search |
 | `check_access` | Second check | | Drop the chunk, log a security error |
 | `merge` | Merge by document and place, keyword counted double, keep 20 documents. Each is shown by its best chunk from each search | | Plain code |
-| `rerank` | Nemotron reads the best chunk of each document and lists 10, best first, at most 150 output tokens. The rest follow in search order. Then keep 24 chunks: every document's best chunk first, then second chunks | 1 call, 5 s | Search order |
+| `rerank` | Nemotron reads the best chunk of each document and lists 10, best first, at most 150 output tokens. The rest follow in search order | 1 call, 5 s | Search order |
+| `read` | Searches inside the 5 best documents, with the same access filter and second check. Takes up to 6 chunks of each, then the best chunk of each other document, 24 in all | 5 s, 2 retries | 503 |
 | `answer` | One structured model call, at most 1,200 output tokens | 2 calls in total, 20 s each | One retry, then 503 |
 | `check_citations` | Plain code | | One new answer call, then refuse |
 | `save` | Stores the turn and actual cost | 2 s | Show the answer, warn that history wasn't saved |
@@ -352,16 +353,15 @@ Accepted: traffic from CloudFront to the load balancer, and from the chat to the
 | Public IPv4 | $0.005 an hour | [VPC pricing](https://aws.amazon.com/vpc/pricing/) |
 
 ### Per question
-| Part | Assumed tokens | Cost |
+| Part | Tokens | Cost |
 |---|---|---|
 | Question embedding and search | | under $0.00001 |
 | Rerank 20 documents | 8,900 in, 40 out (measured) | $0.0013 |
-| Answer | 12,000 in, 600 out | $0.0022 |
+| Answer | 10,900 in, 90 out (measured) | $0.0018 |
 | Rewrite, follow-ups only | 2,000 in, 100 out | $0.0004 |
-| **App total** | | **about $0.0036, or $0.0040 for a follow-up** |
-| Judge: correctness, and completeness with one call per fact (5 facts) | 4,700 in, 125 out | $0.0031 |
-| Judge: faithfulness | 12,000 in, 600 out | $0.0086 |
-| **Evaluated question** | | **$0.0067, or $0.015 with faithfulness** |
+| **App total** | | **about $0.0031, or $0.0035 for a follow-up** |
+| Judge: correctness, one call per fact, and faithfulness against the cited chunks | 3,000 in, 100 out (measured) | $0.0020 |
+| **Evaluated question** | | **$0.0051** |
 
 ### Per stage
 Model costs include a 50% margin for retries and longer answers.
@@ -372,16 +372,16 @@ Model costs include a 50% margin for retries and longer answers.
 | 2 | Contract tests, five-item load, one test call per model | $0.10 |
 | 3 | Embed up to 40M tokens ($0.80), load 0.6 GB ($0.12), margin | $1.20 |
 | 4 | Reranking and rewording tests (actual $0.62) | $0.65 |
-| 5 | Ten runs of 20, with faithfulness | $4.60 |
+| 5 | Three runs of 20 and injection checks (actual $0.28) | $0.30 |
 | 6 | Local chat sessions, at most $0.50 | $0.50 |
-| 7 | Four runs of 100 (one with faithfulness, one judged BM25), follow-up tests | $5.60 |
+| 7 | Four runs of 100 (one with faithfulness, one judged BM25), follow-up tests | $3.20 |
 | 8 | Rehearsal: 12 hours hosted ($1.70), a few questions | $1.90 |
-| 9 | One run of 400 ($4.00), 18 hours hosted ($2.50), questions | $6.65 |
+| 9 | One run of 400 ($3.10), 18 hours hosted ($2.50), questions | $5.75 |
 | All | Image storage, logs, table | $0.40 |
-| | **Planned total** | **$21.60** |
-| | **Reserve** | **$3.40** |
+| | **Planned total** | **$14.00** |
+| | **Reserve** | **$11.00** |
 
-These figures assume 24 chunks. With 12, an answer costs about $0.0014 and the planned total is about $19.10. Stage 5 compares both and replaces the estimates with real token counts.
+These figures use the token counts measured in Stage 5 with 24 chunks. The spending guard plans for the worst case, which is far higher: about $2.50 to answer 100 questions and $4.00 to judge them. At that rate the run of 400 would be refused, so Stage 7 must split it or tighten the worst case.
 
 **Hosting** is an API task (2 CPUs, 4 GB), a chat task (half a CPU, 1 GB), the load balancer and two IPs: about $0.14 an hour. Total hosting is capped at **30 hours, or $4.20**.
 
@@ -443,7 +443,7 @@ docs/
 | 1 | Does the filter work on text-only queries? AWS shows it only on a hybrid query | Stage 2: **yes** | |
 | 2 | Does `$eq` match list items in all three query types? | Stage 2: **yes** | |
 | 3 | Does the CloudFormation stack create, update and delete the index cleanly? | Stage 2: **create and delete yes, update no** | Han chose to never update an index, which the design doesn't need |
-| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5 tests real questions | Try `low` reasoning, then MiniMax M2.5 |
+| 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5: **no format errors in 60 real answers** | Try `low` reasoning, then MiniMax M2.5 |
 | 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
 | 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
 | 7 | Is a reranker worth its delay? | Stage 4: **a small one on the CPU no, Nemotron yes** | |
@@ -527,7 +527,7 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | Gemma 4 31B | Nemotron 3 Super | Gemma 4 isn't on the standard Bedrock API |
 | Hidden documents never loaded | About 5% loaded | Real leak tests; Han's choice |
 | Sofia Ivanova, Jordan Blake | Ethan Park, Rohan Mehta | They have personal Drive files |
-| Best 8 chunks, 3 per document | 24 chunks, 2 per document | Some questions need up to 10 documents, and 24 chunks hold 92.6% of the right ones |
+| Best 8 chunks, 3 per document | 24 chunks: up to 6 from each of the 5 best documents, then 1 from each other | Often the right document was found but not the passage with the answer ([results](ANSWER_RESULTS.md)) |
 | Up to 3 days on AWS | 30 hours in total | Fits the budget |
 | Chat and API in one task | Two tasks | Containers in one task share AWS permissions |
 | `access_version` in each vector | Access hash in the manifest | Same purpose, less data |
@@ -568,12 +568,12 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 Evaluation runs the same graph as the app, with both roles' groups and the `evaluation` group. It uses the same filter and can't see the leak-test documents. Each result file holds the commit, config, corpus size, index version and cost.
 
 - **Search metrics** (Recall@10, MRR@10): group the chunks found by document, keep each document's best rank, then score the top 10 documents.
-- **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt.
+- **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt and checks each statement against the chunks it cites.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
 - **Final 400:** search metrics for BM25, vector and hybrid. Answers and judging for the frozen setup only.
-- **Judge check:** Han's own marks on 20 answers in Stage 5 and 20 in Stage 7.
+- **Judge check:** in Stage 5, a separate Claude agent marked 20 answers without seeing the judge's scores. Han marks 20 in Stage 7.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
-- **Speed targets,** confirmed after Stage 5: median under 6 seconds, p95 under 15.
+- **Speed targets:** median under 6 seconds, p95 under 15. Stage 5 measured 2.4 and 3.3 on the laptop.
 
 ## 21. Review findings
 A fresh agent that didn't write the design reviewed it on 2026-12-23. All findings were fixed above or recorded as accepted risks.

@@ -54,6 +54,14 @@ def most_cost(question: str, hits: Sequence[SearchHit], price: Price) -> Decimal
     return price.cost(most_tokens(text), MAX_OUTPUT)
 
 
+def usable(text: str) -> bool:
+    try:
+        Picks.model_validate_json(text)
+    except ValidationError:
+        return False
+    return True
+
+
 def rerank(model: ChatModel, question: str, hits: Sequence[SearchHit]) -> list[SearchHit]:
     """The same hits in a new order: the picked documents first, then the search order.
 

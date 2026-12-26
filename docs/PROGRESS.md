@@ -8,7 +8,7 @@
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
 | 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
 | 4 Hybrid search and reranking | Approved | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | 2026-12-25 |
-| 5 Answers and evaluation (20 questions) | In progress | | |
+| 5 Answers and evaluation (20 questions) | Waiting for Han | | |
 | 6 Access, API and chat | Not started | | |
 | 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
 | 8 AWS app stack and rehearsal | Not started | | |
@@ -26,5 +26,7 @@
 - Stage 3: all 89,479 chunks are embedded in `data/vectors.sqlite` and loaded into `docs-v1`. Keep that file: making it again costs about $0.62. `data/loaded.sqlite` records what is loaded.
 - `uv run rag eval search` measures the real index. The results and the misses are in `docs/SEARCH_BASELINE.md`.
 - Some documents have a date that contradicts the dates in their text. This matters for "the newer document wins".
-- Stage 4: the chatbot uses `hybrid`, then `rerank`, then `keep`, all in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
-- Stage 5 must compare answers with 12 and 24 chunks.
+- Stage 4: the chatbot uses `hybrid`, then `rerank`, both in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
+- Stage 5: `rag.answer.graph.build` answers one question: `hybrid`, `rerank`, `read_more`, answer, check citations. `keep` is only used to compare searches. Results and causes are in `docs/ANSWER_RESULTS.md`.
+- Search tests must check that the passage with the answer is read, not only the right document.
+- Stage 7 must split the large runs or tighten the guard's worst case. As it is, the run of 400 would be refused.

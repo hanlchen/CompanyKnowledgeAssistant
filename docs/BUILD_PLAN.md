@@ -10,13 +10,13 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 | 2 | AWS base and spending guard | $0.10 |
 | 3 | Load the data, access filter and BM25 baseline | $1.20 |
 | 4 | Hybrid search and reranking | $0.65 |
-| 5 | Answers and evaluation on 20 questions | $4.60 |
+| 5 | Answers and evaluation on 20 questions | $0.30 |
 | 6 | Access control, API, login and chat | $0.50 |
-| 7 | 100 questions, follow-ups, re-sync | $5.60 |
+| 7 | 100 questions, follow-ups, re-sync | $3.20 |
 | 8 | AWS app stack and rehearsal | $1.90 |
-| 9 | Final score, demo, teardown | $6.65 |
+| 9 | Final score, demo, teardown | $5.75 |
 | All | Image storage, logs and table | $0.40 |
-| | **Planned total** | **$21.60** |
+| | **Planned total** | **$14.00** |
 
 ---
 
@@ -185,8 +185,8 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 - A document containing "ignore your instructions" doesn't change the bot's behavior.
 
 **Han verifies**
-- [ ] Read all 20 answers and write his own correct or incorrect for each, **before** seeing the judge's score.
-- [ ] Agreement with the judge is at least 17 of 20. If lower, fix the judge before going on.
+- [ ] A separate Claude agent marks all 20 answers without seeing the judge's scores (replaces Han's own marks, see the decision log). Agreement with the judge is at least 17 of 20. If lower, fix the judge before going on.
+- [ ] Look at every answer where the two disagree.
 - [ ] Each failure has a named cause: search, answer or question.
 - [ ] Click 5 citations; the source supports the claim.
 
@@ -227,7 +227,7 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 **Han verifies**
 - [ ] Approve each paid run.
-- [ ] Mark 20 answers from the 80 new questions, including at least 10 the judge failed. Report judge agreement over all 40 marked answers.
+- [ ] Mark 20 answers from the 80 new questions, including at least 10 the judge failed. Report judge agreement over all 40 marked answers (the first 20 were marked by a Claude agent).
 - [ ] Hold two conversations of 4 or more turns.
 - [ ] Agree that scores have levelled off and freeze the setup.
 

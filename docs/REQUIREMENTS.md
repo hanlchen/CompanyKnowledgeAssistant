@@ -107,7 +107,7 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 | Invalid extra documents | Cited documents that aren't in the answer key | No |
 | Correctness | Agrees with the gold answer on key points and numbers: yes or no | Yes |
 | Completeness | Required facts present ÷ required facts | Yes |
-| Faithfulness | Claims supported by retrieved text ÷ claims made | Yes |
+| Faithfulness | Claims supported by the chunks they cite ÷ claims made | Yes |
 | Latency | Median and p95, per step and total | No |
 | Cost per question | Tokens × price, for the app only (not the judge) | No |
 
@@ -126,11 +126,11 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 | Item | Planned |
 |---|---|
 | Embeddings and loading, once | $1.20 |
-| Evaluation: ten runs of 20, four of 100 (one with faithfulness), one of 400 | $14.25 |
+| Evaluation: three runs of 20, four of 100, one of 400 | $6.65 |
 | Tests, local chat sessions and search experiments | $1.25 |
 | AWS hosting, at most 30 hours, and the rest of AWS | $4.90 |
-| **Planned total** | **$21.60** |
-| Reserve | $3.40 |
+| **Planned total** | **$14.00** |
+| Reserve | $11.00 |
 
 These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
 
@@ -186,3 +186,8 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-25 | No reranker and no AI rewording of first questions | Han approved. At 24 chunks reranking added nothing, and rewording never helped. **The reranker part was replaced the same day, see below** |
 | 2026-12-25 | Nemotron reranks the 20 best documents. Search goes 100 chunks deep and merges by document | Han approved. 90.2% in the top 10 instead of 86.7%, and the first result is right for 86% of questions instead of 68%. Adds about $0.0013 and 0.7 s to each question, and raises the planned total from $19.10 to $21.60 |
 | 2026-12-25 | Still no AI rewording of first questions | A better version (3 queries and a made-up passage) brought 93.8% into the top 20 instead of 92.6%, for 1.2 s more. That may be chance |
+| 2026-12-25 | A separate Claude agent marks the 20 starter answers instead of Han. The bar stays at 17 of 20 | Han's request. The agent saw only the questions, expected answers and chatbot answers. It agreed with DeepSeek on 20 of 20 |
+| 2026-12-25 | Keep DeepSeek v3.2 as the judge | Han asked for a stronger one. GLM 5 and Kimi are closed to new customers on Bedrock. Claude Sonnet 5.6 costs about 4 times more and needs new permissions. The 20 of 20 agreement made it unnecessary |
+| 2026-12-25 | Judge faithfulness against the chunks a statement cites, not everything that was read | Stricter, and it tests the citations themselves. Also much cheaper |
+| 2026-12-25 | Keep 24 chunks, not 12 | 10 of 20 correct instead of 8, and 1 wrong refusal instead of 4 |
+| 2026-12-25 | Read up to 6 chunks of each of the 5 best documents, then the best chunk of others, 24 in all | Han approved. In 8 of 10 failures the right document was found but a passage with the answer wasn't read. It raised correct answers from 10 to 15 of 20 at the same cost |
