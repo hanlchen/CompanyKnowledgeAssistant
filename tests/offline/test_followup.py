@@ -21,7 +21,7 @@ from fakes import (
 )
 from fastapi.testclient import TestClient
 
-from rag.answer.followup import TURNS, Turn, rewrite
+from rag.answer.followup import TURNS, Turn, last_cited, rewrite
 from rag.api.app import GONE, Services, create_app
 from rag.evals.follow_ups import has_facts, hold, summary
 from rag.models.interface import ModelReply, ModelUnavailableError
@@ -292,3 +292,24 @@ def test_a_test_conversation_is_held_and_marked() -> None:
     assert total["document_found_as_typed"] == [0, 1]
     assert total["document_found_as_searched"] == [1, 1]
     assert total["usd"] > 0
+
+
+def test_the_last_answers_documents_come_first() -> None:
+    turns = [Turn("q", "a", ["d1", "d2"]), Turn("q", "a"), Turn("q", "a", ["d3", "d1"])]
+    assert last_cited(turns) == ["d3", "d1", "d2"]
+
+
+def test_a_follow_up_reads_the_document_of_the_last_answer(chats: Chats) -> None:
+    """Its words don't match the document, and 30 others match better."""
+    others = [doc(f"d{n:02}", "Who set the travel rule?") for n in range(30)]
+    chats.documents(SECRET, *others)
+    first = chats.ask("sales", "What is the Bluebird price in euros?").json()
+    turns = chats.history.saved["id-sales", first["conversation_id"]]
+    turns[0] = replace(turns[0], cited=["deal"])
+    chats.rewriter.next = "Who set the travel rule for this?"
+    second = chats.ask("sales", "Who set it?", first["conversation_id"]).json()
+    assert "900 euros" in second["answer"][0]["text"]
+    # A new subject doesn't bring it along.
+    chats.rewriter.next = "Who set the travel rule?"
+    third = chats.ask("sales", "Who set the travel rule?", first["conversation_id"]).json()
+    assert "900 euros" not in third["answer"][0]["text"]

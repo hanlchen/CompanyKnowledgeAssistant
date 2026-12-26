@@ -25,6 +25,8 @@ PER_DOCUMENT = 2
 """Only for comparing searches. The chatbot uses `read_more`."""
 FULL_DOCUMENTS = 5
 FULL_CHUNKS = 6
+EARLIER_DOCUMENTS = 2
+"""For a follow-up: the last documents that earlier answers cited."""
 
 
 def shorten_query(text: str) -> str:
@@ -111,22 +113,26 @@ def read_more(
     vector: Sequence[float],
     hits: Sequence[SearchHit],
     limit: int = KEPT,
+    earlier: Sequence[str] = (),
 ) -> list[SearchHit]:
     """The chunks the answer model reads: most of the best documents, then the best chunk of others.
 
     The right document is often found by a chunk that doesn't hold the answer. A long document gives
     the chunks closest to the question. The chunks of a document stay together, in its own order.
+
+    `earlier` are documents that must be among the best ones, most likely first: a follow-up is
+    usually about the document of the last answer. They pass the same access filter.
     """
     first: dict[str, SearchHit] = {}
     for hit in hits:
         first.setdefault(hit.chunk.doc_id, hit)
-    best = list(first)[:FULL_DOCUMENTS]
+    best = list(dict.fromkeys([*earlier[:EARLIER_DOCUMENTS], *first]))[:FULL_DOCUMENTS]
     if not best:
         return []
-    inside: dict[str, list[SearchHit]] = {doc_id: [first[doc_id]] for doc_id in best}
+    inside = {doc_id: [first[doc_id]] if doc_id in first else [] for doc_id in best}
     for hit in search(index, scope, vector=vector, limit=DEPTH, documents=best):
         chosen = inside[hit.chunk.doc_id]
-        if len(chosen) < FULL_CHUNKS and hit.chunk.key != chosen[0].chunk.key:
+        if len(chosen) < FULL_CHUNKS and hit.chunk.key not in {h.chunk.key for h in chosen}:
             chosen.append(hit)
     result = [
         hit for chosen in inside.values() for hit in sorted(chosen, key=lambda hit: hit.chunk.key)

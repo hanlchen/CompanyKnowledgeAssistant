@@ -36,6 +36,13 @@ Reply with JSON on one line: {"standalone": false, "question": "..."}"""
 class Turn:
     question: str
     answer: str
+    cited: Sequence[str] = ()
+    """The documents behind the answer."""
+
+
+def last_cited(turns: Sequence[Turn]) -> list[str]:
+    """The documents behind the earlier answers. The last answer comes first."""
+    return list(dict.fromkeys(doc_id for turn in reversed(turns) for doc_id in turn.cited))
 
 
 class Rewrite(BaseModel):

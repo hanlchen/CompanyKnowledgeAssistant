@@ -56,7 +56,10 @@ def answer_one(
     graph = build(index, scope, embed, ranking, answering, limit, keyword_only)
     row: Row = {"question_id": question["question_id"]}
     try:
-        state = graph.invoke({"question": question["question"], "typed": question.get("typed")})
+        state = graph.invoke(
+            {"question": question["question"], "typed": question.get("typed")}
+            | {"earlier": question.get("earlier", ())}
+        )
     except (ModelUnavailableError, SpendingError) as error:
         row["error"] = str(error)
         state = {}

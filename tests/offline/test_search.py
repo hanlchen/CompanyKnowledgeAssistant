@@ -178,6 +178,27 @@ def test_read_more_of_the_best_documents(embedder: HashEmbedder) -> None:
     assert FULL_DOCUMENTS == 5
 
 
+def test_the_documents_of_earlier_answers_are_read_first(embedder: HashEmbedder) -> None:
+    documents = {f"d{n}": parts(f"d{n}", 3) for n in range(8)}
+    documents["secret"] = parts("secret", 3, "sales")
+    index = MemoryIndex([c for chunks in documents.values() for c in chunks], embedder)
+    found = [SearchHit(chunks[1], 1.0) for chunks in documents.values()][:7]
+    scope, vector = Scope(frozenset({"company"})), embedder.embed("part 3")
+
+    def read(*earlier: str) -> list[str]:
+        hits = read_more(index, scope, vector, found, earlier=earlier)
+        return [hit.chunk.key for hit in hits]
+
+    # One that was found low, and one that wasn't found at all. Both give all their chunks.
+    assert read("d6", "d7")[:6] == [f"d{n}#{part:04}" for n in (6, 7) for part in (1, 2, 3)]
+    # The best search results still come right after, and nothing is read twice.
+    assert read("d6", "d7")[6:9] == ["d0#0001", "d0#0002", "d0#0003"]
+    assert len(set(read("d6", "d7"))) == len(read("d6", "d7"))
+    assert "d5#0001" not in read("d6", "d7", "d5")  # Only two earlier documents count.
+    # Access may have changed since that answer.
+    assert not any(key.startswith("secret") for key in read("secret", "gone"))
+
+
 def test_read_more_stays_inside_the_scope(embedder: HashEmbedder) -> None:
     """Some chunks of a found document could have other groups after a partial re-sync."""
     mixed = [*parts("d", 1), *parts("d", 4, "engineering")[1:]]
