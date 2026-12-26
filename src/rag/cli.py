@@ -703,20 +703,10 @@ def chat(approve_usd: Approval = None) -> None:
 
     import boto3
     import uvicorn
-    from botocore.config import Config
 
-    from rag.api.answers import TableAnswers
-    from rag.api.app import Services, create_app
-    from rag.api.cache import CachedModel, TableReplies, is_an_answer
-    from rag.api.history import TableHistory
-    from rag.api.limits import TableLimits
-    from rag.api.login import cognito
+    from rag.api.app import create_app
+    from rag.api.serve import make_services
     from rag.logs import start_logging
-    from rag.models.bedrock import TitanEmbedder, bedrock_client
-    from rag.models.warmup import warm_chat
-    from rag.search.access import load_users
-    from rag.search.rerank import TIMEOUT, usable
-    from rag.search.s3_vectors import S3VectorsIndex
 
     if not LOGIN.exists():
         typer.echo("Run infra/base/write_login_file.sh first. See docs/AWS_SETUP.md.", err=True)
@@ -724,46 +714,11 @@ def chat(approve_usd: Approval = None) -> None:
     login = tomllib.loads(LOGIN.read_text())["auth"]
     issuer = login["server_metadata_url"].removesuffix("/.well-known/openid-configuration")
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    models, place = settings["models"], settings["search"]
-    prices = load_prices(CONFIG / "prices.yaml")
 
     def job(allowance: Allowance) -> bool:
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
         typer.echo("Warming up the model. This can take a minute or two.")
-        warm_chat(_answer_model(settings, session, allowance, 120))
-        quick = Config(
-            connect_timeout=5,
-            read_timeout=5,
-            retries={"total_max_attempts": 3},
-            max_pool_connections=60,
-        )
-        embedding = models["embedding"]
-        embedder = TitanEmbedder(
-            embedding,
-            client=bedrock_client(session, 5),
-            price=prices[embedding],
-            allowance=allowance,
-        )
-        table = session.client("dynamodb", config=quick)
-        replies, answerer = TableReplies(table, settings["table"]), models["answer"]
-        services = Services(
-            login=cognito(issuer, login["client_id"]),
-            users=load_users(CONFIG),
-            index=S3VectorsIndex(
-                session.client("s3vectors", config=quick), place["bucket"], place["index"]
-            ),
-            embed=embedder.embed,
-            reranker=CachedModel(
-                _answer_model(settings, session, allowance, TIMEOUT), answerer, replies, usable
-            ),
-            model=CachedModel(
-                _answer_model(settings, session, allowance, 20), answerer, replies, is_an_answer
-            ),
-            price=prices[models["answer"]],
-            limits=TableLimits(table, settings["table"]),
-            answers=TableAnswers(table, settings["table"]),
-            history=TableHistory(table, settings["table"]),
-        )
+        services = make_services(session, settings, allowance, issuer, login["client_id"])
         start_logging(CHAT_LOG)
         # The chat gets nothing that could reach AWS, as on AWS itself.
         safe = {name: value for name, value in os.environ.items() if not name.startswith("AWS_")}

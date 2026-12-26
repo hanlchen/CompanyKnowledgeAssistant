@@ -317,6 +317,10 @@ Filtered queries need [both `QueryVectors` and `GetVectors`](https://docs.aws.am
 3. Check by tag that only base resources remain, and check the bill the next day.
 4. To remove `infra/base` too: move its state back to the laptop, then destroy. The image registry, state bucket and vector bucket are set to allow deletion with content **from the first apply**, because the vector bucket's setting only works if it was applied earlier.
 
+**One image** for both tasks, built for ARM. It runs without administrator rights and can only write to `/tmp`. Tasks use it by its content hash.
+
+**Watching:** eight numbers from the API's log, six alarms and one dashboard, inside CloudWatch's [free allowance](https://aws.amazon.com/cloudwatch/pricing/). The alarms show on the dashboard and send no email, because the app only runs while someone is testing it.
+
 **Automatic stop:** a schedule set at each deployment scales both tasks to zero at the agreed time. This stops about three quarters of the hourly cost. The load balancer still costs about $0.75 a day until destroy, so Han also sets a reminder.
 
 ## 8. Testing
@@ -397,7 +401,7 @@ These figures use the token counts measured in Stage 5 with 24 chunks. The spend
 - **One ledger:** `docs/COSTS.md` adds up everything, local and AWS. `rag paid` updates it.
 - `rag paid` reserves the highest possible cost before a run: input tokens plus each call's output limit. Afterwards it records the actual cost. It stops before the total passes $25.
 - Every attempt counts. The AWS library's own hidden retries are off. If a call times out, its full reservation stays counted, because AWS may still bill it.
-- The model client refuses to run without an allowance from `rag paid` or, on AWS, from the daily app budget of $0.50.
+- The model client refuses to run without an allowance from `rag paid` or, on AWS, from the daily app budget of $0.50. Each API server also stops at $0.50 until it is started again.
 - Before each deployment, the planned hosting hours and the app's full daily budget are recorded as spent, with a destroy time.
 - **What remains:** the guard is our code, not an AWS control. Someone using the `rag-dev` credentials directly could go around it. AWS can't enforce $25 itself, because budget alerts lag.
 
@@ -529,7 +533,7 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | 512K (1.5M chunks) | Loading time | Parallel loading | $14 | about $1 | Loading takes over 2 hours |
 | 5M (15M chunks) | Search speed and quality, re-sync | Queue and workers; split indexes by group | $135 | about $10 | Search p95 over 1 s, or lower recall |
 
-One API task works on 30 questions at once, because they mostly wait for the models. In Stage 8 the API scales from 1 to 2 tasks on questions per task, not on CPU, which stays low while waiting. The load balancer keeps each user on one chat task, because Streamlit holds the conversation in memory. The model's token limit per minute is not checked yet, and more tasks don't help once it is reached.
+One API task works on 30 questions at once, because they mostly wait for the models. In the load test (`tests/load`, with stand-ins as slow as the real services, 2 CPUs) it answered about 800 questions a minute, and up to 30 at once in 2.2 seconds. With 60 at once, half wait and it takes 4.3 seconds. The API scales from 1 to 2 tasks at 400 questions a minute per task, not on CPU, which stays low while waiting. The load balancer keeps each user on one chat task, because Streamlit holds the conversation in memory. The model's token limit per minute is not checked yet, and more tasks don't help once it is reached.
 
 S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md), so its limits are not the first problem.
 
