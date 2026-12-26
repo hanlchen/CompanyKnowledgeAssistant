@@ -138,7 +138,7 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
 | App budget | `APP` / `SPEND#<date>` | Dollars reserved and spent | 30 days |
 
-Daily limits use conditional writes, so two requests can't both take the last slot. The 10-a-minute limit is kept in memory, which is enough for one API task.
+Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit is kept in memory, which is enough for one API task.
 
 ### Re-sync
 Re-sync compares the new files with the manifest, in this order:
@@ -444,7 +444,7 @@ docs/
 | 2 | Does `$eq` match list items in all three query types? | Stage 2: **yes** | |
 | 3 | Does the CloudFormation stack create, update and delete the index cleanly? | Stage 2: **create and delete yes, update no** | Han chose to never update an index, which the design doesn't need |
 | 4 | Does Nemotron reliably follow the output format, with reasoning off? | Stage 2: **10 of 10 on short made-up prompts**, but only when the prompt lists every field. Without that, 4 of 10 answers with claims were complete. Stage 5: **no format errors in 60 real answers** | Try `low` reasoning, then MiniMax M2.5 |
-| 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6 | Write a small sign-in step of our own |
+| 5 | Does Streamlit sign-in work with Cognito, including sign-out when the token expires? | Stage 6: **sign-in and sign-out yes**, on the laptop. Signing out at expiry is tested offline only | Write a small sign-in step of our own |
 | 6 | Are IDs such as `ENG-4824` found by keyword? | Stage 2: **yes**, with the English analyzer | |
 | 7 | Is a reranker worth its delay? | Stage 4: **a small one on the CPU no, Nemotron yes** | |
 | 8 | Are there enough model requests per minute on a new account? | Stage 2: **yes for Nemotron and DeepSeek**, 10,000 a minute each. Titan allows 6,000 requests and 300,000 tokens a minute, so embedding everything takes about 2 hours | Slow down evaluation runs |

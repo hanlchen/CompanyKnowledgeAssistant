@@ -29,4 +29,7 @@
 - Stage 4: the chatbot uses `hybrid`, then `rerank`, both in `rag.search`. Give the reranker a client with its own `TIMEOUT`. `uv run rag paid eval-rerank` measures it again for about $0.13. The results and what was dropped are in `docs/SEARCH_COMPARISON.md`.
 - Stage 5: `rag.answer.graph.build` answers one question: `hybrid`, `rerank`, `read_more`, answer, check citations. `keep` is only used to compare searches. Results and causes are in `docs/ANSWER_RESULTS.md`.
 - Search tests must check that the passage with the answer is read, not only the right document.
+- Stage 6: `uv run rag paid chat --approve-usd <amount>` runs the API and the chat on the laptop, at most $0.50 a session. It needs `.streamlit/secrets.toml`, which Han writes with `infra/base/write_login_file.sh`. Never print that file.
+- To stop a chat that runs in the background, send its process a normal stop signal, or its cost isn't recorded.
+- The API takes one question at a time and has no `conversation_id` yet. Stage 7 adds history and follow-ups.
 - Stage 7 must split the large runs or tighten the guard's worst case. As it is, the run of 400 would be refused.

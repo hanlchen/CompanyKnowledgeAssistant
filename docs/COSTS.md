@@ -31,3 +31,4 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-26 | 5 | Instructions inside documents | 5,305 / 226 | $0.0243 | $0.0010 | $1.6342 |
 | 2026-12-26 | 5 | Answer the 20 starter questions, 24 chunks | 396,273 / 2,517 | $0.5035 | $0.0611 | $1.6953 |
 | 2026-12-26 | 5 | Judge the 20 starter answers, 24 chunks | 59,127 / 1,955 | $0.7997 | $0.0403 | $1.7356 |
+| 2026-12-26 | 6 | Local chat session |  | $0.50 | not finished | $2.2356 |
