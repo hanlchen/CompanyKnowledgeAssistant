@@ -222,14 +222,14 @@ def test_the_app_works_without_its_history(chats: Chats) -> None:
     assert answer.status_code == 200 and answer.json()["conversation_id"] is None
 
 
-CONVERSATIONS = yaml.safe_load(
-    (Path(__file__).parents[1] / "fixtures" / "conversations.yaml").read_text()
-)
+FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 
-def test_the_test_conversations_are_complete() -> None:
-    assert len(CONVERSATIONS) == 10
-    for conversation in CONVERSATIONS:
+@pytest.mark.parametrize("file", ["conversations.yaml", "conversations_new.yaml"])
+def test_the_test_conversations_are_complete(file: str) -> None:
+    conversations = yaml.safe_load((FIXTURES / file).read_text())
+    assert len(conversations) == 10
+    for conversation in conversations:
         assert conversation["turns"][0]["alone"] and len(conversation["turns"]) >= 3
         for turn in conversation["turns"]:
             assert ("document" in turn) == bool(turn.get("facts"))
@@ -271,6 +271,7 @@ def test_a_test_conversation_is_held_and_marked() -> None:
         read = ["d#0001"]
         return {"question_id": question["question_id"], "refused": refused, "answer": "50"} | {
             "read": read,
+            "sources": [{"key": "d#0001"}],
             "usd": 0.0,
         }
 
@@ -285,7 +286,8 @@ def test_a_test_conversation_is_held_and_marked() -> None:
     )
     assert asked[1:] == [("And the limit there?", "And there?"), ("What is the lunch?", None)]
     total = summary(rows)
-    assert total["correct"] == [2, 3] and total["correct_follow_ups"] == [0, 1]
+    assert total["correct"] == total["correct_from_the_right_document"] == [2, 3]
+    assert total["correct_follow_ups"] == [0, 1]
     assert total["follow_ups_rewritten"] == [1, 1] and total["standalone_left_as_typed"] == [1, 1]
     assert total["document_found_as_typed"] == [0, 1]
     assert total["document_found_as_searched"] == [1, 1]

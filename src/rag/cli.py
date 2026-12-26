@@ -29,6 +29,7 @@ COSTS = Path("docs/COSTS.md")
 LOGIN = Path(".streamlit/secrets.toml")
 CHAT = Path("src/rag/chat/app.py")
 CONVERSATIONS = Path("tests/fixtures/conversations.yaml")
+NEW_CONVERSATIONS = Path("tests/fixtures/conversations_new.yaml")
 CHAT_LOG = Path("data/logs/chat.jsonl")
 CHAT_SESSION = Decimal("0.50")
 """The most one local chat session may cost."""
@@ -559,7 +560,11 @@ def answer_questions(
 
 
 @paid.command("follow-ups")
-def follow_ups(approve_usd: Approval = None, name: RunName = "follow-ups") -> None:
+def follow_ups(
+    approve_usd: Approval = None,
+    name: RunName = "follow-ups",
+    new: Annotated[bool, typer.Option(help="Hold the second set of conversations.")] = False,
+) -> None:
     """Hold the test conversations and mark the answers."""
     from rag.answer.followup import LONGEST_ANSWER, TURNS
     from rag.evals.answer_run import AT_ONCE, answer_one, likely_answer_cost, save
@@ -575,7 +580,7 @@ def follow_ups(approve_usd: Approval = None, name: RunName = "follow-ups") -> No
     settings, session, index, scope, _, store = _search_setup(STARTER)
     prices = load_prices(CONFIG / "prices.yaml")
     price, embedding = prices[settings["models"]["answer"]], settings["models"]["embedding"]
-    conversations = yaml.safe_load(CONVERSATIONS.read_text())
+    conversations = yaml.safe_load((NEW_CONVERSATIONS if new else CONVERSATIONS).read_text())
     turns = [turn for conversation in conversations for turn in conversation["turns"]]
     place = settings["search"]
     everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])

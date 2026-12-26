@@ -58,10 +58,18 @@ def hold(
             }
         else:
             correct, finds = row["refused"] is not None, {}
+        cited = {source["key"].rpartition("#")[0] for source in row["sources"]}
+        proven = correct and (right is None or right in cited)
         rows.append(
             row
             | finds
-            | {"typed": typed, "searched": searched, "alone": turn["alone"], "correct": correct}
+            | {
+                "typed": typed,
+                "searched": searched,
+                "alone": turn["alone"],
+                "correct": correct,
+                "proven": proven,
+            }
             | {"usd": row["usd"] + float(meter.cost)}
         )
         if "error" not in row:
@@ -81,7 +89,9 @@ def summary(rows: Sequence[Row]) -> dict[str, Any]:
         "turns": len(rows),
         "errors": sum("error" in row for row in rows),
         "correct": count(rows, "correct"),
+        "correct_from_the_right_document": count(rows, "proven"),
         "correct_follow_ups": count(dependent, "correct"),
+        "follow_ups_from_the_right_document": count(dependent, "proven"),
         "follow_ups_rewritten": [
             sum(row["searched"] != row["typed"] for row in dependent),
             len(dependent),
