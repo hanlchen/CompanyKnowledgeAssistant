@@ -191,3 +191,6 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-25 | Judge faithfulness against the chunks a statement cites, not everything that was read | Stricter, and it tests the citations themselves. Also much cheaper |
 | 2026-12-25 | Keep 24 chunks, not 12 | 10 of 20 correct instead of 8, and 1 wrong refusal instead of 4 |
 | 2026-12-25 | Read up to 6 chunks of each of the 5 best documents, then the best chunk of others, 24 in all | Han approved. In 8 of 10 failures the right document was found but a passage with the answer wasn't read. It raised correct answers from 10 to 15 of 20 at the same cost |
+| 2026-12-25 | Targets on the 100 development questions: at least 80% correct, and at most 10% confidently wrong (answered, but not correct) | Han approved. A confident wrong answer is worse than a refusal. The targets are not lowered if missed |
+| 2026-12-25 | In Stage 7 a separate Claude agent marks 20 of the 80 new answers. Han looks at disagreements | Han approved, as in Stage 5 |
+| 2026-12-25 | A run's spending limit is about twice its expected cost, not its theoretical worst case. Every call still sets aside its worst case first | The old limit for the final 400 questions was higher than the money left. A run that reaches its limit stops and reports what is missing |

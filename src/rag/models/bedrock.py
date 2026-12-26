@@ -33,6 +33,15 @@ def most_tokens(text: str) -> int:
     return len(text.encode()) + TEMPLATE_TOKENS
 
 
+def likely_tokens(text: str) -> int:
+    """About twice the real number: our documents and prompts have at least 3.6 bytes a token.
+
+    For the limit of a whole run. Each call still sets aside `most_tokens`, so a run can stop early
+    but never pass its limit.
+    """
+    return len(text.encode()) // 2 + TEMPLATE_TOKENS
+
+
 def _spend[T](
     allowance: Allowance,
     price: Price,

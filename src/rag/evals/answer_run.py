@@ -17,13 +17,13 @@ from rag.answer.format import Answer
 from rag.answer.graph import CALLS, Result, build
 from rag.answer.prompt import MAX_OUTPUT, SYSTEM, write_prompt
 from rag.evals import judge
-from rag.models.bedrock import most_tokens
+from rag.models.bedrock import likely_tokens, most_tokens
 from rag.models.interface import ChatModel, ModelUnavailableError
 from rag.models.meter import Meter
-from rag.models.spending import Price, round_up
+from rag.models.spending import Price, SpendingError, round_up
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit, SearchIndex
-from rag.search.rerank import most_cost, usable
+from rag.search.rerank import best_of_each, most_cost, usable
 
 AT_ONCE = 4
 Row = dict[str, Any]
@@ -56,7 +56,7 @@ def answer_one(
     row: Row = {"question_id": question["question_id"]}
     try:
         state = graph.invoke({"question": question["question"]})
-    except ModelUnavailableError as error:
+    except (ModelUnavailableError, SpendingError) as error:
         row["error"] = str(error)
         state = {}
     result: Result = state.get("result", Result())
@@ -86,6 +86,16 @@ def answer_all(questions: Sequence[Mapping[str, Any]], one: Callable[[Any], Row]
         return list(pool.map(one, questions))
 
 
+def likely_answer_cost(
+    question: str, hits: Sequence[SearchHit], longest_chunk: Chunk, limit: int, price: Price
+) -> Decimal:
+    """The limit for one question in a run: about twice what it really costs."""
+    shown = SYSTEM + write_prompt(question, [longest_chunk] * limit)
+    shown += json.dumps(Answer.model_json_schema())
+    ranked = "".join(hit.chunk.text for hit in best_of_each(hits))
+    return price.cost(likely_tokens(shown) + likely_tokens(ranked), MAX_OUTPUT)
+
+
 def _prompts(
     question: Mapping[str, Any], row: Row, texts: Mapping[str, str]
 ) -> tuple[str, list[str], str | None]:
@@ -99,21 +109,19 @@ def _prompts(
     )
 
 
-def most_judge_cost(
+def likely_judge_cost(
     questions: Sequence[Mapping[str, Any]],
     rows: Sequence[Row],
     texts: Mapping[str, str],
     price: Price,
 ) -> Decimal:
+    """About twice what it really costs. A verdict is about 15 tokens long, and a reason 50."""
     total = Decimal(0)
     for question, row in zip(questions, rows, strict=True):
         correct, facts, faithful = _prompts(question, row, texts)
-        # 1,000 covers the short system prompt and the longest output format.
-        for prompt in [correct, *facts]:
-            total += price.cost(most_tokens(prompt) + 1000, judge.MAX_OUTPUT)
-        if faithful is not None:
-            total += price.cost(most_tokens(faithful) + 1000, judge.MAX_OUTPUT_CLAIMS)
-    return round_up(total * judge.ATTEMPTS)
+        for prompt in [correct, *facts, *([faithful] if faithful else [])]:
+            total += price.cost(likely_tokens(prompt), 100)
+    return round_up(total)
 
 
 def score_one(
@@ -160,8 +168,18 @@ def summary(
     others = [r for r, kind in zip(rows, kinds, strict=True) if kind != "info_not_found"]
     claims = [value for score in scores for value in score["supported"] or []]
     total = [row["seconds"]["total"] for row in rows]
+    wrong = [
+        score["correct"] is False and not row["refused"] and "error" not in row
+        for score, row in zip(scores, rows, strict=True)
+    ]
+    by_type: dict[str, list[int]] = {}
+    for score, kind in zip(scores, kinds, strict=True):
+        right, count = by_type.get(kind, [0, 0])
+        by_type[kind] = [right + bool(score["correct"]), count + 1]
     return {
         "questions": len(rows),
+        "all_correct": _average([s["correct"] for s in scores]),
+        "confidently_wrong": _average(wrong),
         "headline": _average([s["score"] for s in main]),
         "headline_with_high_level": _average([s["score"] for s in scores]),
         "correct": _average([s["correct"] for s in main]),
@@ -172,6 +190,7 @@ def summary(
         "extra_documents": _average([s["extra_documents"] for s in scores]),
         "not_found_refused": [sum(bool(r["refused"]) for r in missing), len(missing)],
         "wrong_refusals": [sum(bool(r["refused"]) for r in others), len(others)],
+        "correct_by_type": by_type,
         "errors": sum("error" in row for row in rows),
         "not_judged": sum(not score["judged"] for score in scores),
         "seconds": {

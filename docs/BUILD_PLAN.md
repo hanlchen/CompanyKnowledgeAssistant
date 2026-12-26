@@ -221,13 +221,14 @@ A design stage, then ten build stages. Each ends with a pull request. **The agen
 
 **Automated checks**
 - The final setup beats BM25 on the headline score. One of the four runs of 100 is the judged BM25 baseline.
+- On the 100 questions: at least 80% correct, and at most 10% confidently wrong.
 - "Not found" questions: at least 3 of 4 refused. Wrong refusals are reported.
 - After a delete or an access change plus a re-sync, the document can't be found by a user who lost it.
 - Access tests still show zero leaks, including across follow-ups.
 
 **Han verifies**
 - [ ] Approve each paid run.
-- [ ] Mark 20 answers from the 80 new questions, including at least 10 the judge failed. Report judge agreement over all 40 marked answers (the first 20 were marked by a Claude agent).
+- [ ] A separate Claude agent marks 20 answers from the 80 new questions, including at least 10 the judge failed. Look at every disagreement. Report judge agreement over all 40 marked answers.
 - [ ] Hold two conversations of 4 or more turns.
 - [ ] Agree that scores have levelled off and freeze the setup.
 

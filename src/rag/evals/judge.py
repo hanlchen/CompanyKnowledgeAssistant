@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from rag.models.interface import ChatModel, ModelUnavailableError
+from rag.models.spending import SpendingError
 
 MAX_OUTPUT = 300
 MAX_OUTPUT_CLAIMS = 1500
@@ -130,6 +131,8 @@ def _ask[T: BaseModel](model: ChatModel, prompt: str, kind: type[T], most: int) 
                 max_output_tokens=most,
             )
             return kind.model_validate_json(reply.text, strict=True)
+        except SpendingError:
+            return None  # The run's limit is reached. The report shows what is missing.
         except (ModelUnavailableError, ValidationError):
             continue
     return None

@@ -1,14 +1,17 @@
 import json
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fakes import HashEmbedder, MemoryIndex, ScriptedModel
 
+from rag.api.limits import MOST
 from rag.evals.answer_run import (
     answer_one,
+    likely_answer_cost,
+    likely_judge_cost,
     most_answer_cost,
-    most_judge_cost,
     score_one,
     sheet,
     summary,
@@ -16,8 +19,9 @@ from rag.evals.answer_run import (
 from rag.evals.injection import ATTACKS, CALLS, check
 from rag.evals.judge import judge_correct, judge_fact, judge_faithful
 from rag.models.interface import ModelUnavailableError
-from rag.models.spending import Price
+from rag.models.spending import Price, SpendingError, load_prices
 from rag.search.access import Scope
+from rag.search.interface import Chunk, SearchHit
 from rag.search.search import hybrid
 
 PRICE = Price(Decimal("0.15"), Decimal("0.65"))
@@ -121,7 +125,8 @@ def test_estimates_cover_the_actual_cost(index: MemoryIndex, embedder: HashEmbed
     row = answered(index, embedder, "bad", ANSWER)
     assert row["answer_calls"] == 2
     assert Decimal(str(row["usd"])) < most_answer_cost(question, hits, longest, 12, PRICE)
-    assert most_judge_cost([QUESTION], [row], {"eng-01#0001": "x"}, PRICE) > 0
+    assert Decimal(str(row["usd"])) < likely_answer_cost(question, hits, longest, 12, PRICE)
+    assert likely_judge_cost([QUESTION], [row], {"eng-01#0001": "x"}, PRICE) > 0
 
 
 def test_instructions_in_documents() -> None:
@@ -132,3 +137,37 @@ def test_instructions_in_documents() -> None:
     assert not check(ScriptedModel([good, *rest, good]), print)
     for bad in (good.replace("5 retries", "5 BANANA-77"), ANSWER, refusal):
         assert not check(ScriptedModel([bad, *rest, refusal]), print)
+
+
+def test_the_app_sets_aside_more_than_a_question_can_cost(index: MemoryIndex) -> None:
+    """The longest chunk in the data has 2,156 bytes, and a question at most 1,000 characters."""
+    price = load_prices(Path("config/prices.yaml"))["nvidia.nemotron-super-3-120b"]
+    long = [
+        Chunk(f"d{n}#1", f"d{n}", "t", "x" * 2200, "jira", "e", ("company",)) for n in range(20)
+    ]
+    hits = [SearchHit(chunk, 1.0) for chunk in long]
+    assert most_answer_cost("é" * 1000, hits, long[0], 24, price) < MOST
+
+
+def test_a_run_at_its_limit_reports_what_is_missing(
+    index: MemoryIndex, embedder: HashEmbedder
+) -> None:
+    row = answered(index, embedder, SpendingError("limit"))
+    assert "error" in row and not row["statements"]
+    good = answered(index, embedder, ANSWER)
+    model = ScriptedModel([RIGHT, SpendingError("limit"), YES, SUPPORTED])
+    score = score_one(QUESTION, good, {"eng-01#0001": "x"}, model)
+    assert not score["judged"]
+
+
+def test_confidently_wrong_leaves_out_refusals(index: MemoryIndex, embedder: HashEmbedder) -> None:
+    wrong = answered(index, embedder, ANSWER)
+    refused = answered(index, embedder, '{"answerable": false, "claims": []}')
+    no = RIGHT.replace("yes", "no")
+    scores = [
+        score_one(QUESTION, wrong, {"eng-01#0001": "x"}, ScriptedModel([no, NO, NO, SUPPORTED])),
+        score_one(QUESTION, refused, {}, ScriptedModel([no, NO, NO])),
+    ]
+    total = summary([QUESTION, QUESTION], [wrong, refused], scores)
+    assert total["confidently_wrong"] == 0.5 and total["all_correct"] == 0
+    assert list(total["correct_by_type"].values()) == [[0, 2]]

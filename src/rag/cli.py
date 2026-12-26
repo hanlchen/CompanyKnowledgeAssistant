@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import typer
 import yaml
@@ -405,19 +405,25 @@ def _answer_model(
     )
 
 
-Chunks = Annotated[int, typer.Option(min=1, max=40, help="Chunks the answer model reads.")]
+QuestionSet = Annotated[
+    Literal["starter", "dev"], typer.Option("--questions", help="20 starter or 100 development.")
+]
+RunName = Annotated[str, typer.Option(help="Name of the result files in results/answers.")]
+SETS = {"starter": STARTER, "dev": DEVELOPMENT}
 
 
 @paid.command("answer")
-def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
-    """Answer the 20 starter questions, and write a sheet to mark. Gives no scores."""
-    from rag.evals.answer_run import answer_all, answer_one, most_answer_cost, save, sheet
+def answer_questions(
+    approve_usd: Approval = None, questions_from: QuestionSet = "dev", name: RunName = "dev"
+) -> None:
+    """Answer a set of questions, and write a sheet to mark. Gives no scores."""
+    from rag.evals.answer_run import answer_all, answer_one, likely_answer_cost, save, sheet
     from rag.evals.chunk_test import checked_chunks, commit
     from rag.models.spending import round_up
     from rag.search.rerank import TIMEOUT
-    from rag.search.search import hybrid
+    from rag.search.search import KEPT, hybrid
 
-    settings, session, index, scope, questions, store = _search_setup(STARTER)
+    settings, session, index, scope, questions, store = _search_setup(SETS[questions_from])
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
     place = settings["search"]
     everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
@@ -426,14 +432,14 @@ def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
     for question in questions:
         text = question["question"]
         hits = hybrid(index, scope, text, store.get(text))
-        total += most_answer_cost(text, hits, longest, chunks, price)
+        total += likely_answer_cost(text, hits, longest, KEPT, price)
 
     def job(allowance: Allowance) -> bool:
         reranker = _answer_model(settings, session, allowance, TIMEOUT)
         model = _answer_model(settings, session, allowance, 20)
 
         def one(question: dict[str, Any]) -> dict[str, Any]:
-            return answer_one(question, index, scope, store.get, reranker, model, price, chunks)
+            return answer_one(question, index, scope, store.get, reranker, model, price, KEPT)
 
         rows = answer_all(questions, one)
         setup = {
@@ -441,33 +447,34 @@ def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
             "documents": len(_documents(False)),
             "index": settings["search"]["index"],
             "models": settings["models"],
-            "chunks": chunks,
+            "chunks": KEPT,
+            "questions": questions_from,
         }
-        save(ANSWERS / f"starter-{chunks}.json", {"setup": setup, "answers": rows})
-        save(ANSWERS / f"starter-{chunks}.md", sheet(questions, rows))
+        save(ANSWERS / f"{name}.json", {"setup": setup, "answers": rows})
+        save(ANSWERS / f"{name}.md", sheet(questions, rows))
         failed = sum("error" in row for row in rows)
-        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/starter-{chunks}.md.")
+        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/{name}.md.")
         return failed == 0
 
-    what = f"Answer the 20 starter questions, {chunks} chunks"
+    what = f"Answer {len(questions)} questions: {name}"
     _run_paid(what, round_up(total), approve_usd, job)
 
 
 @paid.command("judge")
-def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
-    """Score saved answers. Run it only after Han has marked them."""
+def judge_answers(approve_usd: Approval = None, name: RunName = "dev") -> None:
+    """Score saved answers."""
     import boto3
 
-    from rag.evals.answer_run import AT_ONCE, most_judge_cost, save, score_one, sheet, summary
+    from rag.evals.answer_run import AT_ONCE, likely_judge_cost, save, score_one, sheet, summary
     from rag.evals.chunk_test import checked_chunks
     from rag.evals.search_run import read_questions
     from rag.models.bedrock import BedrockChatModel, bedrock_client
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    name, place = settings["models"]["judge"], settings["search"]
-    price = load_prices(CONFIG / "prices.yaml")[name]
-    questions = read_questions(STARTER)
-    saved = json.loads((ANSWERS / f"starter-{chunks}.json").read_text())
+    judge, place = settings["models"]["judge"], settings["search"]
+    price = load_prices(CONFIG / "prices.yaml")[judge]
+    saved = json.loads((ANSWERS / f"{name}.json").read_text())
+    questions = read_questions(SETS[saved["setup"].get("questions", "starter")])
     rows = saved["answers"]
     wanted = {source["key"].rpartition("#")[0] for row in rows for source in row["sources"]}
     cited = [document for document in _documents(False) if document.doc_id in wanted]
@@ -481,20 +488,20 @@ def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
 
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
         client = bedrock_client(session, 60)
-        model = BedrockChatModel(name, client=client, price=price, allowance=allowance)
+        model = BedrockChatModel(judge, client=client, price=price, allowance=allowance)
         with ThreadPoolExecutor(AT_ONCE) as pool:
             scores = list(
                 pool.map(lambda p: score_one(*p, texts, model), zip(questions, rows, strict=True))
             )
         result = summary(questions, rows, scores)
         content = {"setup": saved["setup"], "all": result, "scores": scores}
-        save(ANSWERS / f"starter-{chunks}-scores.json", content)
-        save(ANSWERS / f"starter-{chunks}-scored.md", sheet(questions, rows, scores))
+        save(ANSWERS / f"{name}-scores.json", content)
+        save(ANSWERS / f"{name}-scored.md", sheet(questions, rows, scores))
         typer.echo(json.dumps(result, indent=1))
         return result["not_judged"] == 0
 
-    what = f"Judge the 20 starter answers, {chunks} chunks"
-    _run_paid(what, most_judge_cost(questions, rows, texts, price), approve_usd, job)
+    what = f"Judge {len(rows)} answers: {name}"
+    _run_paid(what, likely_judge_cost(questions, rows, texts, price), approve_usd, job)
 
 
 @paid.command("injection")

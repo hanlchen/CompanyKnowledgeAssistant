@@ -571,7 +571,7 @@ Evaluation runs the same graph as the app, with both roles' groups and the `eval
 - **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt and checks each statement against the chunks it cites.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
 - **Final 400:** search metrics for BM25, vector and hybrid. Answers and judging for the frozen setup only.
-- **Judge check:** in Stage 5, a separate Claude agent marked 20 answers without seeing the judge's scores. Han marks 20 in Stage 7.
+- **Judge check:** in Stage 5, a separate Claude agent marked 20 answers without seeing the judge's scores. Another marks 20 in Stage 7. Han looks at disagreements.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
 - **Speed targets:** median under 6 seconds, p95 under 15. Stage 5 measured 2.4 and 3.3 on the laptop.
 
