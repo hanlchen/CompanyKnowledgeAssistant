@@ -8,7 +8,7 @@
 | 2 AWS base and spending guard | Approved | [#4](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/4) | 2026-12-23 |
 | 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
 | 4 Hybrid search and reranking | Approved | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | 2026-12-25 |
-| 5 Answers and evaluation (20 questions) | Waiting for Han | | |
+| 5 Answers and evaluation (20 questions) | Waiting for Han | [#7](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/7) | |
 | 6 Access, API and chat | Not started | | |
 | 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
 | 8 AWS app stack and rehearsal | Not started | | |
