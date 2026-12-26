@@ -34,7 +34,7 @@ uv run rag paid chat --approve-usd 0.50
 
 ## How well it works
 
-On 400 questions held back until the end, marked by a different AI model:
+On 400 held-back questions, marked by a different AI model:
 
 | | Result |
 |---|---|
