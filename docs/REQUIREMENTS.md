@@ -198,3 +198,5 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-26 | JSON logs with a trace ID, step times, retries and cost. Thumbs up and down for each answer. `rag stats` shows them with warnings. A CloudWatch dashboard and alarms come in Stage 8 | Han's request. Plain text logs missed the requirement above |
 | 2026-12-26 | Cache answers to repeated questions for a day, keyed by everything the model reads | Han's request. A changed document can never give an old answer, and nothing has to be cleared by hand |
 | 2026-12-26 | One API server handles 30 questions at once, and the per-minute limit is in the database. In Stage 8 the API scales from 1 to 2 tasks, with users kept on one chat task | Han approved. Needed for about 200 users |
+| 2026-12-26 | Free work in the approved plan goes on without asking. Paid runs are grouped into one list with a total limit. Han still runs Terraform and merges each stage | Han agreed, to finish faster |
+| 2026-12-26 | Follow-up tests are marked by code, on exact names and numbers, not by the judge | Free, and it can't be too kind |

@@ -134,7 +134,7 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 **DynamoDB** (one table, pay per request)
 | Item | Key | Holds | Deleted after |
 |---|---|---|---|
-| Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question, search question, answer, tokens, cost, and the key and content hash of every chunk the model saw | 7 days |
+| Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question as typed, question as searched, answer, and the key and content hash of every chunk the model saw. Cost is in the Answer item | 7 days |
 | Answer | `USER#<sub>` / `ANSWER#<trace ID>` | Refusal reason, cited chunk keys, cost, seconds and the rating. No text | 7 days |
 | Cached reply | `CACHE#<fingerprint of the whole prompt>` / `REPLY` | The model's reply | 1 day |
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
@@ -145,7 +145,7 @@ Daily limits use conditional writes, so two requests can't both take the last sl
 **Cache:** a repeated question skips Nemotron if it would read exactly the same text. The key covers the question, every passage, the rules and the model. Search and both access checks still run each time. So after any change to a document that was read, to its access, or to what the search finds, the old reply is no longer found. Refusals and broken replies aren't cached, and test runs don't use the cache. Only the same wording counts as the same question: matching similar questions could give the answer to a different one.
 
 ### Re-sync
-Re-sync compares the new files with the manifest, in this order:
+Re-sync compares `data/documents.jsonl` with what the index really holds, in this order. `rag sync` does step 1 and the delete of step 2, free. `rag paid sync` does the rest:
 
 | Step | Change | Action |
 |---|---|---|
@@ -157,7 +157,8 @@ Re-sync compares the new files with the manifest, in this order:
 
 - A document's manifest entry is updated only after its last write. After a crash, the next run repeats that document. The worst case is a missing document, never one with old access.
 - Every run ends by listing all keys and groups in the index and comparing them with the manifest. This finds leftovers even if the manifest was lost.
-- Only steps 3 and 5 cost model money, so they need `rag paid`. Removals never wait for it.
+- Anything that writes to the index needs `rag paid`. Removals never wait for it.
+- `rag sync` refuses to remove over 10% of the documents without `--many`, because a broken file looks like that.
 
 ## 4. API
 On AWS the API is reachable only from the chat task, through the private load balancer. On the laptop it is `localhost:8000`. Every call except health needs `Authorization: Bearer <Cognito ID token>`.
@@ -186,12 +187,14 @@ A refusal has `answerable: false`, no sources, and always the same text: "I coul
 |---|---|---|
 | 401 | Token missing, forged or expired | `{"error": "sign_in_required", "trace_id": "…"}` |
 | 403 | Valid token without exactly one known role | `{"error": "no_access", …}` |
-| 404 | Conversation missing or someone else's | `{"error": "not_found", …}` |
+| 404 | Conversation missing, expired or someone else's, also in `POST /chat` | `{"error": "not_found", …}` |
 | 422 | Question empty or over 1,000 characters, or unknown fields such as `role` | `{"error": "invalid_request", …}` |
 | 429 | Over 10 a minute, 100 a day, or the app's daily budget | `{"error": "limit_reached", …}` |
 | 503 | Search or model unavailable after retries | `{"error": "try_again", …}` |
 
 A claim with `conflict: true` tells the reader that documents disagree. It needs citations like any other claim.
+
+If a new conversation can't be saved, the answer is still given, with `conversation_id: null`.
 
 Answers are not streamed, because citations must be checked before anything is shown. The chat shows a progress message instead.
 
@@ -504,6 +507,8 @@ A sample suggests about 1,200 tokens per document on average, so expect 65,000-8
 3. **Standalone:** searched exactly as typed.
 4. **Rewritten:** code checks that every ID, number and quoted name in the rewrite appears in the question or the earlier turns. If not, the rewrite is dropped and the question is searched as typed.
 5. The answering model sees both versions.
+
+If the rewrite fails, takes over 5 seconds or is too long, the question is also searched as typed. A rewritten question depends on the chunks behind the turns it used, so those are saved with the new turn too.
 
 The rewrite call never sees documents. Search text over [1,024 characters](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md) is cut at a word; the embedding uses the full text.
 

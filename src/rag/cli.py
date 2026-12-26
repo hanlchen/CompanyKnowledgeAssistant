@@ -28,6 +28,7 @@ CONFIG = Path("config")
 COSTS = Path("docs/COSTS.md")
 LOGIN = Path(".streamlit/secrets.toml")
 CHAT = Path("src/rag/chat/app.py")
+CONVERSATIONS = Path("tests/fixtures/conversations.yaml")
 CHAT_LOG = Path("data/logs/chat.jsonl")
 CHAT_SESSION = Decimal("0.50")
 """The most one local chat session may cost."""
@@ -555,6 +556,70 @@ def answer_questions(
 
     what = f"Answer {len(questions)} questions: {name}"
     _run_paid(what, round_up(total), approve_usd, job)
+
+
+@paid.command("follow-ups")
+def follow_ups(approve_usd: Approval = None, name: RunName = "follow-ups") -> None:
+    """Hold the test conversations and mark the answers."""
+    from rag.answer.followup import LONGEST_ANSWER, TURNS
+    from rag.evals.answer_run import AT_ONCE, answer_one, likely_answer_cost, save
+    from rag.evals.chunk_test import checked_chunks, commit
+    from rag.evals.follow_ups import hold, summary
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+    from rag.models.spending import round_up
+    from rag.search.interface import SearchHit
+    from rag.search.rerank import TIMEOUT
+    from rag.search.search import DOCUMENTS as RANKED
+    from rag.search.search import KEPT, hybrid
+
+    settings, session, index, scope, _, store = _search_setup(STARTER)
+    prices = load_prices(CONFIG / "prices.yaml")
+    price, embedding = prices[settings["models"]["answer"]], settings["models"]["embedding"]
+    conversations = yaml.safe_load(CONVERSATIONS.read_text())
+    turns = [turn for conversation in conversations for turn in conversation["turns"]]
+    place = settings["search"]
+    everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    longest = max(everything, key=lambda chunk: len(chunk.text.encode()))
+    ranked = [SearchHit(chunk, 0) for chunk in everything if chunk.key.endswith("#0001")][:RANKED]
+    # The rewrite sees at most this many characters of earlier turns.
+    earlier = "x" * TURNS * LONGEST_ANSWER
+    total = sum(
+        (likely_answer_cost(turn["ask"] + earlier, ranked, longest, KEPT, price) for turn in turns),
+        Decimal(0),
+    )
+
+    def job(allowance: Allowance) -> bool:
+        from concurrent.futures import ThreadPoolExecutor
+
+        client = bedrock_client(session, 30)
+        titan = TitanEmbedder(
+            embedding, client=client, price=prices[embedding], allowance=allowance
+        )
+
+        def embed(text: str) -> Any:  # noqa: ANN401
+            if store.missing([text]):
+                store.save(text, titan.embed(text))
+            return store.get(text)
+
+        def found(text: str) -> list[str]:
+            return [hit.chunk.doc_id for hit in hybrid(index, scope, text, embed(text))]
+
+        reranker = _answer_model(settings, session, allowance, TIMEOUT)
+        model = _answer_model(settings, session, allowance, 20)
+
+        def answer(question: dict[str, Any]) -> dict[str, Any]:
+            return answer_one(question, index, scope, embed, reranker, model, price, KEPT)
+
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            held = pool.map(lambda c: hold(c, answer, reranker, price, found), conversations)
+            rows = [row for conversation in held for row in conversation]
+        result = summary(rows)
+        setup = {"commit": commit(), "models": settings["models"], "chunks": KEPT}
+        save(ANSWERS / f"{name}.json", {"setup": setup, "all": result, "answers": rows})
+        typer.echo(json.dumps(result, indent=1))
+        return result["errors"] == 0
+
+    _run_paid(f"Hold {len(conversations)} conversations: {name}", round_up(total), approve_usd, job)
 
 
 @paid.command("judge")

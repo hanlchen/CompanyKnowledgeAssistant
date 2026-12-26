@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from fakes import (
     EverythingModel,
     HashEmbedder,
@@ -22,6 +23,7 @@ from fastapi.testclient import TestClient
 
 from rag.answer.followup import TURNS, Turn, rewrite
 from rag.api.app import GONE, Services, create_app
+from rag.evals.follow_ups import has_facts, hold, summary
 from rag.models.interface import ModelReply, ModelUnavailableError
 from rag.models.spending import Price
 from rag.search.access import load_users
@@ -210,3 +212,68 @@ def test_the_app_works_without_its_history(chats: Chats) -> None:
     chats.documents(SECRET, RULE)
     answer = chats.ask("sales", "What is the Bluebird price?")
     assert answer.status_code == 200 and answer.json()["conversation_id"] is None
+
+
+CONVERSATIONS = yaml.safe_load(
+    (Path(__file__).parents[1] / "fixtures" / "conversations.yaml").read_text()
+)
+
+
+def test_the_test_conversations_are_complete() -> None:
+    assert len(CONVERSATIONS) == 10
+    for conversation in CONVERSATIONS:
+        assert conversation["turns"][0]["alone"] and len(conversation["turns"]) >= 3
+        for turn in conversation["turns"]:
+            assert ("document" in turn) == bool(turn.get("facts"))
+
+
+@pytest.mark.parametrize(
+    ("answer", "facts", "right"),
+    [
+        ("The limit is 50 MiB.", [["50MiB", "50 MiB"]], True),
+        ("The limit is 150 MiB.", [["50 MiB"]], False),
+        ("Version 0.8.3 for Go", [["0.8.3"]], True),
+        ("Version 10.8.3", [["0.8.3"]], False),
+        ("It costs $5 per million.", [["$5"]], True),
+        ("It costs $5.50.", [["$5"]], False),
+        ("Between 12 and 24 months", [["12"], ["24"]], True),
+        ("12 months", [["12"], ["24"]], False),
+    ],
+)
+def test_facts_are_matched_as_whole_words(answer: str, facts: Any, right: bool) -> None:  # noqa: ANN401
+    assert has_facts(answer, facts) is right
+
+
+def test_a_test_conversation_is_held_and_marked() -> None:
+    turns = [
+        {"ask": "What is the limit?", "alone": True, "document": "d", "facts": [["50"]]},
+        {"ask": "And there?", "alone": False, "document": "d", "facts": [["7"]]},
+        {"ask": "What is the lunch?", "alone": True},
+    ]
+    asked: list[Any] = []
+
+    def answer(question: dict[str, Any]) -> dict[str, Any]:
+        asked.append((question["question"], question["typed"]))
+        refused = "nothing found" if "lunch" in question["question"] else None
+        read = ["d#0001"]
+        return {"question_id": question["question_id"], "refused": refused, "answer": "50"} | {
+            "read": read,
+            "usd": 0.0,
+        }
+
+    model = ScriptedModel([reply("And the limit there?"), reply("x", standalone=True)])
+    price = Price(Decimal(1), Decimal(1))
+    rows = hold(
+        {"name": "n", "turns": turns},
+        answer,
+        model,
+        price,
+        lambda text: ["d"] if "limit" in text else [],
+    )
+    assert asked[1:] == [("And the limit there?", "And there?"), ("What is the lunch?", None)]
+    total = summary(rows)
+    assert total["correct"] == [2, 3] and total["correct_follow_ups"] == [0, 1]
+    assert total["follow_ups_rewritten"] == [1, 1] and total["standalone_left_as_typed"] == [1, 1]
+    assert total["document_found_as_typed"] == [0, 1]
+    assert total["document_found_as_searched"] == [1, 1]
+    assert total["usd"] > 0
