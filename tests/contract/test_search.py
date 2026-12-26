@@ -1,11 +1,23 @@
 """How S3 Vectors really behaves, with five made-up items that are deleted afterwards."""
 
 from collections.abc import Iterator
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import boto3
 import pytest
 from botocore.exceptions import ClientError
+from fakes import HashEmbedder
+
+from rag.index.embed import VectorStore
+from rag.index.load import Manifest, listed, load
+from rag.index.sync import compare, remove
+from rag.models.spending import Allowance
+from rag.search.access import Scope
+from rag.search.interface import Chunk
+from rag.search.s3_vectors import S3VectorsIndex
 
 INDEX = {"vectorBucketName": "rag-vectors", "indexName": "contract-test"}
 ITEMS = {
@@ -121,3 +133,49 @@ def test_ids_are_found_by_keyword(client: Any) -> None:  # noqa: ANN401
 
 def test_word_forms_match(client: Any) -> None:  # noqa: ANN401
     assert search(client, "text", any_of("engineering"), "run") == ["engineering"]
+
+
+def test_after_a_re_sync_a_user_who_lost_a_document_cannot_find_it(
+    client: Any,  # noqa: ANN401
+    tmp_path: Path,
+) -> None:
+    bucket, name = INDEX["vectorBucketName"], INDEX["indexName"]
+    others = {key for key in listed(client, bucket, name)}
+    embedder = HashEmbedder(1024)
+    store, manifest = VectorStore(tmp_path / "v.sqlite"), Manifest(tmp_path / "m.sqlite", name)
+    scopes = {g: Scope(frozenset({g})) for g in ("sales", "engineering")}
+    first = [
+        Chunk(f"sync-{n}#0001", f"sync-{n}", "t", f"t\nzebra {n}", "slack", "c", ("sales",))
+        for n in range(3)
+    ]
+    second = [replace(first[0], allowed_groups=("engineering",)), first[1]]
+
+    def step(chunks: list[Chunk]) -> dict[str, set[str]]:
+        found = {k: v for k, v in listed(client, bucket, name).items() if k not in others}
+        changes = compare(chunks, found)
+        remove(changes.lost, manifest, client, bucket, name)
+        for chunk in chunks:
+            store.save(chunk.text, embedder.embed(chunk.text))
+        allowance, price = Allowance(Decimal("0.01")), Decimal("0.20")
+        parts = (store, manifest, client, bucket, name, allowance, price, lambda _: None)
+        load(chunks, *parts)
+        index = S3VectorsIndex(client, bucket, name)
+        vector = embedder.embed("zebra")
+        return {
+            group: {
+                hit.chunk.doc_id
+                for hits in (
+                    index.query(where=scope.filter(documents), text="zebra"),
+                    index.query(where=scope.filter(documents), vector=vector),
+                )
+                for hit in hits
+            }
+            for group, scope in scopes.items()
+        }
+
+    documents = [chunk.doc_id for chunk in first]
+    try:
+        assert step(first) == {"sales": {"sync-0", "sync-1", "sync-2"}, "engineering": set()}
+        assert step(second) == {"sales": {"sync-1"}, "engineering": {"sync-0"}}
+    finally:
+        client.delete_vectors(**INDEX, keys=[chunk.key for chunk in first])

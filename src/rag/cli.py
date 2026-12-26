@@ -66,6 +66,47 @@ def stats() -> None:
     typer.echo(show(summary(read_log(CHAT_LOG.read_text().splitlines()))))
 
 
+def _index_setup() -> tuple[Any, ...]:
+    """The chunks of today, the AWS session and what the index holds now."""
+    import boto3
+
+    from rag.evals.chunk_test import checked_chunks
+    from rag.index.load import Manifest, listed
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    place = settings["search"]
+    chunks = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+    client = session.client("s3vectors")
+    found = listed(client, place["bucket"], place["index"])
+    manifest = Manifest(MANIFEST, place["index"])
+    manifest.forget(sorted(manifest.keys() - found.keys()))
+    return settings, chunks, session, client, found, manifest
+
+
+Many = Annotated[bool, typer.Option(help="Allow removing over 10% of the documents.")]
+
+
+@app.command()
+def sync(many: Many = False) -> None:
+    """Remove documents that are gone or that somebody lost access to. Free."""
+    from rag.index.sync import TooManyError, check_size, compare, document_of, remove
+
+    settings, chunks, _, client, found, manifest = _index_setup()
+    place, changes = settings["search"], compare(chunks, found)
+    try:
+        if not many:
+            check_size(changes, found)
+    except TooManyError as error:
+        typer.echo(f"Stopped: {error}. Check the data, or add --many.", err=True)
+        raise typer.Exit(1) from None
+    remove(changes.lost, manifest, client, place["bucket"], place["index"])
+    lost, edited = set(changes.lost), set(changes.edited)
+    waiting = {c.doc_id for c in manifest.missing(chunks)} | {document_of(k) for k in edited}
+    typer.echo(f"Removed {len({document_of(key) for key in lost})} documents.")
+    typer.echo(f"{len(waiting)} new or changed documents wait for `rag paid sync`.")
+
+
 @data.command()
 def build() -> None:
     """Select and label the documents, split the questions, and write the report."""
@@ -365,6 +406,44 @@ def load_index(
 
     what = "Load the 5% sample" if sample else "Load all chunks"
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
+
+
+@paid.command("sync")
+def paid_sync(approve_usd: Approval = None) -> None:
+    """Embed and load new and changed documents. Run `rag sync` first."""
+    from rag.index import embed, load
+    from rag.index.sync import compare, document_of, remove
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+
+    settings, chunks, session, client, found, manifest = _index_setup()
+    place, model = settings["search"], settings["models"]["embedding"]
+    changes = compare(chunks, found)
+    if changes.lost:
+        typer.echo("Some documents have to be removed first. Run `rag sync`.", err=True)
+        raise typer.Exit(1)
+    prices = yaml.safe_load((CONFIG / "prices.yaml").read_text())
+    per_gigabyte = Decimal(str(prices["s3_vectors"]["written_per_gb"]))
+    price = load_prices(CONFIG / "prices.yaml")[model]
+    edited = {document_of(key) for key in changes.edited}
+    unloaded = {chunk.key for chunk in manifest.missing(chunks)}
+    todo = [chunk for chunk in chunks if chunk.doc_id in edited or chunk.key in unloaded]
+    store = embed.VectorStore(VECTORS)
+    texts = store.missing(chunk.text for chunk in todo)
+    typer.echo(f"{len(todo)} chunks to load, {len(texts)} of them to embed first.")
+
+    def job(allowance: Allowance) -> bool:
+        bedrock = bedrock_client(session, timeout=30)
+        embedder = TitanEmbedder(model, client=bedrock, price=price, allowance=allowance)
+        if not embed.embed_all(texts, store, embedder, typer.echo):
+            return False
+        bucket, index = place["bucket"], place["index"]
+        remove(changes.edited, manifest, client, bucket, index)
+        return load.load(
+            chunks, store, manifest, client, bucket, index, allowance, per_gigabyte, typer.echo
+        )
+
+    most = embed.estimate(texts, price) + load.estimate(todo, per_gigabyte)
+    _run_paid(f"Re-sync {len(todo)} chunks", most, approve_usd, job)
 
 
 @paid.command("eval-rerank")

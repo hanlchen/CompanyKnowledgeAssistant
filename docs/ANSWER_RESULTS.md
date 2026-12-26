@@ -3,17 +3,20 @@
 ## 100 development questions
 Answered by Nemotron 3 Super and judged by DeepSeek v3.2, over 25,722 documents. The 20 starter questions below are among them.
 
-| | **24 chunks (used)** | 36 chunks | Target |
-|---|---|---|---|
-| Correct | **84%** | 82% | at least 80% |
-| Confidently wrong (answered, but not correct) | **9%** | 13% | at most 10% |
-| Headline score, without the 2 high-level questions | **78%** | 75% | |
-| Statements supported by the source they cite | **93%** | 91% | |
-| "Not found" questions refused | **4 of 4** | 4 of 4 | at least 3 of 4 |
-| Refused although the answer exists | 7 of 96 | **5 of 96** | |
-| Cost per question | **$0.0031** | $0.0037 | |
+| | **24 chunks (used)** | 36 chunks | Keyword search only | Target |
+|---|---|---|---|---|
+| Correct | **84%** | 82% | 71% | at least 80% |
+| Confidently wrong (answered, but not correct) | **9%** | 13% | 22% | at most 10% |
+| Headline score, without the 2 high-level questions | **78%** | 75% | 66% | above keyword search |
+| Statements supported by the source they cite | 93% | 91% | **94%** | |
+| "Not found" questions refused | 4 of 4 | 4 of 4 | 4 of 4 | at least 3 of 4 |
+| Refused although the answer exists | 7 of 96 | **5 of 96** | 7 of 96 | |
+| Cost per question | $0.0031 | $0.0037 | **$0.0018** | |
+| Median time | 2.2 s | 2.0 s | **1.1 s** | |
 
-Results are in `results/answers`: `dev-1` and `dev-36`.
+Results are in `results/answers`: `dev-1`, `dev-36` and `dev-keyword`.
+
+- **Keyword search only** gives the best 24 keyword chunks, at most 2 of a document, straight to the same answer model. It is faster and cheaper, but wrong with confidence more than twice as often. Of the 21 questions where the two differ, our setup is right on 17. Chance alone would rarely do that (p = 0.007).
 
 - **The judge:** a separate Claude agent marked 20 of the 80 new answers, 12 of them failures. It agreed with DeepSeek on 18. Over both checks that is 38 of 40.
 - **Why 16 failed:** in 9 the right document was never read, in 4 the answer was wrong or incomplete, in 2 the chatbot refused with the right documents in front of it, and 1 needed counting.

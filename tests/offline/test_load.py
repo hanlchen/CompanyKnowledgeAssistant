@@ -31,10 +31,17 @@ class FakeS3Vectors:
         self.written += len(vectors)
         self.stored |= {vector["key"]: vector for vector in vectors}
 
-    def list_vectors(self, *, nextToken: str = "0", **_: Any) -> dict[str, Any]:  # noqa: ANN401, N803, S107
-        start = int(nextToken)
-        page = list(self.stored.values())[start : start + 7]
-        more = {"nextToken": str(start + 7)} if start + 7 < len(self.stored) else {}
+    def list_vectors(
+        self,
+        *,
+        segmentCount: int,  # noqa: N803
+        segmentIndex: int,  # noqa: N803
+        nextToken: str = "0",  # noqa: N803, S107
+        **_: Any,  # noqa: ANN401
+    ) -> dict[str, Any]:
+        part, start = list(self.stored.values())[segmentIndex::segmentCount], int(nextToken)
+        page = part[start : start + 2]
+        more = {"nextToken": str(start + 2)} if start + 2 < len(part) else {}
         return {"vectors": page, **more}
 
     def query_vectors(self, **query: Any) -> dict[str, Any]:  # noqa: ANN401
