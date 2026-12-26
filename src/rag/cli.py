@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import typer
 import yaml
@@ -28,6 +28,9 @@ CONFIG = Path("config")
 COSTS = Path("docs/COSTS.md")
 LOGIN = Path(".streamlit/secrets.toml")
 CHAT = Path("src/rag/chat/app.py")
+CONVERSATIONS = Path("tests/fixtures/conversations.yaml")
+NEW_CONVERSATIONS = Path("tests/fixtures/conversations_new.yaml")
+CHAT_LOG = Path("data/logs/chat.jsonl")
 CHAT_SESSION = Decimal("0.50")
 """The most one local chat session may cost."""
 
@@ -52,6 +55,58 @@ def main(
     ] = False,
 ) -> None:
     """Company knowledge assistant. Commands are added stage by stage."""
+
+
+@app.command()
+def stats() -> None:
+    """Show the speed, cost, failures and ratings of the chat on this laptop. Free."""
+    from rag.stats import read_log, show, summary
+
+    if not CHAT_LOG.exists():
+        typer.echo("Nobody has used the chat yet.")
+        return
+    typer.echo(show(summary(read_log(CHAT_LOG.read_text().splitlines()))))
+
+
+def _index_setup() -> tuple[Any, ...]:
+    """The chunks of today, the AWS session and what the index holds now."""
+    import boto3
+
+    from rag.evals.chunk_test import checked_chunks
+    from rag.index.load import Manifest, listed
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    place = settings["search"]
+    chunks = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+    client = session.client("s3vectors")
+    found = listed(client, place["bucket"], place["index"])
+    manifest = Manifest(MANIFEST, place["index"])
+    manifest.forget(sorted(manifest.keys() - found.keys()))
+    return settings, chunks, session, client, found, manifest
+
+
+Many = Annotated[bool, typer.Option(help="Allow removing over 10% of the documents.")]
+
+
+@app.command()
+def sync(many: Many = False) -> None:
+    """Remove documents that are gone or that somebody lost access to. Free."""
+    from rag.index.sync import TooManyError, check_size, compare, document_of, remove
+
+    settings, chunks, _, client, found, manifest = _index_setup()
+    place, changes = settings["search"], compare(chunks, found)
+    try:
+        if not many:
+            check_size(changes, found)
+    except TooManyError as error:
+        typer.echo(f"Stopped: {error}. Check the data, or add --many.", err=True)
+        raise typer.Exit(1) from None
+    remove(changes.lost, manifest, client, place["bucket"], place["index"])
+    lost, edited = set(changes.lost), set(changes.edited)
+    waiting = {c.doc_id for c in manifest.missing(chunks)} | {document_of(k) for k in edited}
+    typer.echo(f"Removed {len({document_of(key) for key in lost})} documents.")
+    typer.echo(f"{len(waiting)} new or changed documents wait for `rag paid sync`.")
 
 
 @data.command()
@@ -355,6 +410,44 @@ def load_index(
     _run_paid(what, estimate(missing, per_gigabyte), approve_usd, job)
 
 
+@paid.command("sync")
+def paid_sync(approve_usd: Approval = None) -> None:
+    """Embed and load new and changed documents. Run `rag sync` first."""
+    from rag.index import embed, load
+    from rag.index.sync import compare, document_of, remove
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+
+    settings, chunks, session, client, found, manifest = _index_setup()
+    place, model = settings["search"], settings["models"]["embedding"]
+    changes = compare(chunks, found)
+    if changes.lost:
+        typer.echo("Some documents have to be removed first. Run `rag sync`.", err=True)
+        raise typer.Exit(1)
+    prices = yaml.safe_load((CONFIG / "prices.yaml").read_text())
+    per_gigabyte = Decimal(str(prices["s3_vectors"]["written_per_gb"]))
+    price = load_prices(CONFIG / "prices.yaml")[model]
+    edited = {document_of(key) for key in changes.edited}
+    unloaded = {chunk.key for chunk in manifest.missing(chunks)}
+    todo = [chunk for chunk in chunks if chunk.doc_id in edited or chunk.key in unloaded]
+    store = embed.VectorStore(VECTORS)
+    texts = store.missing(chunk.text for chunk in todo)
+    typer.echo(f"{len(todo)} chunks to load, {len(texts)} of them to embed first.")
+
+    def job(allowance: Allowance) -> bool:
+        bedrock = bedrock_client(session, timeout=30)
+        embedder = TitanEmbedder(model, client=bedrock, price=price, allowance=allowance)
+        if not embed.embed_all(texts, store, embedder, typer.echo):
+            return False
+        bucket, index = place["bucket"], place["index"]
+        remove(changes.edited, manifest, client, bucket, index)
+        return load.load(
+            chunks, store, manifest, client, bucket, index, allowance, per_gigabyte, typer.echo
+        )
+
+    most = embed.estimate(texts, price) + load.estimate(todo, per_gigabyte)
+    _run_paid(f"Re-sync {len(todo)} chunks", most, approve_usd, job)
+
+
 @paid.command("eval-rerank")
 def eval_rerank(approve_usd: Approval = None) -> None:
     """Measure search with Nemotron's reranking, with the development questions."""
@@ -405,19 +498,28 @@ def _answer_model(
     )
 
 
-Chunks = Annotated[int, typer.Option(min=1, max=40, help="Chunks the answer model reads.")]
+QuestionSet = Annotated[
+    Literal["starter", "dev"], typer.Option("--questions", help="20 starter or 100 development.")
+]
+RunName = Annotated[str, typer.Option(help="Name of the result files in results/answers.")]
+SETS = {"starter": STARTER, "dev": DEVELOPMENT}
 
 
 @paid.command("answer")
-def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
-    """Answer the 20 starter questions, and write a sheet to mark. Gives no scores."""
-    from rag.evals.answer_run import answer_all, answer_one, most_answer_cost, save, sheet
+def answer_questions(
+    approve_usd: Approval = None,
+    questions_from: QuestionSet = "dev",
+    name: RunName = "dev",
+    keyword_only: Annotated[bool, typer.Option(help="The simple setup we compare with.")] = False,
+) -> None:
+    """Answer a set of questions, and write a sheet to mark. Gives no scores."""
+    from rag.evals.answer_run import answer_all, answer_one, likely_answer_cost, save, sheet
     from rag.evals.chunk_test import checked_chunks, commit
     from rag.models.spending import round_up
     from rag.search.rerank import TIMEOUT
-    from rag.search.search import hybrid
+    from rag.search.search import KEPT, hybrid
 
-    settings, session, index, scope, questions, store = _search_setup(STARTER)
+    settings, session, index, scope, questions, store = _search_setup(SETS[questions_from])
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
     place = settings["search"]
     everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
@@ -426,14 +528,16 @@ def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
     for question in questions:
         text = question["question"]
         hits = hybrid(index, scope, text, store.get(text))
-        total += most_answer_cost(text, hits, longest, chunks, price)
+        total += likely_answer_cost(text, hits, longest, KEPT, price)
 
     def job(allowance: Allowance) -> bool:
         reranker = _answer_model(settings, session, allowance, TIMEOUT)
         model = _answer_model(settings, session, allowance, 20)
 
         def one(question: dict[str, Any]) -> dict[str, Any]:
-            return answer_one(question, index, scope, store.get, reranker, model, price, chunks)
+            return answer_one(
+                question, index, scope, store.get, reranker, model, price, KEPT, keyword_only
+            )
 
         rows = answer_all(questions, one)
         setup = {
@@ -441,33 +545,103 @@ def answer_questions(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
             "documents": len(_documents(False)),
             "index": settings["search"]["index"],
             "models": settings["models"],
-            "chunks": chunks,
+            "chunks": KEPT,
+            "questions": questions_from,
+            "keyword_only": keyword_only,
         }
-        save(ANSWERS / f"starter-{chunks}.json", {"setup": setup, "answers": rows})
-        save(ANSWERS / f"starter-{chunks}.md", sheet(questions, rows))
+        save(ANSWERS / f"{name}.json", {"setup": setup, "answers": rows})
+        save(ANSWERS / f"{name}.md", sheet(questions, rows))
         failed = sum("error" in row for row in rows)
-        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/starter-{chunks}.md.")
+        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/{name}.md.")
         return failed == 0
 
-    what = f"Answer the 20 starter questions, {chunks} chunks"
+    what = f"Answer {len(questions)} questions: {name}"
     _run_paid(what, round_up(total), approve_usd, job)
 
 
+@paid.command("follow-ups")
+def follow_ups(
+    approve_usd: Approval = None,
+    name: RunName = "follow-ups",
+    new: Annotated[bool, typer.Option(help="Hold the second set of conversations.")] = False,
+) -> None:
+    """Hold the test conversations and mark the answers."""
+    from rag.answer.followup import LONGEST_ANSWER, TURNS
+    from rag.evals.answer_run import AT_ONCE, answer_one, likely_answer_cost, save
+    from rag.evals.chunk_test import checked_chunks, commit
+    from rag.evals.follow_ups import hold, summary
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+    from rag.models.spending import round_up
+    from rag.search.interface import SearchHit
+    from rag.search.rerank import TIMEOUT
+    from rag.search.search import DOCUMENTS as RANKED
+    from rag.search.search import KEPT, hybrid
+
+    settings, session, index, scope, _, store = _search_setup(STARTER)
+    prices = load_prices(CONFIG / "prices.yaml")
+    price, embedding = prices[settings["models"]["answer"]], settings["models"]["embedding"]
+    conversations = yaml.safe_load((NEW_CONVERSATIONS if new else CONVERSATIONS).read_text())
+    turns = [turn for conversation in conversations for turn in conversation["turns"]]
+    place = settings["search"]
+    everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
+    longest = max(everything, key=lambda chunk: len(chunk.text.encode()))
+    ranked = [SearchHit(chunk, 0) for chunk in everything if chunk.key.endswith("#0001")][:RANKED]
+    # The rewrite sees at most this many characters of earlier turns.
+    earlier = "x" * TURNS * LONGEST_ANSWER
+    total = sum(
+        (likely_answer_cost(turn["ask"] + earlier, ranked, longest, KEPT, price) for turn in turns),
+        Decimal(0),
+    )
+
+    def job(allowance: Allowance) -> bool:
+        from concurrent.futures import ThreadPoolExecutor
+
+        client = bedrock_client(session, 30)
+        titan = TitanEmbedder(
+            embedding, client=client, price=prices[embedding], allowance=allowance
+        )
+
+        def embed(text: str) -> Any:  # noqa: ANN401
+            if store.missing([text]):
+                store.save(text, titan.embed(text))
+            return store.get(text)
+
+        def found(text: str) -> list[str]:
+            return [hit.chunk.doc_id for hit in hybrid(index, scope, text, embed(text))]
+
+        reranker = _answer_model(settings, session, allowance, TIMEOUT)
+        model = _answer_model(settings, session, allowance, 20)
+
+        def answer(question: dict[str, Any]) -> dict[str, Any]:
+            return answer_one(question, index, scope, embed, reranker, model, price, KEPT)
+
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            held = pool.map(lambda c: hold(c, answer, reranker, price, found), conversations)
+            rows = [row for conversation in held for row in conversation]
+        result = summary(rows)
+        setup = {"commit": commit(), "models": settings["models"], "chunks": KEPT}
+        save(ANSWERS / f"{name}.json", {"setup": setup, "all": result, "answers": rows})
+        typer.echo(json.dumps(result, indent=1))
+        return result["errors"] == 0
+
+    _run_paid(f"Hold {len(conversations)} conversations: {name}", round_up(total), approve_usd, job)
+
+
 @paid.command("judge")
-def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
-    """Score saved answers. Run it only after Han has marked them."""
+def judge_answers(approve_usd: Approval = None, name: RunName = "dev") -> None:
+    """Score saved answers."""
     import boto3
 
-    from rag.evals.answer_run import AT_ONCE, most_judge_cost, save, score_one, sheet, summary
+    from rag.evals.answer_run import AT_ONCE, likely_judge_cost, save, score_one, sheet, summary
     from rag.evals.chunk_test import checked_chunks
     from rag.evals.search_run import read_questions
     from rag.models.bedrock import BedrockChatModel, bedrock_client
 
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
-    name, place = settings["models"]["judge"], settings["search"]
-    price = load_prices(CONFIG / "prices.yaml")[name]
-    questions = read_questions(STARTER)
-    saved = json.loads((ANSWERS / f"starter-{chunks}.json").read_text())
+    judge, place = settings["models"]["judge"], settings["search"]
+    price = load_prices(CONFIG / "prices.yaml")[judge]
+    saved = json.loads((ANSWERS / f"{name}.json").read_text())
+    questions = read_questions(SETS[saved["setup"].get("questions", "starter")])
     rows = saved["answers"]
     wanted = {source["key"].rpartition("#")[0] for row in rows for source in row["sources"]}
     cited = [document for document in _documents(False) if document.doc_id in wanted]
@@ -481,20 +655,20 @@ def judge_answers(approve_usd: Approval = None, chunks: Chunks = 24) -> None:
 
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
         client = bedrock_client(session, 60)
-        model = BedrockChatModel(name, client=client, price=price, allowance=allowance)
+        model = BedrockChatModel(judge, client=client, price=price, allowance=allowance)
         with ThreadPoolExecutor(AT_ONCE) as pool:
             scores = list(
                 pool.map(lambda p: score_one(*p, texts, model), zip(questions, rows, strict=True))
             )
         result = summary(questions, rows, scores)
         content = {"setup": saved["setup"], "all": result, "scores": scores}
-        save(ANSWERS / f"starter-{chunks}-scores.json", content)
-        save(ANSWERS / f"starter-{chunks}-scored.md", sheet(questions, rows, scores))
+        save(ANSWERS / f"{name}-scores.json", content)
+        save(ANSWERS / f"{name}-scored.md", sheet(questions, rows, scores))
         typer.echo(json.dumps(result, indent=1))
         return result["not_judged"] == 0
 
-    what = f"Judge the 20 starter answers, {chunks} chunks"
-    _run_paid(what, most_judge_cost(questions, rows, texts, price), approve_usd, job)
+    what = f"Judge {len(rows)} answers: {name}"
+    _run_paid(what, likely_judge_cost(questions, rows, texts, price), approve_usd, job)
 
 
 @paid.command("injection")
@@ -521,7 +695,6 @@ def injection_check(approve_usd: Approval = None) -> None:
 @paid.command("chat")
 def chat(approve_usd: Approval = None) -> None:
     """Run the API and the chat window on this laptop until Ctrl + C."""
-    import logging
     import os
     import signal
     import subprocess
@@ -532,13 +705,17 @@ def chat(approve_usd: Approval = None) -> None:
     import uvicorn
     from botocore.config import Config
 
+    from rag.api.answers import TableAnswers
     from rag.api.app import Services, create_app
+    from rag.api.cache import CachedModel, TableReplies, is_an_answer
+    from rag.api.history import TableHistory
     from rag.api.limits import TableLimits
     from rag.api.login import cognito
+    from rag.logs import start_logging
     from rag.models.bedrock import TitanEmbedder, bedrock_client
     from rag.models.warmup import warm_chat
     from rag.search.access import load_users
-    from rag.search.rerank import TIMEOUT
+    from rag.search.rerank import TIMEOUT, usable
     from rag.search.s3_vectors import S3VectorsIndex
 
     if not LOGIN.exists():
@@ -554,7 +731,12 @@ def chat(approve_usd: Approval = None) -> None:
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
         typer.echo("Warming up the model. This can take a minute or two.")
         warm_chat(_answer_model(settings, session, allowance, 120))
-        quick = Config(connect_timeout=5, read_timeout=5, retries={"total_max_attempts": 3})
+        quick = Config(
+            connect_timeout=5,
+            read_timeout=5,
+            retries={"total_max_attempts": 3},
+            max_pool_connections=60,
+        )
         embedding = models["embedding"]
         embedder = TitanEmbedder(
             embedding,
@@ -562,6 +744,8 @@ def chat(approve_usd: Approval = None) -> None:
             price=prices[embedding],
             allowance=allowance,
         )
+        table = session.client("dynamodb", config=quick)
+        replies, answerer = TableReplies(table, settings["table"]), models["answer"]
         services = Services(
             login=cognito(issuer, login["client_id"]),
             users=load_users(CONFIG),
@@ -569,13 +753,18 @@ def chat(approve_usd: Approval = None) -> None:
                 session.client("s3vectors", config=quick), place["bucket"], place["index"]
             ),
             embed=embedder.embed,
-            reranker=_answer_model(settings, session, allowance, TIMEOUT),
-            model=_answer_model(settings, session, allowance, 20),
+            reranker=CachedModel(
+                _answer_model(settings, session, allowance, TIMEOUT), answerer, replies, usable
+            ),
+            model=CachedModel(
+                _answer_model(settings, session, allowance, 20), answerer, replies, is_an_answer
+            ),
             price=prices[models["answer"]],
-            limits=TableLimits(session.client("dynamodb", config=quick), settings["table"]),
+            limits=TableLimits(table, settings["table"]),
+            answers=TableAnswers(table, settings["table"]),
+            history=TableHistory(table, settings["table"]),
         )
-        logging.basicConfig(format="%(message)s")
-        logging.getLogger("rag").setLevel(logging.INFO)
+        start_logging(CHAT_LOG)
         # The chat gets nothing that could reach AWS, as on AWS itself.
         safe = {name: value for name, value in os.environ.items() if not name.startswith("AWS_")}
         window = subprocess.Popen(  # noqa: S603

@@ -191,3 +191,13 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-25 | Judge faithfulness against the chunks a statement cites, not everything that was read | Stricter, and it tests the citations themselves. Also much cheaper |
 | 2026-12-25 | Keep 24 chunks, not 12 | 10 of 20 correct instead of 8, and 1 wrong refusal instead of 4 |
 | 2026-12-25 | Read up to 6 chunks of each of the 5 best documents, then the best chunk of others, 24 in all | Han approved. In 8 of 10 failures the right document was found but a passage with the answer wasn't read. It raised correct answers from 10 to 15 of 20 at the same cost |
+| 2026-12-25 | Targets on the 100 development questions: at least 80% correct, and at most 10% confidently wrong (answered, but not correct) | Han approved. A confident wrong answer is worse than a refusal. The targets are not lowered if missed |
+| 2026-12-25 | In Stage 7 a separate Claude agent marks 20 of the 80 new answers. Han looks at disagreements | Han approved, as in Stage 5 |
+| 2026-12-25 | A run's spending limit is about twice its expected cost, not its theoretical worst case. Every call still sets aside its worst case first | The old limit for the final 400 questions was higher than the money left. A run that reaches its limit stops and reports what is missing |
+| 2026-12-25 | Stay at 24 chunks, not 36 | Han approved the test. With 36, 82 of 100 were correct instead of 84, and 13% were confidently wrong instead of 9%. More text brought more wrong guesses |
+| 2026-12-26 | JSON logs with a trace ID, step times, retries and cost. Thumbs up and down for each answer. `rag stats` shows them with warnings. A CloudWatch dashboard and alarms come in Stage 8 | Han's request. Plain text logs missed the requirement above |
+| 2026-12-26 | Cache answers to repeated questions for a day, keyed by everything the model reads | Han's request. A changed document can never give an old answer, and nothing has to be cleared by hand |
+| 2026-12-26 | One API server handles 30 questions at once, and the per-minute limit is in the database. In Stage 8 the API scales from 1 to 2 tasks, with users kept on one chat task | Han approved. Needed for about 200 users |
+| 2026-12-26 | Free work in the approved plan goes on without asking. Paid runs are grouped into one list with a total limit. Han still runs Terraform and merges each stage | Han agreed, to finish faster |
+| 2026-12-26 | Follow-up tests are marked by code, on exact names and numbers, not by the judge | Free, and it can't be too kind |
+| 2026-12-26 | Follow-ups don't read the documents of earlier answers first. Han approved a test, and it was undone | 35 of 38 on new conversations with and without it |

@@ -4,9 +4,11 @@ import logging
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from hashlib import sha256
 
 from rag.search.access import Scope
-from rag.search.interface import SearchHit, SearchIndex
+from rag.search.interface import Chunk, SearchHit, SearchIndex
 
 log = logging.getLogger(__name__)
 
@@ -60,9 +62,10 @@ def hybrid(
     index: SearchIndex, scope: Scope, text: str, vector: Sequence[float], limit: int = DEPTH
 ) -> list[SearchHit]:
     """Search by keyword and by meaning at the same time, and merge the two lists by document."""
+    # The copied context carries the trace ID into the two threads, for their log lines.
     with ThreadPoolExecutor(2) as pool:
-        keyword = pool.submit(search, index, scope, text=text, limit=limit)
-        meaning = pool.submit(search, index, scope, vector=vector, limit=limit)
+        keyword = pool.submit(copy_context().run, search, index, scope, text=text, limit=limit)
+        meaning = pool.submit(copy_context().run, search, index, scope, vector=vector, limit=limit)
         return merge(keyword.result(), meaning.result())
 
 
@@ -129,3 +132,12 @@ def read_more(
         hit for chosen in inside.values() for hit in sorted(chosen, key=lambda hit: hit.chunk.key)
     ]
     return [*result, *(hit for doc_id, hit in first.items() if doc_id not in inside)][:limit]
+
+
+def fingerprint(chunk: Chunk) -> str:
+    return sha256(chunk.text.encode()).hexdigest()
+
+
+def readable(index: SearchIndex, scope: Scope, keys: Sequence[str]) -> dict[str, str]:
+    """The fingerprint today of each of these chunks that the user may still read."""
+    return {chunk.key: fingerprint(chunk) for chunk in index.read(keys) if scope.allows(chunk)}

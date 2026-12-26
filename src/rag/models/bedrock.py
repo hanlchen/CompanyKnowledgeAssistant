@@ -24,13 +24,27 @@ TEMPLATE_TOKENS = 500
 
 def bedrock_client(session: boto3.Session, timeout: float) -> Any:  # noqa: ANN401
     """One attempt only: a hidden retry could be billed without being counted."""
-    config = Config(retries={"total_max_attempts": 1}, read_timeout=timeout, connect_timeout=10)
+    config = Config(
+        retries={"total_max_attempts": 1},
+        read_timeout=timeout,
+        connect_timeout=10,
+        max_pool_connections=60,
+    )
     return session.client("bedrock-runtime", config=config)
 
 
 def most_tokens(text: str) -> int:
     """A token is at least one byte, so this is never too low."""
     return len(text.encode()) + TEMPLATE_TOKENS
+
+
+def likely_tokens(text: str) -> int:
+    """About twice the real number: our documents and prompts have at least 3.6 bytes a token.
+
+    For the limit of a whole run. Each call still sets aside `most_tokens`, so a run can stop early
+    but never pass its limit.
+    """
+    return len(text.encode()) // 2 + TEMPLATE_TOKENS
 
 
 def _spend[T](

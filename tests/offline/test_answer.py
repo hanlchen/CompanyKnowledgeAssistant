@@ -112,3 +112,16 @@ def test_a_document_cannot_leave_its_block() -> None:
     assert shown.lower().count("</chunk") == 1 and shown.endswith("</chunk>")
     prompt = write_prompt("Why?", [chunk])
     assert prompt.endswith(f"{SYSTEM}\n\nQuestion: Why?")
+
+
+def test_the_keyword_setup_skips_meaning_and_reranking(
+    index: MemoryIndex, embedder: HashEmbedder
+) -> None:
+    def never(_: str) -> list[float]:
+        raise AssertionError("Keyword search needs no vector")
+
+    model = ScriptedModel([GOOD])
+    graph = build(index, SCOPE, never, ScriptedModel([]), model, keyword_only=True)
+    state = graph.invoke({"question": QUESTION})
+    assert state["result"].text == "It stops after 5 retries."
+    assert all(SCOPE.allows(hit.chunk) for hit in state["hits"])

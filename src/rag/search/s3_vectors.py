@@ -19,6 +19,10 @@ def _chunk(document: Document) -> Chunk:
     return Chunk(key=str(document.id), text=document.page_content, allowed_groups=groups, **fields)
 
 
+READ_AT_ONCE = 100
+"""The most keys AWS takes in one call."""
+
+
 class _Ready(Embeddings):
     """Hands LangChain a vector we already have. It would embed the question itself otherwise."""
 
@@ -70,3 +74,18 @@ class S3VectorsIndex:
         else:
             found = store.hybrid_search_with_score(text, k=limit, filter=condition)
         return [SearchHit(_chunk(document), score) for document, score in found]
+
+    def read(self, keys: Sequence[str]) -> list[Chunk]:
+        found: list[Chunk] = []
+        for start in range(0, len(keys), READ_AT_ONCE):
+            reply = self._client.get_vectors(
+                vectorBucketName=self._bucket,
+                indexName=self._index,
+                keys=list(keys[start : start + READ_AT_ONCE]),
+                returnMetadata=True,
+            )
+            for vector in reply["vectors"]:
+                fields = dict(vector["metadata"])
+                text = fields.pop("text")
+                found.append(_chunk(Document(text, id=vector["key"], metadata=fields)))
+        return found

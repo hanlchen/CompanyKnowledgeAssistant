@@ -1,0 +1,56 @@
+# Conversations written for this project, about documents the 100 development questions use.
+# Per turn: the question, whether it makes sense alone, the right document, and the facts the answer
+# must hold. For each fact, one of the spellings is enough. No document means the answer isn't there.
+- name: upload limits
+  turns:
+    - {ask: "What is the default maximum file size for multipart uploads on the OpenAI-compatible endpoints?", alone: true, document: dsid_ae068ee4aa9640159427cd941bef0238, facts: [["10MiB", "10 MiB", "10 MB"]]}
+    - {ask: "And for the whole request?", alone: false, document: dsid_ae068ee4aa9640159427cd941bef0238, facts: [["50MiB", "50 MiB", "50 MB"]]}
+    - {ask: "How many parts can it have?", alone: false, document: dsid_ae068ee4aa9640159427cd941bef0238, facts: [["20"]]}
+    - {ask: "Which feature flag turns this on?", alone: false, document: dsid_ae068ee4aa9640159427cd941bef0238, facts: [["enable_multipart_input"]]}
+- name: missing spans
+  turns:
+    - {ask: "What was the root cause of the Feb 25, 2026 incident where Redwood Console traces had missing spans?", alone: true, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["queue"], ["drop"]]}
+    - {ask: "How severe was it?", alone: false, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["P1"]]}
+    - {ask: "Which alert did they decide to add afterwards?", alone: false, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["drop rate", "drop_rate"]]}
+    - {ask: "Who owns that one?", alone: false, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["SRE"]]}
+- name: SDK handshake
+  turns:
+    - {ask: "What is the three-step message sequence of the new streaming handshake in the SDKs?", alone: true, document: dsid_88b39d13bd584ef8b1422d76994808c7, facts: [["CLIENT_HELLO"], ["AUTH_OK"], ["SERVER_READY"]]}
+    - {ask: "Which Python version did it come with?", alone: false, document: dsid_88b39d13bd584ef8b1422d76994808c7, facts: [["0.12.0"]]}
+    - {ask: "And the Go one?", alone: false, document: dsid_88b39d13bd584ef8b1422d76994808c7, facts: [["0.8.3"]]}
+- name: payments rollback
+  turns:
+    - {ask: "In the late March 2026 payments canary in eu-west1, which chart version did the team decide to pin?", alone: true, document: dsid_4b6a0f839f514ca794314398409fc883, facts: [["2.4.1"]]}
+    - {ask: "What was wrong with the new one?", alone: false, document: dsid_4b6a0f839f514ca794314398409fc883, facts: [["preStop", "lifecycleHook", "blocking step"]]}
+    - {ask: "How big should the debug canary be?", alone: false, document: dsid_4b6a0f839f514ca794314398409fc883, facts: [["10%", "10 percent"]]}
+- name: vendor renewal
+  turns:
+    - {ask: "What net discount did LaunchDarkly offer Redwood for a 24-month commitment?", alone: true, document: dsid_a8f0c8524573431c9b789291d63b716a, facts: [["14%", "14 percent"]]}
+    - {ask: "And for 12 months?", alone: false, document: dsid_a8f0c8524573431c9b789291d63b716a, facts: [["8%", "8 percent"]]}
+    - {ask: "When is the current subscription up for renewal?", alone: false, document: dsid_a8f0c8524573431c9b789291d63b716a, facts: [["2026-05-31", "May 31", "31 May"]]}
+- name: change of subject
+  turns:
+    - {ask: "What is the default grace period of the coalescing invoker that batches tool calls?", alone: true, document: dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054, facts: [["10ms", "10 ms"]]}
+    - {ask: "Which file is its coalescer in?", alone: false, document: dsid_c7860fdbc17a48b0b6c5f9a0c5e3d054, facts: [["coalescer.py"]]}
+    - {ask: "What monthly inference budget ceiling did Zephyrus Labs mention?", alone: true, document: dsid_e37e7b7723e34b8087ef051804bfe85e, facts: [["45k", "45,000"]]}
+- name: token tiers
+  turns:
+    - {ask: "In the nano-tiering experiments scratchpad, how many tokens a month does the $25 Builder tier include?", alone: true, document: dsid_d85fcb5f989b44f8a51723a07be79e45, facts: [["10M", "10 M", "10 million"]]}
+    - {ask: "What about the $5 one?", alone: false, document: dsid_d85fcb5f989b44f8a51723a07be79e45, facts: [["1.5M", "1.5 M", "1.5 million"]]}
+    - {ask: "And what does extra usage cost on that tier?", alone: false, document: dsid_d85fcb5f989b44f8a51723a07be79e45, facts: [["$5"]]}
+- name: customer call
+  turns:
+    - {ask: "What latency does Zephyrus Labs want for short assistant flows?", alone: true, document: dsid_e37e7b7723e34b8087ef051804bfe85e, facts: [["400ms", "400 ms"]]}
+    - {ask: "What is their peak traffic?", alone: false, document: dsid_e37e7b7723e34b8087ef051804bfe85e, facts: [["8"]]}
+    - {ask: "Who is their CTO?", alone: false, document: dsid_e37e7b7723e34b8087ef051804bfe85e, facts: [["Amara"]]}
+- name: not in the documents
+  turns:
+    - {ask: "By how much does the Developer Onramp playbook want to reduce the mean time to first success for new SDK adopters?", alone: true, document: dsid_5af1ed23fd2a4bb3984ec368d0e3b23e, facts: [["30%", "30 percent"]]}
+    - {ask: "Which repo has the examples for it?", alone: false, document: dsid_5af1ed23fd2a4bb3984ec368d0e3b23e, facts: [["devx-examples"]]}
+    - {ask: "What did its author have for lunch on the day it was published?", alone: false}
+- name: two subjects
+  turns:
+    - {ask: "Who sent Redwood the LaunchDarkly renewal overview?", alone: true, document: dsid_a8f0c8524573431c9b789291d63b716a, facts: [["Sam Jenkins"]]}
+    - {ask: "What is the severity of the incident where the metrics pipeline dropped tracing spans?", alone: true, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["P1"]]}
+    - {ask: "Were customers affected by that?", alone: false, document: dsid_3638bd02227d4882ad0605f1e8b767c0, facts: [["No direct", "not directly", "no customer", "internal", "SLO"]]}
+    - {ask: "Back to the renewal: which two contract lengths did they offer?", alone: false, document: dsid_a8f0c8524573431c9b789291d63b716a, facts: [["12"], ["24"]]}

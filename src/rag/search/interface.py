@@ -45,3 +45,7 @@ class SearchIndex(Protocol):
         `where` is required so that no search can forget the access filter.
         """
         ...
+
+    def read(self, keys: Sequence[str]) -> list[Chunk]:
+        """The chunks with these keys, without an access check. Only `search.readable` uses it."""
+        ...

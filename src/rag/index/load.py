@@ -1,11 +1,12 @@
 """Loads chunks and their vectors into the search index, and checks what is really there."""
 
-import hashlib
 import json
 import sqlite3
-from collections.abc import Callable, Iterator, Sequence
-from dataclasses import asdict
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from rag.search.interface import Chunk
 
 BATCH = 500
 """The most vectors AWS takes in one call."""
+PARTS = 8
 VECTOR_BYTES = 4 * 1024
 GIGABYTE = 10**9
 MARGIN = Decimal("1.2")
@@ -53,12 +55,21 @@ class Manifest:
 
     @staticmethod
     def _hash(chunk: Chunk) -> str:
-        return hashlib.sha256(json.dumps(metadata(chunk), sort_keys=True).encode()).hexdigest()
+        return sha256(json.dumps(metadata(chunk), sort_keys=True).encode()).hexdigest()
 
     def missing(self, chunks: Sequence[Chunk]) -> list[Chunk]:
         query = "SELECT key, hash FROM loaded WHERE name = ?"
         have = dict(self._db.execute(query, (self._index,)))
         return [chunk for chunk in chunks if have.get(chunk.key) != self._hash(chunk)]
+
+    def forget(self, keys: Sequence[str]) -> None:
+        rows = [(self._index, key) for key in keys]
+        with self._db:
+            self._db.executemany("DELETE FROM loaded WHERE name = ? AND key = ?", rows)
+
+    def keys(self) -> set[str]:
+        query = "SELECT key FROM loaded WHERE name = ?"
+        return {row[0] for row in self._db.execute(query, (self._index,))}
 
     def add(self, chunks: Sequence[Chunk]) -> None:
         rows = [(self._index, chunk.key, self._hash(chunk)) for chunk in chunks]
@@ -66,17 +77,43 @@ class Manifest:
             self._db.executemany("INSERT OR REPLACE INTO loaded VALUES (?, ?, ?)", rows)
 
 
-def _listed(client: Any, bucket: str, index: str) -> Iterator[tuple[str, set[str]]]:  # noqa: ANN401
-    more: dict[str, str] = {}
-    while True:
-        page = client.list_vectors(
-            vectorBucketName=bucket, indexName=index, maxResults=1000, returnMetadata=True, **more
-        )
-        for vector in page["vectors"]:
-            yield vector["key"], set(vector["metadata"]["allowed_groups"])
-        if not page.get("nextToken"):
-            return
-        more = {"nextToken": page["nextToken"]}
+@dataclass(frozen=True)
+class Stored:
+    """What the index holds for one chunk."""
+
+    groups: frozenset[str]
+    text: str
+    """Its fingerprint."""
+
+
+def listed(client: Any, bucket: str, index: str) -> dict[str, Stored]:  # noqa: ANN401
+    """Everything in the index, by key. AWS splits it into parts that are read side by side."""
+
+    def part(number: int) -> dict[str, Stored]:
+        found: dict[str, Stored] = {}
+        more: dict[str, str] = {}
+        while True:
+            page = client.list_vectors(
+                vectorBucketName=bucket,
+                indexName=index,
+                maxResults=1000,
+                returnMetadata=True,
+                segmentCount=PARTS,
+                segmentIndex=number,
+                **more,
+            )
+            for vector in page["vectors"]:
+                fields = vector["metadata"]
+                text = sha256(fields["text"].encode()).hexdigest()
+                found[vector["key"]] = Stored(frozenset(fields["allowed_groups"]), text)
+            if not page.get("nextToken"):
+                return found
+            more = {"nextToken": page["nextToken"]}
+
+    with ThreadPoolExecutor(PARTS) as pool:
+        return {
+            key: stored for found in pool.map(part, range(PARTS)) for key, stored in found.items()
+        }
 
 
 def differences(
@@ -87,11 +124,13 @@ def differences(
 ) -> dict[str, int]:
     """Compare the index with the chunks that should be in it. All zeros means they agree."""
     wanted = {chunk.key: set(chunk.allowed_groups) for chunk in chunks}
-    found = dict(_listed(client, bucket, index))
+    found = listed(client, bucket, index)
     return {
         "missing": len(wanted.keys() - found.keys()),
         "unexpected": len(found.keys() - wanted.keys()),
-        "wrong access": sum(found[key] != wanted[key] for key in wanted.keys() & found.keys()),
+        "wrong access": sum(
+            found[key].groups != wanted[key] for key in wanted.keys() & found.keys()
+        ),
     }
 
 

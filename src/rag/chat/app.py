@@ -9,6 +9,7 @@ import streamlit as st
 
 API = os.environ.get("RAG_API_URL", "http://localhost:8000")
 MESSAGES = {
+    404: "This conversation has ended. Ask again to start a new one.",
     403: "This account has no access. Ask an administrator.",
     422: "This question can't be used. Try a shorter one, up to 1,000 characters.",
     429: "The question limit is reached. Wait a minute. If it still doesn't work, try tomorrow.",
@@ -16,17 +17,27 @@ MESSAGES = {
 TRY_AGAIN = "Something went wrong. Please try again."
 
 
-def ask(token: str, question: str) -> tuple[int, dict[str, Any]]:
+def call(path: str, token: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     try:
         reply = httpx.post(
-            f"{API}/chat",
-            json={"question": question},
+            f"{API}/{path}",
+            json=body,
             headers={"Authorization": f"Bearer {token}"},
             timeout=70,
         )
-        return reply.status_code, reply.json()
+        return reply.status_code, reply.json() if reply.content else {}
     except (httpx.HTTPError, ValueError):
         return 503, {}
+
+
+def rate(trace_id: str) -> None:
+    """Thumbs down is 0, thumbs up is 1, and None takes the rating back."""
+    thumb = st.session_state.get(f"rating-{trace_id}")
+    helpful = None if thumb is None else thumb == 1
+    body = {"trace_id": trace_id, "helpful": helpful}
+    status, _ = call("feedback", st.user.tokens["id"], body)
+    if status != 204:
+        st.toast("Your rating wasn't saved. Please try again.")
 
 
 def show(answer: dict[str, Any]) -> None:
@@ -44,6 +55,12 @@ def show(answer: dict[str, Any]) -> None:
                 st.text(f"{source['source']} / {source['container']}{day}")
                 st.text(source["excerpt"])
                 st.divider()
+    trace_id = answer["trace_id"]
+    st.feedback("thumbs", key=f"rating-{trace_id}", on_change=rate, args=(trace_id,))
+
+
+def start_again() -> None:
+    st.session_state["turns"], st.session_state["conversation"] = [], None
 
 
 def main() -> None:
@@ -62,10 +79,11 @@ def main() -> None:
     if st.session_state.get("owner") != st.user["sub"]:
         st.session_state.clear()
         st.session_state["owner"] = st.user["sub"]
-        st.session_state["turns"] = []
+        start_again()
 
     with st.sidebar:
         st.text(f"Signed in as {st.user['cognito:username']}")
+        st.button("New conversation", on_click=start_again)
         st.button("Sign out", on_click=st.logout)
         st.caption("You only get answers from documents you may see. Check the sources.")
 
@@ -80,14 +98,21 @@ def main() -> None:
     st.chat_message("user").text(question)
     with st.chat_message("assistant"):
         with st.spinner("Searching and checking the sources…"):
-            status, reply = ask(st.user.tokens["id"], question)
+            status, reply = call(
+                "chat",
+                st.user.tokens["id"],
+                {"question": question, "conversation_id": st.session_state["conversation"]},
+            )
         if status == 200:
-            show(reply)
+            st.session_state["conversation"] = reply["conversation_id"]
             st.session_state["turns"].append((question, reply))
+            st.rerun()
         elif status == 401:
             st.session_state.clear()
             st.logout()
         else:
+            if status == 404:
+                st.session_state["conversation"] = None
             st.error(MESSAGES.get(status, TRY_AGAIN))
 
 

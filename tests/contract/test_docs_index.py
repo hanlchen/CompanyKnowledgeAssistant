@@ -16,7 +16,7 @@ from rag.evals.scope import evaluation_scope
 from rag.index.embed import VectorStore
 from rag.search.access import Scope, load_users, user_scope
 from rag.search.s3_vectors import S3VectorsIndex
-from rag.search.search import DEPTH
+from rag.search.search import DEPTH, fingerprint, readable
 
 DATA = Path("data")
 USERS = load_users(Path("config"))
@@ -133,3 +133,18 @@ def test_no_leaks_by_kind(
     with ThreadPoolExecutor(12) as pool:
         some = Random(3).sample(barred, min(15, len(barred)))  # noqa: S311
         assert [key for found in pool.map(leaks, some) for key in found] == []
+
+
+@pytest.mark.parametrize("name", list(SCOPES))
+def test_reading_by_key_checks_access(
+    aws: boto3.Session, documents: dict[str, Document], name: str
+) -> None:
+    """Old answers are rechecked this way before they are used again."""
+    scope: Scope = SCOPES[name]
+    chosen = list(documents.values())[::200]
+    chunks = {c.key: c for d in chosen for c, _ in split(d, 500)[:1]}
+    index = S3VectorsIndex(aws.client("s3vectors"), "rag-vectors", "docs-v1")
+    today = readable(index, scope, [*chunks, "missing#0001"])
+    allowed = {key for key, c in chunks.items() if not scope.groups.isdisjoint(c.allowed_groups)}
+    assert allowed and len(chunks) > 100
+    assert today == {key: fingerprint(chunks[key]) for key in allowed}

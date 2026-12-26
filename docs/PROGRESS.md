@@ -9,8 +9,8 @@
 | 3 Load the data and BM25 baseline | Approved | [#5](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/5) | 2026-12-24 |
 | 4 Hybrid search and reranking | Approved | [#6](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/6) | 2026-12-25 |
 | 5 Answers and evaluation (20 questions) | Approved | [#7](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/7) | 2026-12-25 |
-| 6 Access, API and chat | Waiting for Han | [#8](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/8) | |
-| 7 Scale to 100 questions, follow-ups, re-sync | Not started | | |
+| 6 Access, API and chat | Approved | [#8](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/8) | 2026-12-25 |
+| 7 Scale to 100 questions, follow-ups, re-sync | Waiting for Han | [#9](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/9) | |
 | 8 AWS app stack and rehearsal | Not started | | |
 | 9 Final score, demo and teardown | Not started | | |
 
@@ -31,5 +31,8 @@
 - Search tests must check that the passage with the answer is read, not only the right document.
 - Stage 6: `uv run rag paid chat --approve-usd <amount>` runs the API and the chat on the laptop, at most $0.50 a session. It needs `.streamlit/secrets.toml`, which Han writes with `infra/base/write_login_file.sh`. Never print that file.
 - To stop a chat that runs in the background, send its process a normal stop signal, or its cost isn't recorded.
-- The API takes one question at a time and has no `conversation_id` yet. Stage 7 adds history and follow-ups.
-- Stage 7 must split the large runs or tighten the guard's worst case. As it is, the run of 400 would be refused.
+- Stage 7: `rag.answer.followup` rewrites follow-ups and `rag.api.history` keeps conversations. `uv run rag paid follow-ups` holds the 10 conversations in `tests/fixtures/conversations.yaml`.
+- Stage 7: after new data, run `uv run rag sync` (free, removals only), then `uv run rag paid sync`. Reading the index takes about 20 seconds.
+- Stage 7: nobody has used follow-ups, thumbs or the cache in a browser yet. The role comparison and the 10-minute break attempt of Stage 6 are open too. Do all of them before the app goes on AWS.
+- Stage 8: before scaling, check Nemotron's limit on tokens a minute.
+- Stage 7: a run's limit is now about twice its likely cost. `uv run rag stats` shows the chat's speed, cost, failures and ratings from `data/logs/chat.jsonl`, with warnings. Log through `rag.logs.event`, and never log text.

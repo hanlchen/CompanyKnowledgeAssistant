@@ -134,14 +134,18 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 **DynamoDB** (one table, pay per request)
 | Item | Key | Holds | Deleted after |
 |---|---|---|---|
-| Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question, search question, answer, tokens, cost, and the key and content hash of every chunk the model saw | 7 days |
+| Turn | `USER#<sub>` / `CONV#<id>#<time>` | Question as typed, question as searched, answer, and the key and content hash of every chunk the model saw. Cost is in the Answer item | 7 days |
+| Answer | `USER#<sub>` / `ANSWER#<trace ID>` | Refusal reason, cited chunk keys, cost, seconds and the rating. No text | 7 days |
+| Cached reply | `CACHE#<fingerprint of the whole prompt>` / `REPLY` | The model's reply | 1 day |
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
 | App budget | `APP` / `SPEND#<date>` | Dollars reserved and spent | 30 days |
 
-Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit is kept in memory, which is enough for one API task.
+Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit counts per clock minute in the same table, so several API tasks share it.
+
+**Cache:** a repeated question skips Nemotron if it would read exactly the same text. The key covers the question, every passage, the rules and the model. Search and both access checks still run each time. So after any change to a document that was read, to its access, or to what the search finds, the old reply is no longer found. Refusals and broken replies aren't cached, and test runs don't use the cache. Only the same wording counts as the same question: matching similar questions could give the answer to a different one.
 
 ### Re-sync
-Re-sync compares the new files with the manifest, in this order:
+Re-sync compares `data/documents.jsonl` with what the index really holds, in this order. `rag sync` does step 1 and the delete of step 2, free. `rag paid sync` does the rest:
 
 | Step | Change | Action |
 |---|---|---|
@@ -153,7 +157,8 @@ Re-sync compares the new files with the manifest, in this order:
 
 - A document's manifest entry is updated only after its last write. After a crash, the next run repeats that document. The worst case is a missing document, never one with old access.
 - Every run ends by listing all keys and groups in the index and comparing them with the manifest. This finds leftovers even if the manifest was lost.
-- Only steps 3 and 5 cost model money, so they need `rag paid`. Removals never wait for it.
+- Anything that writes to the index needs `rag paid`. Removals never wait for it.
+- `rag sync` refuses to remove over 10% of the documents without `--many`, because a broken file looks like that.
 
 ## 4. API
 On AWS the API is reachable only from the chat task, through the private load balancer. On the laptop it is `localhost:8000`. Every call except health needs `Authorization: Bearer <Cognito ID token>`.
@@ -175,18 +180,21 @@ A refusal has `answerable: false`, no sources, and always the same text: "I coul
 | Call | Purpose |
 |---|---|
 | `GET /conversations/{id}` | The owner's history, access rechecked. Anyone else gets 404 |
+| `POST /feedback` | Thumbs up, thumbs down or taken back, for one of the user's own answers. Anyone else's gets 404 |
 | `GET /health` | Status only. Calls no paid service |
 
 | Error | When | Body |
 |---|---|---|
 | 401 | Token missing, forged or expired | `{"error": "sign_in_required", "trace_id": "…"}` |
 | 403 | Valid token without exactly one known role | `{"error": "no_access", …}` |
-| 404 | Conversation missing or someone else's | `{"error": "not_found", …}` |
+| 404 | Conversation missing, expired or someone else's, also in `POST /chat` | `{"error": "not_found", …}` |
 | 422 | Question empty or over 1,000 characters, or unknown fields such as `role` | `{"error": "invalid_request", …}` |
 | 429 | Over 10 a minute, 100 a day, or the app's daily budget | `{"error": "limit_reached", …}` |
 | 503 | Search or model unavailable after retries | `{"error": "try_again", …}` |
 
 A claim with `conflict: true` tells the reader that documents disagree. It needs citations like any other claim.
+
+If a new conversation can't be saved, the answer is still given, with `conversation_id: null`.
 
 Answers are not streamed, because citations must be checked before anything is shown. The chat shows a progress message instead.
 
@@ -334,7 +342,7 @@ Filtered queries need [both `QueryVectors` and `GetVectors`](https://docs.aws.am
 | Another user's conversation | The key includes the user ID from the token |
 | Runaway spending | `rag paid`, per-user limits, daily app budget, short hosting |
 | Leaked keys | Short-lived credentials and task roles only |
-| Questions or documents in logs | Logs hold IDs, scores, timings and cost. LangSmith tracing and Streamlit statistics are off |
+| Questions or documents in logs | Logs are JSON lines with IDs, counts, timings and cost. A test checks that no question or title gets in. LangSmith tracing and Streamlit statistics are off |
 | Load balancer reached directly | Private. Port 80 accepts only [CloudFront's managed address list](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.md) |
 | Unsafe packages or images | Locked versions, image scan before deployment |
 
@@ -500,6 +508,8 @@ A sample suggests about 1,200 tokens per document on average, so expect 65,000-8
 4. **Rewritten:** code checks that every ID, number and quoted name in the rewrite appears in the question or the earlier turns. If not, the rewrite is dropped and the question is searched as typed.
 5. The answering model sees both versions.
 
+If the rewrite fails, takes over 5 seconds or is too long, the question is also searched as typed. A rewritten question depends on the chunks behind the turns it used, so those are saved with the new turn too.
+
 The rewrite call never sees documents. Search text over [1,024 characters](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md) is cut at a word; the embedding uses the full text.
 
 Example: "Who approved it?" after a question about PR 18449 becomes "Who approved PR 18449, the KMS circuit breaker?"
@@ -510,7 +520,7 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | Simultaneous users | Expected bottleneck | Change | Monthly cost | Trigger |
 |---|---|---|---|---|
 | 10 (2 questions a minute) | None | As built | $180 ($100 hosting, $80 models) | |
-| 100 (20 a minute) | API CPU | 2-4 API tasks; move the per-minute limit to DynamoDB | $1,050 | CPU over 60%, or p95 over 15 s |
+| 100 (20 a minute) | API CPU | 2-4 API tasks | $1,050 | CPU over 60%, or p95 over 15 s |
 | 1,000 (200 a minute) | Model request limits | 10 or more API tasks, higher Bedrock limits, answer cache keyed by access groups | $9,000-10,000 | Throttling over 1% |
 
 | Documents | Expected bottleneck | Change | Embedding, once | Index per month | Trigger |
@@ -518,6 +528,8 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | 26K (80K chunks) | None | As built | $1 | under $0.10 | |
 | 512K (1.5M chunks) | Loading time | Parallel loading | $14 | about $1 | Loading takes over 2 hours |
 | 5M (15M chunks) | Search speed and quality, re-sync | Queue and workers; split indexes by group | $135 | about $10 | Search p95 over 1 s, or lower recall |
+
+One API task works on 30 questions at once, because they mostly wait for the models. In Stage 8 the API scales from 1 to 2 tasks on questions per task, not on CPU, which stays low while waiting. The load balancer keeps each user on one chat task, because Streamlit holds the conversation in memory. The model's token limit per minute is not checked yet, and more tasks don't help once it is reached.
 
 S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md), so its limits are not the first problem.
 
@@ -571,7 +583,7 @@ Evaluation runs the same graph as the app, with both roles' groups and the `eval
 - **Judging:** the benchmark's own correctness and per-fact prompts (MIT license, credited), called through Bedrock. This matches its `--no-correction` mode. Faithfulness uses our own prompt and checks each statement against the chunks it cites.
 - **Headline score:** completeness if correct, otherwise 0. High-level questions are left out and shown beside it, together with the all-questions score.
 - **Final 400:** search metrics for BM25, vector and hybrid. Answers and judging for the frozen setup only.
-- **Judge check:** in Stage 5, a separate Claude agent marked 20 answers without seeing the judge's scores. Han marks 20 in Stage 7.
+- **Judge check:** in Stage 5, a separate Claude agent marked 20 answers without seeing the judge's scores. Another marks 20 in Stage 7. Han looks at disagreements.
 - **Held-back questions:** scripts read them, but reports for them show totals only until Stage 9 is final.
 - **Speed targets:** median under 6 seconds, p95 under 15. Stage 5 measured 2.4 and 3.3 on the laptop.
 
