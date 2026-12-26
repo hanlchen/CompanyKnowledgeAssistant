@@ -13,7 +13,7 @@ from botocore.exceptions import ClientError
 A_MINUTE = 10
 A_DAY = 100
 DOLLARS_A_DAY = Decimal("0.50")
-MOST = Decimal("0.03")
+MOST = Decimal("0.04")
 """Set aside for a question before it is asked. The highest possible cost of one is lower."""
 
 

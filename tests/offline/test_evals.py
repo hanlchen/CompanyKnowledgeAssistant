@@ -22,7 +22,7 @@ from rag.models.interface import ModelUnavailableError
 from rag.models.spending import Price, SpendingError, load_prices
 from rag.search.access import Scope
 from rag.search.interface import Chunk, SearchHit
-from rag.search.search import hybrid
+from rag.search.search import KEPT, hybrid
 
 PRICE = Price(Decimal("0.15"), Decimal("0.65"))
 SCOPE = Scope(frozenset({"company", "engineering"}))
@@ -146,7 +146,7 @@ def test_the_app_sets_aside_more_than_a_question_can_cost(index: MemoryIndex) ->
         Chunk(f"d{n}#1", f"d{n}", "t", "x" * 2200, "jira", "e", ("company",)) for n in range(20)
     ]
     hits = [SearchHit(chunk, 1.0) for chunk in long]
-    assert most_answer_cost("é" * 1000, hits, long[0], 24, price) < MOST
+    assert most_answer_cost("é" * 1000, hits, long[0], KEPT, price) < MOST
 
 
 def test_a_run_at_its_limit_reports_what_is_missing(
