@@ -45,3 +45,4 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups-new-before | 784,684 / 3,664 | $0.3164 | $0.1200 | $3.6144 |
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups-after | 662,013 / 2,897 | $0.2748 | $0.1012 | $3.7156 |
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups-new-after | 784,110 / 3,634 | $0.3164 | $0.1200 | $3.8356 |
+| 2026-12-26 | 8 | Local chat session | 644 / 50 | $0.50 | $0.0002 | $3.8358 |
