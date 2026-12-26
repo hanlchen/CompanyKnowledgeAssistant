@@ -46,7 +46,7 @@ On 400 questions held back until the end, marked by a different AI model:
 | Median time | 1.7 seconds |
 | Cost per question | $0.003 |
 
-About one answer in six is wrong but sounds sure, so check the sources. It can't count across documents, and can mix up similar ones. See [the answers](docs/ANSWER_RESULTS.md) and [the search tests](docs/SEARCH_COMPARISON.md).
+About one answer in six is wrong but sounds sure, so check the sources. It can't count across documents, and can mix up similar ones. See [all results](docs/ANSWER_RESULTS.md).
 
 ## More
 
