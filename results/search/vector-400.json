@@ -1,0 +1,136 @@
+{
+ "setup": {
+  "where": "S3 Vectors",
+  "search": "vector",
+  "bucket": "rag-vectors",
+  "index": "docs-v1",
+  "chunk_tokens": 500,
+  "overlap": "rules"
+ },
+ "commit": "dc30ad0",
+ "documents": 25722,
+ "all": {
+  "questions": 376,
+  "recall": 0.7322758358662614,
+  "mrr": 0.6480517561634583,
+  "top_1": 0.5718085106382979,
+  "top_3": 0.7127659574468085,
+  "top_5": 0.7367021276595744,
+  "top_10": 0.773936170212766
+ },
+ "by_type": {
+  "basic": {
+   "questions": 140,
+   "recall": 0.8285714285714286,
+   "mrr": 0.685017006802721,
+   "top_1": 0.6,
+   "top_3": 0.7714285714285715,
+   "top_5": 0.7928571428571428,
+   "top_10": 0.8285714285714286
+  },
+  "completeness": {
+   "questions": 16,
+   "recall": 0.4603918650793651,
+   "mrr": 0.7729166666666667,
+   "top_1": 0.75,
+   "top_3": 0.75,
+   "top_5": 0.8125,
+   "top_10": 0.875
+  },
+  "conflicting_info": {
+   "questions": 16,
+   "recall": 0.625,
+   "mrr": 0.640625,
+   "top_1": 0.5625,
+   "top_3": 0.6875,
+   "top_5": 0.75,
+   "top_10": 0.75
+  },
+  "constrained": {
+   "questions": 24,
+   "recall": 0.9583333333333334,
+   "mrr": 0.8854166666666666,
+   "top_1": 0.8333333333333334,
+   "top_3": 0.9166666666666666,
+   "top_5": 0.9583333333333334,
+   "top_10": 0.9583333333333334
+  },
+  "high_level": {
+   "questions": 0,
+   "recall": 0.0,
+   "mrr": 0.0,
+   "top_1": 0.0,
+   "top_3": 0.0,
+   "top_5": 0.0,
+   "top_10": 0.0
+  },
+  "info_not_found": {
+   "questions": 0,
+   "recall": 0.0,
+   "mrr": 0.0,
+   "top_1": 0.0,
+   "top_3": 0.0,
+   "top_5": 0.0,
+   "top_10": 0.0
+  },
+  "intra_document_reasoning": {
+   "questions": 32,
+   "recall": 0.9375,
+   "mrr": 0.8802083333333334,
+   "top_1": 0.84375,
+   "top_3": 0.90625,
+   "top_5": 0.90625,
+   "top_10": 0.9375
+  },
+  "miscellaneous": {
+   "questions": 16,
+   "recall": 0.9375,
+   "mrr": 0.8333333333333334,
+   "top_1": 0.75,
+   "top_3": 0.9375,
+   "top_5": 0.9375,
+   "top_10": 0.9375
+  },
+  "project_related": {
+   "questions": 32,
+   "recall": 0.7490451388888889,
+   "mrr": 0.9166666666666666,
+   "top_1": 0.875,
+   "top_3": 0.96875,
+   "top_5": 0.96875,
+   "top_10": 0.96875
+  },
+  "semantic": {
+   "questions": 100,
+   "recall": 0.5,
+   "mrr": 0.33065079365079364,
+   "top_1": 0.23,
+   "top_3": 0.4,
+   "top_5": 0.43,
+   "top_10": 0.5
+  }
+ },
+ "kept_chunks": {
+  "8": {
+   "right_documents": 0.7056769250253293,
+   "estimated_tokens": 3277
+  },
+  "12": {
+   "right_documents": 0.7291729989868287,
+   "estimated_tokens": 4913
+  },
+  "16": {
+   "right_documents": 0.7563966987504221,
+   "estimated_tokens": 6554
+  },
+  "24": {
+   "right_documents": 0.7987535883147585,
+   "estimated_tokens": 9827
+  }
+ },
+ "search_seconds": {
+  "median": 0.113,
+  "p95": 0.121,
+  "slowest": 0.174
+ }
+}

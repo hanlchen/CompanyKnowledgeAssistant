@@ -12,7 +12,7 @@
 | 6 Access, API and chat | Approved | [#8](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/8) | 2026-12-25 |
 | 7 Scale to 100 questions, follow-ups, re-sync | Approved | [#9](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/9) | 2026-12-26 |
 | 8 AWS app stack and rehearsal | Waiting for Han | [#10](https://github.com/hanlchen/CompanyKnowledgeAssistant/pull/10) | |
-| 9 Final score, demo and teardown | Not started | | |
+| 9 Final score, demo and teardown | Final score done, the rest waits for Stage 8 | | |
 
 ## Notes for the next session
 - Stage 0: the fakes are in `tests/fakes.py`, with 20 made-up documents in `tests/fixtures/documents.json`. Grow these towards 200 as later stages need them.
