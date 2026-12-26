@@ -24,8 +24,7 @@ from fakes import (
 from fastapi.testclient import TestClient
 
 from rag.answer.graph import REFUSAL
-from rag.api.app import Services, create_app
-from rag.api.limits import LimitError, MinuteLimit
+from rag.api.app import AT_ONCE, Services, create_app
 from rag.api.login import User, cognito
 from rag.evals.scope import evaluation_scope
 from rag.logs import JsonLines, trace
@@ -196,19 +195,6 @@ def test_every_refusal_looks_the_same(services: Services, embedder: HashEmbedder
 def test_limits(services: Services) -> None:
     client = TestClient(create_app(replace(services, limits=MemoryLimits(2))))
     assert [ask(client, "sales", "x").status_code for _ in range(3)] == [200, 200, 429]
-    client = TestClient(create_app(services))
-    assert [ask(client, "sales", "x").status_code for _ in range(11)][-2:] == [200, 429]
-    assert ask(client, "engineer", "x").status_code == 200  # Each user has their own limit.
-
-
-def test_the_minute_limit_ends() -> None:
-    now = [0.0]
-    limit = MinuteLimit(1, lambda: now[0])
-    limit.take("a")
-    with pytest.raises(LimitError):
-        limit.take("a")
-    now[0] = 60.0
-    limit.take("a")
 
 
 def test_failures_give_no_details(services: Services, caplog: pytest.LogCaptureFixture) -> None:
@@ -357,3 +343,16 @@ def test_the_evaluation_account_cannot_start_on_aws(monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("ECS_CONTAINER_METADATA_URI_V4", "http://169.254.170.2/v4/x")
     with pytest.raises(RuntimeError):
         evaluation_scope(USERS)
+
+
+def test_one_server_works_on_many_questions_at_once(services: Services) -> None:
+    def slow(_: str) -> list[float]:
+        time.sleep(0.3)
+        return [0.0] * 256
+
+    client = TestClient(create_app(replace(services, embed=slow)))
+    with client, ThreadPoolExecutor(AT_ONCE) as pool:
+        start = time.perf_counter()
+        replies = list(pool.map(lambda _: ask(client, "sales", "x").status_code, range(AT_ONCE)))
+    assert set(replies) == {200}
+    assert time.perf_counter() - start < 3  # One after another would take 9 seconds.

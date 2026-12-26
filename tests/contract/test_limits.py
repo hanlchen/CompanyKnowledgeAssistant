@@ -20,7 +20,7 @@ def allowed(limits: TableLimits, user: str) -> bool:
 
 def test_requests_at_the_same_time_cannot_pass_the_limit(aws: boto3.Session) -> None:
     client, name = aws.client("dynamodb"), f"test-{uuid4()}"
-    limits = TableLimits(client, "rag", a_day=5, dollars_a_day=Decimal(100), app=name)
+    limits = TableLimits(client, "rag", a_day=5, a_minute=99, dollars_a_day=Decimal(100), app=name)
     with ThreadPoolExecutor(12) as pool:
         assert sum(pool.map(lambda _: allowed(limits, name), range(12))) == 5
 
@@ -40,3 +40,15 @@ def test_a_limit_is_exact(aws: boto3.Session, most: int) -> None:
     name = f"test-{uuid4()}"
     limits = TableLimits(aws.client("dynamodb"), "rag", a_day=most, app=name)
     assert [allowed(limits, name) for _ in range(2)].count(True) == most
+
+
+def test_the_minute_limit_is_shared_by_servers_but_not_by_users(aws: boto3.Session) -> None:
+    name = f"test-{uuid4()}"
+    servers = [
+        TableLimits(aws.client("dynamodb"), "rag", dollars_a_day=Decimal(100), a_minute=3, app=name)
+        for _ in range(2)
+    ]
+    # If a new minute starts halfway, the second round is inside one minute.
+    rounds = [sum(allowed(servers[n % 2], name) for n in range(8)) for _ in range(2)]
+    assert 0 in rounds or sum(rounds) == 6
+    assert allowed(servers[0], f"{name}-other")

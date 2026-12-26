@@ -140,7 +140,7 @@ Limits are [100 KB of metadata per vector and 500 vectors per write](https://doc
 | User limit | `USER#<sub>` / `LIMIT#<date>` | Questions today | 2 days |
 | App budget | `APP` / `SPEND#<date>` | Dollars reserved and spent | 30 days |
 
-Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit is kept in memory, which is enough for one API task.
+Daily limits use conditional writes, so two requests can't both take the last slot. Each question first sets aside $0.03 of the day's budget, more than one question can cost, and then replaces it by the real cost. If a question fails, the $0.03 stays, because AWS may have billed it. The 10-a-minute limit counts per clock minute in the same table, so several API tasks share it.
 
 **Cache:** a repeated question skips Nemotron if it would read exactly the same text. The key covers the question, every passage, the rules and the model. Search and both access checks still run each time. So after any change to a document that was read, to its access, or to what the search finds, the old reply is no longer found. Refusals and broken replies aren't cached, and test runs don't use the cache. Only the same wording counts as the same question: matching similar questions could give the answer to a different one.
 
@@ -515,7 +515,7 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | Simultaneous users | Expected bottleneck | Change | Monthly cost | Trigger |
 |---|---|---|---|---|
 | 10 (2 questions a minute) | None | As built | $180 ($100 hosting, $80 models) | |
-| 100 (20 a minute) | API CPU | 2-4 API tasks; move the per-minute limit to DynamoDB | $1,050 | CPU over 60%, or p95 over 15 s |
+| 100 (20 a minute) | API CPU | 2-4 API tasks | $1,050 | CPU over 60%, or p95 over 15 s |
 | 1,000 (200 a minute) | Model request limits | 10 or more API tasks, higher Bedrock limits, answer cache keyed by access groups | $9,000-10,000 | Throttling over 1% |
 
 | Documents | Expected bottleneck | Change | Embedding, once | Index per month | Trigger |
@@ -523,6 +523,8 @@ Only the smallest version is built. Costs are rough. They assume each active use
 | 26K (80K chunks) | None | As built | $1 | under $0.10 | |
 | 512K (1.5M chunks) | Loading time | Parallel loading | $14 | about $1 | Loading takes over 2 hours |
 | 5M (15M chunks) | Search speed and quality, re-sync | Queue and workers; split indexes by group | $135 | about $10 | Search p95 over 1 s, or lower recall |
+
+One API task works on 30 questions at once, because they mostly wait for the models. In Stage 8 the API scales from 1 to 2 tasks on questions per task, not on CPU, which stays low while waiting. The load balancer keeps each user on one chat task, because Streamlit holds the conversation in memory. The model's token limit per minute is not checked yet, and more tasks don't help once it is reached.
 
 S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.md), so its limits are not the first problem.
 

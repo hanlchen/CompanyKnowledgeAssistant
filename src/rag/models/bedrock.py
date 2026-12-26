@@ -24,7 +24,12 @@ TEMPLATE_TOKENS = 500
 
 def bedrock_client(session: boto3.Session, timeout: float) -> Any:  # noqa: ANN401
     """One attempt only: a hidden retry could be billed without being counted."""
-    config = Config(retries={"total_max_attempts": 1}, read_timeout=timeout, connect_timeout=10)
+    config = Config(
+        retries={"total_max_attempts": 1},
+        read_timeout=timeout,
+        connect_timeout=10,
+        max_pool_connections=60,
+    )
     return session.client("bedrock-runtime", config=config)
 
 

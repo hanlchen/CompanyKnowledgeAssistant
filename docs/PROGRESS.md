@@ -32,4 +32,5 @@
 - Stage 6: `uv run rag paid chat --approve-usd <amount>` runs the API and the chat on the laptop, at most $0.50 a session. It needs `.streamlit/secrets.toml`, which Han writes with `infra/base/write_login_file.sh`. Never print that file.
 - To stop a chat that runs in the background, send its process a normal stop signal, or its cost isn't recorded.
 - The API takes one question at a time and has no `conversation_id` yet. Stage 7 adds history and follow-ups.
+- Stage 8: before scaling, check Nemotron's limit on tokens a minute.
 - Stage 7: a run's limit is now about twice its likely cost. `uv run rag stats` shows the chat's speed, cost, failures and ratings from `data/logs/chat.jsonl`, with warnings. Log through `rag.logs.event`, and never log text.

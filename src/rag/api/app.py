@@ -3,6 +3,8 @@
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from secrets import token_hex
@@ -19,7 +21,7 @@ from starlette.exceptions import HTTPException
 from rag import logs
 from rag.answer.graph import REFUSAL, Result, build
 from rag.api.answers import Answers, Saved
-from rag.api.limits import LimitError, Limits, MinuteLimit
+from rag.api.limits import LimitError, Limits
 from rag.api.login import InvalidTokenError, NoRoleError, TokenVerifier, User
 from rag.models.interface import ChatModel
 from rag.models.meter import Meter
@@ -33,6 +35,8 @@ LONGEST_QUESTION = 1000
 LONGEST_BODY = 16_000
 EXCERPT = 300
 SECONDS = 60
+AT_ONCE = 30
+"""Questions one server works on at the same time. The others wait."""
 
 
 @dataclass(frozen=True)
@@ -128,7 +132,8 @@ def _answer_out(trace_id: str, result: Result) -> AnswerOut:
 def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
     # No documentation pages: they would tell a stranger how to call the API.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    a_minute = MinuteLimit()
+    # Questions mostly wait for the models. Python's own pool has only 6 threads on 2 CPUs.
+    pool = ThreadPoolExecutor(AT_ONCE, "question")
 
     @app.middleware("http")
     async def first(
@@ -183,7 +188,6 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
     def answer(user: User, question: str, trace_id: str) -> AnswerOut:
         start = perf_counter()
         scope = user_scope(user, services.users)
-        a_minute.take(user.id)
         services.limits.take(user.id)
         reranker, model = (Meter(m, services.price) for m in (services.reranker, services.model))
         graph = build(services.index, scope, services.embed, reranker, model)
@@ -222,7 +226,9 @@ def create_app(services: Services, seconds: float = SECONDS) -> FastAPI:
     async def chat(
         request: Request, user: Annotated[User, Depends(signed_in)], body: Question
     ) -> AnswerOut:
-        work = asyncio.to_thread(answer, user, body.question, request.state.trace_id)
+        work = asyncio.get_running_loop().run_in_executor(
+            pool, copy_context().run, answer, user, body.question, request.state.trace_id
+        )
         try:
             return await asyncio.wait_for(work, seconds)
         except AccessError:

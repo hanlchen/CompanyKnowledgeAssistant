@@ -581,7 +581,12 @@ def chat(approve_usd: Approval = None) -> None:
         session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
         typer.echo("Warming up the model. This can take a minute or two.")
         warm_chat(_answer_model(settings, session, allowance, 120))
-        quick = Config(connect_timeout=5, read_timeout=5, retries={"total_max_attempts": 3})
+        quick = Config(
+            connect_timeout=5,
+            read_timeout=5,
+            retries={"total_max_attempts": 3},
+            max_pool_connections=60,
+        )
         embedding = models["embedding"]
         embedder = TitanEmbedder(
             embedding,
