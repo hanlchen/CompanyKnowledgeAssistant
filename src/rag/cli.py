@@ -212,12 +212,14 @@ def _search_setup(file: Path = DEVELOPMENT) -> tuple[Any, ...]:
     return settings, session, index, evaluation_scope(load_users(CONFIG)), questions, store
 
 
-def _save_search(name: str, place: dict[str, Any], documents: int, result: dict[str, Any]) -> None:
+def _save_search(
+    name: str, place: dict[str, Any], documents: int, result: dict[str, Any], count: int = 100
+) -> None:
     from rag.evals.chunk_test import commit
 
     setup = {"where": "S3 Vectors", "search": name, **place}
     result = {"setup": setup, "commit": commit(), "documents": documents} | result
-    output = Path("results/search") / f"{name}-100.json"
+    output = Path("results/search") / f"{name}-{count}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=1) + "\n")
     score, kept = result["all"], result["kept_chunks"]
@@ -231,16 +233,24 @@ def _save_search(name: str, place: dict[str, Any], documents: int, result: dict[
 
 
 @evals.command("search")
-def eval_search() -> None:
+def eval_search(
+    test: Annotated[bool, typer.Option(help="Use the 400 held-back questions. Once only.")] = False,
+) -> None:
     """Compare the search setups in the real index, with the development questions."""
+    from rag.evals import final
     from rag.evals.search_run import Kind, run
 
-    settings, _, index, scope, questions, store = _search_setup()
+    file = final.QUESTIONS if test else DEVELOPMENT
+    settings, _, index, scope, questions, store = _search_setup(file)
     documents = len(_documents(False))
     kinds: tuple[Kind, ...] = ("keyword", "vector", "hybrid-equal", "hybrid")
+    if test:
+        kinds = ("keyword", "vector", "hybrid")
     for name in kinds:
         result = run(index, scope, questions, name, store.get)
-        _save_search(name, settings["search"], documents, result)
+        if test:
+            result = final.totals(result)
+        _save_search(name, settings["search"], documents, result, len(questions))
 
 
 def _documents(sample: bool) -> list[Document]:
@@ -339,6 +349,31 @@ def embed_sample(approve_usd: Approval = None) -> None:
         return embed_all(texts, store, embedder, typer.echo)
 
     _run_paid("Embed the 5% sample", estimate(missing, price), approve_usd, job)
+
+
+@paid.command("embed-test")
+def embed_test(approve_usd: Approval = None) -> None:
+    """Embed the 400 held-back questions."""
+    import boto3
+
+    from rag.evals import final
+    from rag.evals.search_run import read_questions
+    from rag.index.embed import VectorStore, embed_all, estimate
+    from rag.models.bedrock import TitanEmbedder, bedrock_client
+
+    settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
+    model = settings["models"]["embedding"]
+    price = load_prices(CONFIG / "prices.yaml")[model]
+    texts = [question["question"] for question in read_questions(final.QUESTIONS)]
+    store = VectorStore(VECTORS)
+
+    def job(allowance: Allowance) -> bool:
+        session = boto3.Session(profile_name=settings["profile"], region_name=settings["region"])
+        client = bedrock_client(session, timeout=30)
+        embedder = TitanEmbedder(model, client=client, price=price, allowance=allowance)
+        return embed_all(texts, store, embedder, typer.echo)
+
+    _run_paid("Embed the test questions", estimate(store.missing(texts), price), approve_usd, job)
 
 
 @paid.command()
@@ -499,10 +534,18 @@ def _answer_model(
 
 
 QuestionSet = Annotated[
-    Literal["starter", "dev"], typer.Option("--questions", help="20 starter or 100 development.")
+    Literal["starter", "dev", "test"],
+    typer.Option("--questions", help="20 starter, 100 development or 400 held back."),
 ]
 RunName = Annotated[str, typer.Option(help="Name of the result files in results/answers.")]
-SETS = {"starter": STARTER, "dev": DEVELOPMENT}
+SETS = {"starter": STARTER, "dev": DEVELOPMENT, "test": Path("data/eval/test_400.jsonl")}
+
+
+def _answer_folder(name: str) -> Path:
+    """The answers to the held-back questions stay out of Git."""
+    from rag.evals import final
+
+    return final.PRIVATE if name == final.NAME else ANSWERS
 
 
 @paid.command("answer")
@@ -513,13 +556,25 @@ def answer_questions(
     keyword_only: Annotated[bool, typer.Option(help="The simple setup we compare with.")] = False,
 ) -> None:
     """Answer a set of questions, and write a sheet to mark. Gives no scores."""
+    from rag.evals import final
     from rag.evals.answer_run import answer_all, answer_one, likely_answer_cost, save, sheet
     from rag.evals.chunk_test import checked_chunks, commit
     from rag.models.spending import round_up
     from rag.search.rerank import TIMEOUT
     from rag.search.search import KEPT, hybrid
 
+    if (questions_from == "test") != (name == final.NAME):
+        raise typer.BadParameter(f"The held-back questions go with the name {final.NAME}")
     settings, session, index, scope, questions, store = _search_setup(SETS[questions_from])
+    folder, every, old = _answer_folder(name), questions, []
+    if questions_from == "test" and (folder / f"{name}.json").exists():
+        old = json.loads((folder / f"{name}.json").read_text())["answers"]
+        questions = final.unanswered(every, old)
+        if not questions:
+            typer.echo(
+                "The held-back questions are already answered. They run only once.", err=True
+            )
+            raise typer.Exit(1)
     price = load_prices(CONFIG / "prices.yaml")[settings["models"]["answer"]]
     place = settings["search"]
     everything = checked_chunks(_documents(False), place["chunk_tokens"], place["overlap"])
@@ -539,7 +594,7 @@ def answer_questions(
                 question, index, scope, store.get, reranker, model, price, KEPT, keyword_only
             )
 
-        rows = answer_all(questions, one)
+        rows = final.merge(every, old, answer_all(questions, one))
         setup = {
             "commit": commit(),
             "documents": len(_documents(False)),
@@ -549,10 +604,10 @@ def answer_questions(
             "questions": questions_from,
             "keyword_only": keyword_only,
         }
-        save(ANSWERS / f"{name}.json", {"setup": setup, "answers": rows})
-        save(ANSWERS / f"{name}.md", sheet(questions, rows))
+        save(folder / f"{name}.json", {"setup": setup, "answers": rows})
+        save(folder / f"{name}.md", sheet(every, rows))
         failed = sum("error" in row for row in rows)
-        typer.echo(f"{len(rows)} questions, {failed} errors. See {ANSWERS}/{name}.md.")
+        typer.echo(f"{len(rows)} questions, {failed} errors. See {folder}/{name}.md.")
         return failed == 0
 
     what = f"Answer {len(questions)} questions: {name}"
@@ -640,7 +695,8 @@ def judge_answers(approve_usd: Approval = None, name: RunName = "dev") -> None:
     settings = yaml.safe_load((CONFIG / "settings.yaml").read_text())
     judge, place = settings["models"]["judge"], settings["search"]
     price = load_prices(CONFIG / "prices.yaml")[judge]
-    saved = json.loads((ANSWERS / f"{name}.json").read_text())
+    folder = _answer_folder(name)
+    saved = json.loads((folder / f"{name}.json").read_text())
     questions = read_questions(SETS[saved["setup"].get("questions", "starter")])
     rows = saved["answers"]
     wanted = {source["key"].rpartition("#")[0] for row in rows for source in row["sources"]}
@@ -662,8 +718,10 @@ def judge_answers(approve_usd: Approval = None, name: RunName = "dev") -> None:
             )
         result = summary(questions, rows, scores)
         content = {"setup": saved["setup"], "all": result, "scores": scores}
-        save(ANSWERS / f"{name}-scores.json", content)
-        save(ANSWERS / f"{name}-scored.md", sheet(questions, rows, scores))
+        save(folder / f"{name}-scores.json", content)
+        save(folder / f"{name}-scored.md", sheet(questions, rows, scores))
+        if folder != ANSWERS:
+            save(ANSWERS / f"{name}-scores.json", {"setup": saved["setup"], "all": result})
         typer.echo(json.dumps(result, indent=1))
         return result["not_judged"] == 0
 
