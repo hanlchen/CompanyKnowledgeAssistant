@@ -4,7 +4,7 @@ A chatbot that answers questions from a company's Slack, email, tickets, wikis a
 
 You sign in and ask in a chat window. It searches by keyword and by meaning, and an AI model ranks the results and writes an answer with its sources. Each search returns only what your role may see.
 
-You can ask follow-up questions such as "Who approved it?". It runs on a laptop with AWS services behind it.
+You can ask follow-up questions. It runs on a laptop with AWS services behind it.
 
 The company is fictional. The data comes from [EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench).
 
@@ -34,20 +34,19 @@ uv run rag paid chat --approve-usd 0.50
 
 ## How well it works
 
-On 100 questions, scored by a different AI model:
+On 400 held-back questions, marked by a different AI model:
 
 | | Result |
 |---|---|
-| Correct answers | 84% (keyword search alone: 71%) |
-| Wrong answers given with confidence | 9% |
-| Statements supported by the source they cite | 93% |
-| Refused when the answer isn't in the documents | 4 of 4 |
-| Median time | 2.2 seconds |
+| Correct answers | 81% |
+| Wrong answers given with confidence | 15.5% (our target was 10%) |
+| Statements supported by the source they cite | 94% |
+| Refused when the answer isn't in the documents | 16 of 16 |
+| Right documents in the search's top 10 | 87% (keyword only: 86%, meaning only: 73%) |
+| Median time | 1.7 seconds |
 | Cost per question | $0.003 |
 
-In test conversations, 35 of 38 answers were correct.
-
-We tuned it on these 100 questions, so expect less on new ones. It can't count across many documents, and it can mix up similar documents. See [the answers](docs/ANSWER_RESULTS.md) and [the search tests](docs/SEARCH_COMPARISON.md).
+About one answer in six is wrong but sounds sure, so check the sources. It can't count across documents, and can mix up similar ones. See [all results](docs/ANSWER_RESULTS.md).
 
 ## More
 

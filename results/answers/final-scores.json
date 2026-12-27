@@ -1,0 +1,85 @@
+{
+ "setup": {
+  "commit": "dc30ad0",
+  "documents": 25722,
+  "index": "docs-v1",
+  "models": {
+   "answer": "nvidia.nemotron-super-3-120b",
+   "judge": "deepseek.v3.2",
+   "embedding": "amazon.titan-embed-text-v2:0"
+  },
+  "chunks": 24,
+  "questions": "test",
+  "keyword_only": false
+ },
+ "all": {
+  "questions": 400,
+  "all_correct": 0.8125,
+  "confidently_wrong": 0.155,
+  "headline": 0.7817,
+  "headline_with_high_level": 0.7736,
+  "correct": 0.8214,
+  "complete": 0.8671,
+  "faithful": 0.9432,
+  "document_recall": 0.7883,
+  "documents_read": 0.8677,
+  "extra_documents": 0.2048,
+  "not_found_refused": [
+   16,
+   16
+  ],
+  "wrong_refusals": [
+   13,
+   384
+  ],
+  "correct_by_type": {
+   "basic": [
+    126,
+    140
+   ],
+   "completeness": [
+    9,
+    16
+   ],
+   "conflicting_info": [
+    13,
+    16
+   ],
+   "constrained": [
+    22,
+    24
+   ],
+   "high_level": [
+    3,
+    8
+   ],
+   "info_not_found": [
+    16,
+    16
+   ],
+   "intra_document_reasoning": [
+    30,
+    32
+   ],
+   "miscellaneous": [
+    16,
+    16
+   ],
+   "project_related": [
+    24,
+    32
+   ],
+   "semantic": [
+    66,
+    100
+   ]
+  },
+  "errors": 0,
+  "not_judged": 0,
+  "seconds": {
+   "median": 1.69,
+   "p95": 2.82
+  },
+  "usd_per_question": 0.003067
+ }
+}

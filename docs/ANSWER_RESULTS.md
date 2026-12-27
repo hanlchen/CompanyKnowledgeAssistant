@@ -1,5 +1,20 @@
 # Answer results
 
+## Final test: the 400 held-back questions
+Run once on 2026-12-26, with the setup frozen after Stage 7. The totals are in `results/answers/final-scores.json` and `results/search/*-400.json`.
+
+| | 100 development questions | 400 held-back questions |
+|---|---|---|
+| Correct | 84% | 81.25% (325 of 400; 95% range 77% to 85%) |
+| Wrong, given with confidence (target: at most 10%) | 9% | **15.5%, missed** (62 of 400; 95% range 12% to 19%) |
+| Refused, although the answer exists | 7 of 96 | 13 of 384 |
+| Refused, when there is no answer | 4 of 4 | 16 of 16 |
+| Statements supported by their source | 93% | 94% |
+| Right documents among those read | 89% | 87% |
+| Main score, without high-level questions | 78.1% | 78.2% |
+
+The chatbot refused less often than on the development questions, and was wrong more often instead. The weakest large group is questions worded differently from the document ("semantic"): 66 of 100 correct. Nothing is tuned after this test.
+
 ## 100 development questions
 Answered by Nemotron 3 Super and judged by DeepSeek v3.2, over 25,722 documents. The 20 starter questions below are among them.
 

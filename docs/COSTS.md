@@ -46,3 +46,6 @@ Limit: **$25.00**. Budget alerts at $10 and $18.
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups-after | 662,013 / 2,897 | $0.2748 | $0.1012 | $3.7156 |
 | 2026-12-26 | 7 | Hold 10 conversations: follow-ups-new-after | 784,110 / 3,634 | $0.3164 | $0.1200 | $3.8356 |
 | 2026-12-26 | 8 | Local chat session | 644 / 50 | $0.50 | $0.0002 | $3.8358 |
+| 2026-12-26 | 9 | Embed the test questions | 15,216 / 0 | $0.0006 | $0.0004 | $3.8362 |
+| 2026-12-26 | 9 | Answer 400 questions: final | 7,945,102 / 53,950 | $3.1285 | $1.2269 | $5.0631 |
+| 2026-12-26 | 9 | Judge 400 answers: final | 1,210,663 / 39,047 | $3.0324 | $0.8229 | $5.8860 |
