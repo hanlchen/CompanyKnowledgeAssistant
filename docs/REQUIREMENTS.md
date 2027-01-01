@@ -9,7 +9,7 @@ Build an enterprise-style chatbot that answers employees' questions from interna
 - Search beats a keyword-only baseline, with measured numbers for each improvement.
 - Users never see documents outside their access.
 - Answers cite their sources, and the bot says when the answer isn't in the data.
-- It runs on AWS from Terraform, and total spending stays under $25.
+- It runs on AWS from Terraform, and total spending stays under $40.
 
 **Not in scope:** real company data, live connectors to Slack or Gmail, single sign-on, mobile, an always-on public demo, the full 512K documents, model fine-tuning.
 
@@ -59,7 +59,7 @@ People: engineer is Ethan Park (Engineering Manager), sales is Rohan Mehta (Sale
 - Interface: simple Streamlit web chat, calling the API.
 
 ## 5. Architecture
-**Fixed by Han:** Amazon S3 Vectors for search, LangChain and LangGraph, AWS, Terraform, Streamlit, two roles with login, build locally first, $25 in total.
+**Fixed by Han:** Amazon S3 Vectors for search, LangChain and LangGraph, AWS, Terraform, Streamlit, two roles with login, build locally first, $40 in total.
 
 The rest of this section is a proposal. The agent confirms or improves it in `ARCHITECTURE.md`, which becomes the source of truth once approved.
 
@@ -122,7 +122,7 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 - Always state the corpus size with a score. Scores on 26K documents can't be compared with the public leaderboard.
 - With 20 questions, one question is worth 5 points. Don't draw conclusions from small differences.
 
-## 7. Budget: $25 in total
+## 7. Budget: $40 in total
 | Item | Planned |
 |---|---|
 | Embeddings and loading, once | $1.20 |
@@ -130,9 +130,9 @@ Starter mix: 5 basic, 4 semantic, 2 intra-document, 2 project, 2 constrained, 2 
 | Tests, local chat sessions and search experiments | $1.25 |
 | AWS hosting, at most 30 hours, and the rest of AWS | $4.90 |
 | **Planned total** | **$14.00** |
-| Reserve | $11.00 |
+| Reserve | $26.00 |
 
-These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
+These are the estimates for version 1, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows the working. Stage 2 replaces them with checked prices. If money runs short, shrink the 400-question run first. AWS alerts can lag and don't stop spending, so the `rag paid` command is the real guard.
 
 ## 8. Decision log
 | Date | Decision | Reason |
@@ -202,3 +202,5 @@ These are estimates, updated on 2026-12-25; `ARCHITECTURE.md` section 10 shows t
 | 2026-12-26 | Follow-up tests are marked by code, on exact names and numbers, not by the judge | Free, and it can't be too kind |
 | 2026-12-26 | Follow-ups don't read the documents of earlier answers first. Han approved a test, and it was undone | 35 of 38 on new conversations with and without it |
 | 2026-12-26 | The setup is final, and the 400-question run is prepared before Stage 8 is merged | Han decided. The run needs nothing from the AWS rehearsal. Its single results stay in `data/`, which Git ignores |
+| 2027-01-01 | The total budget is $40 instead of $25 | Han decided. It leaves room for repeated runs in version 2. Each paid run still needs its own approval |
+| 2027-01-01 | In the version 2 plan, step 3 (new embeddings) needs its own approval after step 2 | Han agreed. It is the most expensive step and the least certain to help. This doesn't approve version 2 itself |

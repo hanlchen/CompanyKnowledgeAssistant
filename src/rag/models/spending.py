@@ -11,7 +11,7 @@ from threading import Lock
 
 import yaml
 
-LIMIT = Decimal(25)
+LIMIT = Decimal(40)
 SMALLEST = Decimal("0.0001")
 NOT_FINISHED = "not finished"
 HEADER = "| Date | Stage |"

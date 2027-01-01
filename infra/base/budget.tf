@@ -1,8 +1,8 @@
-# Alerts only. The $25 limit is enforced by `rag paid`, because AWS bills arrive hours late.
+# Alerts only. The $40 limit is enforced by `rag paid`, because AWS bills arrive hours late.
 resource "aws_budgets_budget" "project" {
   name              = "company-knowledge-assistant"
   budget_type       = "COST"
-  limit_amount      = "25"
+  limit_amount      = "40"
   limit_unit        = "USD"
   time_unit         = "CUSTOM"
   time_period_start = "2026-12-01_00:00"
@@ -15,7 +15,7 @@ resource "aws_budgets_budget" "project" {
   }
 
   dynamic "notification" {
-    for_each = [10, 18]
+    for_each = [10, 18, 30]
     content {
       comparison_operator        = "GREATER_THAN"
       notification_type          = "ACTUAL"

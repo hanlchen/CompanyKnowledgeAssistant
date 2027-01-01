@@ -1,6 +1,6 @@
 # Costs
 
-Limit: **$25.00**. Budget alerts at $10 and $18.
+Limit: **$40.00**, raised from $25 on 2027-01-01. Budget alerts at $10, $18 and $30.
 
 `rag paid` writes this table. A run marked "not finished" counts at its full estimate.
 

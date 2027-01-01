@@ -1,9 +1,9 @@
 # Version 2: more correct answers
 
-**Status: proposed on 2026-12-29, replacing the proposal of 2026-12-26. Nothing here is built or approved.** Version 1 keeps its final score: 81% correct, 15.5% confidently wrong. Work starts after Stage 9.
+**Status: proposed on 2026-12-29, updated on 2027-01-01. Nothing here is built or approved.** Version 1 keeps its final score: 81% correct, 15.5% confidently wrong. Work starts after Stage 9.
 
 ## Target
-On questions held back from development: **at least 87% correct, and at most 10% confidently wrong.** 90% would be a very good result. The total stays under **$25**.
+On questions held back from development: **at least 87% correct, and at most 10% confidently wrong.** 90% would be a very good result. The total stays under **$40**.
 
 **Why not 95%:** even when the chatbot reads every right document, it is correct 94% of the time. The best result we found for this benchmark is [91.2%](https://getunblocked.com/benchmarks/context/), reported by the vendor itself, on all 512K documents.
 
@@ -35,7 +35,7 @@ The cheapest test comes first. Each step has to pass before the next one is paid
 | 0 | Split the questions. Run version 1 on the 200 opened ones | No test, this is the starting point | $1.00 |
 | 1 | Cohere Rerank 3.5 scores up to 100 chunks and replaces Nemotron as reranker. The same scores show whether 50 is enough | The search rule. Then all 300 are answered and judged, and correct doesn't fall | $2.20 |
 | 2 | Check and search again (below) | The answer rule | $2.40 |
-| 3 | Cohere Embed v4 instead of Titan, on all documents. Tested on the laptop before any new index in AWS | The search rule. Then as in step 1 | $5.60 |
+| 3, **only with a separate approval** | Cohere Embed v4 instead of Titan, on all documents. Tested on the laptop before any new index in AWS | The search rule. Then as in step 1 | $5.60 |
 | 4 | The closed 200, once | Final score, whatever it is | $1.60 |
 | | **Total** | | **$12.80** |
 
@@ -45,7 +45,7 @@ The cheapest test comes first. Each step has to pass before the next one is paid
 
 **Both rules:** the questions that got better outnumber those that got worse by more than chance (p below 0.05).
 
-**Before step 3:** count how many failures are still caused by search. If there are too few to gain 3 points, skip it.
+**After step 2, work stops.** The report shows the results of steps 1 and 2, and how many failures are still caused by search. If there are too few to gain 3 points, step 3 is skipped. Otherwise Han decides: step 3 needs its own approval, and approving this plan doesn't include it. Without step 3, the plan costs $7.20.
 
 ### Step 2: check and search again
 1. Before answering, a model checks the sources. Do they cover every part of the question, for the same company, project and date?
@@ -58,12 +58,12 @@ Rewording every question didn't help in version 1. This is different, because it
 | | |
 |---|---|
 | Spent on models so far (`docs/COSTS.md`) | $5.89 |
-| This plan | $12.80 |
+| This plan, with step 3 | $12.80 |
 | Reserved for the AWS rehearsal and demo: 30 hours at most, images and logs | $4.60 |
 | **Total** | **$23.29** |
-| **Left of $25** | **$1.71** |
+| **Left of $40** | **$16.71** |
 
-That leaves little room for repeated runs. If money runs short, step 3 is dropped first. Each paid run still needs its own approval, or a list with a total.
+Without step 3, $22.31 is left. That leaves room for repeated runs, but it isn't a reason to add steps. Each paid run still needs its own approval, or a list with a total.
 
 Prices from AWS's public price list, read on 2026-12-29: Embed v4 $0.12 per million tokens, Rerank 3.5 $0.002 per search of up to 100 chunks. Embedding everything assumes the 31.2 million tokens that Titan counted. Cohere may count differently.
 
@@ -77,7 +77,7 @@ A question would cost about $0.005 instead of $0.003.
 - **Access:** the second search uses the same search module and the same filter. The model can't change who the user is. The leak tests run again with two rounds.
 
 ## Later, only with a new approval
-- **A short AI description of each document**, used only for searching. It fits our weakest large group, questions worded differently from the document (66 of 100 correct). It costs about $11, which doesn't fit in $25.
+- **A short AI description of each document**, used only for searching. It fits our weakest large group, questions worded differently from the document (66 of 100 correct). It costs about $11. That now fits in the budget, but it isn't part of this plan.
 - **A stronger answer model.** It is needed to pass about 94%, but search loses more answers today.
 
 ## Not in the plan
@@ -85,6 +85,7 @@ A question would cost about $0.005 instead of $0.003.
 - Counting across many documents: it needs a different kind of search.
 
 ## What Han decides
-1. This plan and its target, as a new design approval in `docs/APPROVALS.md`. `ARCHITECTURE.md` and the build plan are updated after that, before any code.
+1. Steps 0, 1, 2 and 4 and the target, as a new design approval in `docs/APPROVALS.md`. `ARCHITECTURE.md` and the build plan are updated after that, before any code.
 2. Opening 200 of the 400 questions.
-3. Using Cohere's models, and calling Virginia for reranking.
+3. Using Cohere Rerank 3.5, and calling Virginia for it.
+4. After step 2: whether to do step 3.

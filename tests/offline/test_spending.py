@@ -57,13 +57,13 @@ def test_a_run_is_logged_and_added_up(file: Path) -> None:
 
 
 def test_refused_past_the_total_limit(file: Path) -> None:
-    spend(file, "24", "24", "24")
+    spend(file, "39", "39", "39")
     before = file.read_text()
     with pytest.raises(SpendingError, match="limit"):
         spend(file, "1.01", "100", "0.1")
     assert file.read_text() == before
     spend(file, "1", "1", "1")
-    assert Ledger(file).total() == 25
+    assert Ledger(file).total() == 40
 
 
 def test_a_failed_run_keeps_what_it_spent(file: Path) -> None:
@@ -110,7 +110,7 @@ def test_prices() -> None:
 
 
 def test_the_real_cost_table_can_be_read() -> None:
-    assert 0 <= Ledger(ROOT / "docs" / "COSTS.md").total() <= 25
+    assert 0 <= Ledger(ROOT / "docs" / "COSTS.md").total() <= 40
 
 
 def test_the_command_refuses_without_approval(file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -119,6 +119,6 @@ def test_the_command_refuses_without_approval(file: Path, monkeypatch: pytest.Mo
     for arguments in ([], ["--approve-usd", "0.0001"]):
         result = CliRunner().invoke(rag.cli.app, ["paid", "warmup", *arguments])
         assert result.exit_code == 1
-        assert "Left: $25" in result.output
+        assert "Left: $40" in result.output
         assert "Stopped" in result.output
     assert file.read_text() == EMPTY
