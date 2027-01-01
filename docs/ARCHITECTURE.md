@@ -288,7 +288,7 @@ The whole question stops after 60 seconds, and each step gets only the time that
 ## 7. AWS layout
 | Stack | Owns | Lifetime |
 |---|---|---|
-| `infra/base` | Budget alerts at $10 and $18, state bucket, image registry, vector bucket, index stack, Cognito pool and local login client, DynamoDB table, `rag-dev` role | Whole project |
+| `infra/base` | Budget alerts at $10, $18 and $30, state bucket, image registry, vector bucket, index stack, Cognito pool and local login client, DynamoDB table, `rag-dev` role | Whole project |
 | `infra/app` | VPC, load balancer, CloudFront, two Fargate tasks, deployed login client, task roles, cookie secret, logs kept 3 days, automatic stop | Hours, only when needed |
 
 `infra/base` also owns the Cognito domain, the two role groups and the two test users. Han applies Terraform with his own administrator sign-in, under a separate AWS profile. The agent uses only the `rag-dev` profile and never Han's.
@@ -391,7 +391,7 @@ Model costs include a 50% margin for retries and longer answers.
 | 9 | One run of 400 ($3.10), 18 hours hosted ($2.50), questions | $5.75 |
 | All | Image storage, logs, table | $0.40 |
 | | **Planned total** | **$14.00** |
-| | **Reserve** | **$11.00** |
+| | **Reserve** | **$26.00** |
 
 These figures use the token counts measured in Stage 5 with 24 chunks. The spending guard plans for the worst case, which is far higher: about $2.50 to answer 100 questions and $4.00 to judge them. At that rate the run of 400 would be refused, so Stage 7 must split it or tighten the worst case.
 
@@ -399,11 +399,11 @@ These figures use the token counts measured in Stage 5 with 24 chunks. The spend
 
 **How spending is limited**
 - **One ledger:** `docs/COSTS.md` adds up everything, local and AWS. `rag paid` updates it.
-- `rag paid` reserves the highest possible cost before a run: input tokens plus each call's output limit. Afterwards it records the actual cost. It stops before the total passes $25.
+- `rag paid` reserves the highest possible cost before a run: input tokens plus each call's output limit. Afterwards it records the actual cost. It stops before the total passes $40.
 - Every attempt counts. The AWS library's own hidden retries are off. If a call times out, its full reservation stays counted, because AWS may still bill it.
 - The model client refuses to run without an allowance from `rag paid` or, on AWS, from the daily app budget of $0.50. Each API server also stops at $0.50 until it is started again.
 - Before each deployment, the planned hosting hours and the app's full daily budget are recorded as spent, with a destroy time.
-- **What remains:** the guard is our code, not an AWS control. Someone using the `rag-dev` credentials directly could go around it. AWS can't enforce $25 itself, because budget alerts lag.
+- **What remains:** the guard is our code, not an AWS control. Someone using the `rag-dev` credentials directly could go around it. AWS can't enforce $40 itself, because budget alerts lag.
 
 ## 11. Repo and libraries
 ```
@@ -557,7 +557,7 @@ S3 Vectors allows [2 billion vectors per index and 2,500 writes a second](https:
 | §1 Beat a keyword baseline, with numbers | 8, 10; Stages 3, 4, 7 |
 | §1 Never show documents outside access | 5 |
 | §1 Cite sources, admit gaps | 4, 6 |
-| §1 Terraform, under $25 | 7, 10 |
+| §1 Terraform, under $40 | 7, 10 |
 | §2 Source, selection, fixed seed, metadata | 3 |
 | §3 Login, one account per role, access table | 5 |
 | §3 Uncovered documents hidden and reported | 5 (labels) |

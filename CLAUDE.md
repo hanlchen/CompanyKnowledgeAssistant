@@ -18,7 +18,7 @@ A chatbot that answers questions from (synthetic) company data, with citations a
 5. If a check fails, say so and show the numbers. Do not lower a threshold, skip a test or change the eval questions to get a pass.
 6. If a requirement is unclear or wrong, ask. Record the answer in the decision log in `docs/REQUIREMENTS.md`.
 
-## Money: $25 total, hard limit
+## Money: $40 total, hard limit
 - Every Bedrock model call and every bulk load into S3 Vectors runs only through `uv run rag paid <command>`. That command prints the estimated cost, the amount spent so far and the amount left, and refuses to run without `--approve-usd <amount>`.
 - Ask Han for each paid run. Approval for one run does not cover the next.
 - Log actual tokens and cost of every paid run in `docs/COSTS.md`.

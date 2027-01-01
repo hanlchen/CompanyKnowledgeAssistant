@@ -7,7 +7,7 @@
 |---|---|---|
 
 ## Cost
-Spent this stage: $ · Total so far: $ · Left of $25: $
+Spent this stage: $ · Total so far: $ · Left of $40: $
 
 ## Known problems
 
